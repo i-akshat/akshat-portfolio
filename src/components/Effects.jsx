@@ -153,6 +153,7 @@ export function FloatingDock({ activeSection, scrollPercent }) {
           key={item.id}
           href={`#${item.id}`}
           className={activeSection === item.id ? "dock-item is-active" : "dock-item"}
+          aria-current={activeSection === item.id ? "location" : undefined}
         >
           {item.label}
         </a>

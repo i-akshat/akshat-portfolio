@@ -61,8 +61,10 @@ export default function App() {
       end: "max",
       onUpdate: (self) => {
         progress.current = self.progress;
-        setScrollPercent(self.progress);
-        setStageIndex(Math.min(3, Math.floor(self.progress * 4)));
+        const nextPercent = Math.round(self.progress * 100) / 100;
+        setScrollPercent((current) => current === nextPercent ? current : nextPercent);
+        const nextStage = Math.min(3, Math.floor(self.progress * 4));
+        setStageIndex((current) => current === nextStage ? current : nextStage);
       },
     });
 
@@ -262,8 +264,8 @@ export default function App() {
             <div className="hero-bottom hero-reveal">
               <p className="hero-copy">
                 Second-year B.Tech Computer Science student building toward full-stack web
-                development. I start with a real problem and craft tactile, motion-led software
-                with code and AI.
+                development. HTML sparked my curiosity; today I love starting with a problem,
+                building with code and AI, and learning how it all works.
               </p>
 
               <div className="hero-ctas">
@@ -359,7 +361,7 @@ export default function App() {
             <SpotlightCard className="bento-card bento-stack bento-reveal">
               <div className="bento-label">
                 <Layers size={14} aria-hidden="true" />
-                <span>CORE TOOLKIT</span>
+                <span>CURRENT TOOLKIT</span>
               </div>
               <div className="stack-pills">
                 {profile.stack.map((tech) => (

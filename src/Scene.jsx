@@ -72,7 +72,7 @@ const vertexShader = /* glsl */ `
 
     vec2 delta = x.xy - m;
     float dist = length(delta);
-    x.xy += 0.42 * normalize(delta + vec2(0.001)) * smoothstep(1.35, 0.0, dist);
+    x.xy += 0.42 * normalize(delta + vec2(0.001)) * (1.0 - smoothstep(0.0, 1.35, dist));
 
     mixv = clamp(x.x * 0.22 + 0.5, 0.0, 1.0);
     vec4 mvPosition = modelViewMatrix * vec4(x, 1.0);
