@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "rea
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
@@ -73,6 +73,9 @@ const withLiveDates = (list, liveDates) =>
 export default function App() {
   const root = useRef(null);
   const marqueeRef = useRef(null);
+  const loaderRef = useRef(null);
+  const loaderNumRef = useRef(null);
+  const loaderBarRef = useRef(null);
   const progress = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
@@ -83,6 +86,11 @@ export default function App() {
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [liveDates, setLiveDates] = useState({});
+  const [loading, setLoading] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,6 +134,7 @@ export default function App() {
   }, [sortedProjects, sortedMore]);
 
   useEffect(() => {
+    if (still) setLoading(false);
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
     const marqueeEl = marqueeRef.current;
     const marqueeTracks = marqueeEl
@@ -187,31 +196,71 @@ export default function App() {
     }
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".curtain-panel", {
-        scaleY: 1,
-        duration: 0.9,
-        stagger: 0.08,
-        ease: "expo.inOut",
-      });
+      const cleanupFns = [];
 
-      gsap.from(".name .char", {
-        yPercent: 120,
-        rotateX: -85,
-        opacity: 0,
-        stagger: 0.045,
-        duration: 1.25,
-        ease: "expo.out",
-        delay: 0.15,
-      });
+      // Cinematic intro: counter loader lifts away, then curtain + hero play.
+      const introTl = gsap.timeline({ paused: true });
+      introTl
+        .from(".curtain-panel", {
+          scaleY: 1,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: "expo.inOut",
+        }, 0)
+        .from(".name .char", {
+          yPercent: 120,
+          rotateX: -85,
+          opacity: 0,
+          stagger: 0.045,
+          duration: 1.25,
+          ease: "expo.out",
+        }, 0.2)
+        .from(".hero-reveal", {
+          y: 26,
+          opacity: 0,
+          stagger: 0.1,
+          duration: 1,
+          ease: "power3.out",
+        }, 0.45);
 
-      gsap.from(".hero-reveal", {
-        y: 26,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 1,
-        ease: "power3.out",
-        delay: 0.35,
-      });
+      const finishLoading = () => {
+        document.documentElement.classList.remove("is-locked");
+        setLoading(false);
+      };
+
+      let master = null;
+      let forceTimer = null;
+      if (loaderRef.current) {
+        document.documentElement.classList.add("is-locked");
+        const counter = { v: 0 };
+        master = gsap.timeline({ onComplete: finishLoading });
+        master
+          .to(counter, {
+            v: 100,
+            duration: 1.15,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              if (loaderNumRef.current) {
+                loaderNumRef.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
+              }
+              if (loaderBarRef.current) {
+                loaderBarRef.current.style.transform = `scaleX(${counter.v / 100})`;
+              }
+            },
+          })
+          .to(loaderRef.current, { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "+=0.15")
+          .add(() => introTl.play(), "-=0.55")
+          .set(loaderRef.current, { display: "none" });
+        // Safety net: never trap the visitor behind the loader (e.g. hidden tab).
+        forceTimer = window.setTimeout(() => {
+          master?.kill();
+          introTl.progress(1);
+          finishLoading();
+        }, 3200);
+      } else {
+        introTl.play();
+        finishLoading();
+      }
 
       gsap.to(".hero-inner", {
         scale: 1.12,
@@ -266,13 +315,36 @@ export default function App() {
         },
       });
 
-      gsap.from(".work-heading-row", {
-        y: 42,
-        opacity: 0,
-        duration: 1,
+      gsap.from(".work-heading-row .split-inner", {
+        yPercent: 115,
+        duration: 1.1,
+        stagger: 0.09,
+        ease: "expo.out",
+        scrollTrigger: {
+          trigger: ".work-heading-row",
+          start: "top 84%",
+        },
+      });
+
+      gsap.from(".work-heading-row p", {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.9,
+        delay: 0.3,
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".work-heading-row",
+          start: "top 84%",
+        },
+      });
+
+      gsap.from(".path-intro .split-inner", {
+        yPercent: 115,
+        duration: 1.05,
+        stagger: 0.1,
+        ease: "expo.out",
+        scrollTrigger: {
+          trigger: ".path-intro",
           start: "top 84%",
         },
       });
@@ -326,8 +398,16 @@ export default function App() {
           rotateXTo((0.5 - event.clientY / window.innerHeight) * 5);
         };
         window.addEventListener("pointermove", onPointerMove, { passive: true });
-        return () => window.removeEventListener("pointermove", onPointerMove);
+        cleanupFns.push(() => window.removeEventListener("pointermove", onPointerMove));
       }
+
+      return () => {
+        if (forceTimer) window.clearTimeout(forceTimer);
+        master?.kill();
+        introTl.kill();
+        document.documentElement.classList.remove("is-locked");
+        cleanupFns.forEach((fn) => fn());
+      };
     });
 
     mm.add("(min-width: 860px) and (prefers-reduced-motion: no-preference)", () => {
@@ -364,6 +444,23 @@ export default function App() {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
+
+      {loading && (
+        <div ref={loaderRef} className="cinema-loader" aria-hidden="true">
+          <div className="loader-inner">
+            <p className="loader-brand">AKSHAT VERMA</p>
+            <p className="loader-role">FRONT-END · PORTFOLIO</p>
+            <p className="loader-num">
+              <span ref={loaderNumRef}>000</span>
+              <span className="loader-pct">%</span>
+            </p>
+            <div className="loader-bar">
+              <span ref={loaderBarRef} />
+            </div>
+            <p className="loader-note">CURATING THE EXPERIENCE</p>
+          </div>
+        </div>
+      )}
 
       <div className="scroll-progress" aria-hidden="true">
         <span />
@@ -617,7 +714,19 @@ export default function App() {
                 <ScrambleText text="SELECTED PROJECTS · IDEAS MADE INTERACTIVE · NEWEST FIRST" />
               </div>
               <div className="work-heading-row">
-                <h2>Ideas, made real<span className="work-heading-period">.</span></h2>
+                <h2 aria-label="Ideas, made real.">
+                  <span className="split-line" aria-hidden="true">
+                    <span className="split-inner">Ideas,</span>
+                  </span>{" "}
+                  <span className="split-line" aria-hidden="true">
+                    <span className="split-inner">made</span>
+                  </span>{" "}
+                  <span className="split-line" aria-hidden="true">
+                    <span className="split-inner">
+                      real<span className="work-heading-period">.</span>
+                    </span>
+                  </span>
+                </h2>
                 <p>
                   A selection of projects I’ve explored with AI in the process—each one a chance
                   to shape an idea, learn by doing, and make the experience more considered.
@@ -720,8 +829,13 @@ export default function App() {
 
           <div className="path-layout">
             <div className="path-intro">
-              <h2>
-                Still <ShinyText>becoming</ShinyText>
+              <h2 aria-label="Still becoming">
+                <span className="split-line" aria-hidden="true">
+                  <span className="split-inner">Still</span>
+                </span>{" "}
+                <span className="split-line" aria-hidden="true">
+                  <ShinyText className="split-inner">becoming</ShinyText>
+                </span>
               </h2>
               <p className="path-note">
                 I’m building my front-end foundation now, studying data structures, and working
@@ -792,8 +906,10 @@ export default function App() {
 
           <footer className="site-footer">
             <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span className="footer-craft" aria-hidden="true">REACT · THREE.JS · GSAP · LENIS</span>
-            <a href="#top">Back to top ↑</a>
+            <a href="#top" className="to-top">
+              <span>Back to top</span>
+              <ArrowUp size={13} aria-hidden="true" />
+            </a>
           </footer>
         </section>
       </main>
