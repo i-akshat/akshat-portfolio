@@ -52,7 +52,7 @@ export default function App() {
       <main id="top">
         <section className="hero">
           <div className="hero-inner">
-            <h1 className="name" aria-label="Akshat Verma">{[..."AKSHAT"].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}</h1>
+            <h1 className="name" aria-label="Akshat Verma">{[..."AKSHAT"].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}<span className="surname">{[..."VERMA"].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}</span></h1>
             <p>Second-year B.Tech Computer Science student learning full-stack development. I like starting with a problem and building something useful with code and AI.</p>
           </div>
         </section>
