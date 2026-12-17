@@ -442,11 +442,7 @@ main > section,
 }
 
 .bento-reveal:nth-child(3) {
-  grid-column: span 6;
-}
-
-.bento-reveal:nth-child(4) {
-  grid-column: span 6;
+  grid-column: span 12;
 }
 
 /* SpotlightCard (Kokonut / ReactBits) */

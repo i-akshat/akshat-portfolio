@@ -5,7 +5,6 @@ import Lenis from "lenis";
 import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import {
-  DeployedLinkCard,
   FloatingDock,
   Magnetic,
   ShinyBadge,
@@ -272,7 +271,7 @@ export default function App() {
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </Magnetic>
                 <Magnetic href="#about" className="pill-ghost">
-                  <span>About & Live Link</span>
+                  <span>About Me</span>
                 </Magnetic>
               </div>
             </div>
@@ -332,24 +331,6 @@ export default function App() {
               </p>
             </SpotlightCard>
 
-            <div className="bento-reveal">
-              <DeployedLinkCard url={profile.deployedUrl} />
-            </div>
-
-            <SpotlightCard className="bento-card bento-stack bento-reveal">
-              <div className="bento-label">
-                <Layers size={14} aria-hidden="true" />
-                <span>CORE TOOLKIT</span>
-              </div>
-              <div className="stack-pills">
-                {profile.stack.map((tech) => (
-                  <span key={tech} className="stack-pill">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </SpotlightCard>
-
             <SpotlightCard className="bento-card bento-metrics bento-reveal">
               <div className="bento-label">
                 <Compass size={14} aria-hidden="true" />
@@ -362,6 +343,20 @@ export default function App() {
                     <span>{item.label}</span>
                     <small>{item.detail}</small>
                   </div>
+                ))}
+              </div>
+            </SpotlightCard>
+
+            <SpotlightCard className="bento-card bento-stack bento-reveal">
+              <div className="bento-label">
+                <Layers size={14} aria-hidden="true" />
+                <span>CORE TOOLKIT</span>
+              </div>
+              <div className="stack-pills">
+                {profile.stack.map((tech) => (
+                  <span key={tech} className="stack-pill">
+                    {tech}
+                  </span>
                 ))}
               </div>
             </SpotlightCard>
@@ -500,8 +495,8 @@ export default function App() {
               Let’s build something <em>unforgettable.</em>
             </h2>
             <p className="contact-sub">
-              Explore my repositories, inspect the live portfolio deployment, or reach out on
-              GitHub to collaborate on ambitious web and 3D software.
+              Explore my repositories or reach out on GitHub to collaborate on ambitious web and
+              3D software.
             </p>
 
             <div className="contact-actions">
@@ -510,23 +505,11 @@ export default function App() {
                 <span>Find me on GitHub</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
-              <Magnetic
-                href={profile.deployedUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="pill-ghost"
-              >
-                <span>Open Live Portfolio</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </Magnetic>
             </div>
           </div>
 
           <footer className="site-footer">
             <span>© {new Date().getFullYear()} {profile.name}</span>
-            <a href={profile.deployedUrl} target="_blank" rel="noreferrer">
-              {profile.deployedUrl}
-            </a>
             <a href="#top">Back to top ↑</a>
           </footer>
         </section>
