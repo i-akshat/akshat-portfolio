@@ -2,6 +2,10 @@
 
 A responsive personal portfolio for Akshat Verma, a second-year B.Tech Computer Science student building toward full-stack web development. It presents his work honestly as an ongoing learning journey, with no invented awards, job history, or portrait.
 
+## Live site
+
+[https://i-akshat.github.io/akshat-portfolio/](https://i-akshat.github.io/akshat-portfolio/) — deployed from `main` with GitHub Pages.
+
 ## Run locally
 
 ```sh
@@ -39,5 +43,5 @@ Every supplied reference informed the visual direction or implementation:
 
 The work cards link to Akshat’s public repositories under [github.com/i-akshat](https://github.com/i-akshat). Project descriptions are concise summaries of the public project concepts; update them if a project’s current feature set changes.
 
-Before publishing, replace the canonical share URL with the deployed domain once one exists. A direct email or LinkedIn profile can be added whenever Akshat wants to share one; this version links to GitHub and includes native sharing.
+A direct email or LinkedIn profile can be added whenever Akshat wants to share one; this version links to GitHub and includes native sharing.
 
