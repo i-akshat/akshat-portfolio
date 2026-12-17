@@ -578,8 +578,27 @@ const atmospherePalettes = [
   ["#120b13", "#63352f", "#ffc078"],
 ];
 
+/** Measures average FPS after warm-up; degrades post FX once if the device struggles. */
+function FpsWatcher({ still, onDegrade }) {
+  const acc = useRef({ frames: 0, time: 0, done: false });
+
+  useFrame((_, dt) => {
+    if (still || acc.current.done) return;
+    acc.current.frames += 1;
+    acc.current.time += dt;
+    if (acc.current.time >= 3.2) {
+      acc.current.done = true;
+      const fps = acc.current.frames / acc.current.time;
+      if (fps < 42) onDegrade();
+    }
+  });
+
+  return null;
+}
+
 export default function Scene({ progress, still, stageIndex = 0 }) {
   const [ready, setReady] = useState(false);
+  const [degraded, setDegraded] = useState(false);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
 
@@ -622,6 +641,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <ambientLight intensity={0.85} />
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
+        <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
 
         <Environment resolution={128}>
           <Lightformer form="ring" intensity={2} color="#ff7a59" position={[2, 2, 3]} scale={4} />
@@ -637,14 +657,14 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
             <Stars
               radius={60}
               depth={40}
-              count={isSmallScreen ? 500 : 1100}
+              count={degraded ? 300 : isSmallScreen ? 500 : 1100}
               factor={2.6}
               saturation={0}
               fade
               speed={0.6}
             />
             <Sparkles
-              count={isSmallScreen ? 50 : 90}
+              count={degraded ? 24 : isSmallScreen ? 50 : 90}
               scale={[10, 6, 4]}
               size={1.6}
               speed={0.25}
@@ -652,7 +672,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               color="#f1efe8"
             />
             <Sparkles
-              count={isSmallScreen ? 30 : 60}
+              count={degraded ? 12 : isSmallScreen ? 30 : 60}
               scale={[12, 7, 5]}
               size={2.4}
               speed={0.16}
@@ -662,20 +682,22 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
           </>
         )}
 
-        <EffectComposer multisampling={0}>
-          <Bloom
-            mipmapBlur
-            luminanceThreshold={0.78}
-            luminanceSmoothing={0.35}
-            intensity={0.62}
-          />
-          <ChromaticAberration
-            offset={chromaticOffset}
-            radialModulation
-            modulationOffset={0.42}
-          />
-          <Vignette eskil={false} offset={0.18} darkness={0.6} />
-        </EffectComposer>
+        {!degraded && (
+          <EffectComposer multisampling={0}>
+            <Bloom
+              mipmapBlur
+              luminanceThreshold={0.78}
+              luminanceSmoothing={0.35}
+              intensity={0.62}
+            />
+            <ChromaticAberration
+              offset={chromaticOffset}
+              radialModulation
+              modulationOffset={0.42}
+            />
+            <Vignette eskil={false} offset={0.18} darkness={0.6} />
+          </EffectComposer>
+        )}
       </Canvas>
     </div>
   );

@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "rea
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUp, ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
@@ -12,6 +12,8 @@ import {
   ClickSpark,
   CountUp,
   CursorGlow,
+  CursorRing,
+  HoverPreview,
   Magnetic,
   RotatingText,
   ScrambleText,
@@ -91,6 +93,23 @@ export default function App() {
       typeof window !== "undefined" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const [hoverItem, setHoverItem] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const finePointer = useMemo(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine) and (min-width: 860px)").matches,
+    [],
+  );
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -141,6 +160,7 @@ export default function App() {
       ? Array.from(marqueeEl.querySelectorAll(".marquee-track"))
       : [];
     let lastSkew = "";
+    let lastHeadSkew = "";
 
     const raf = (t) => {
       lenis?.raf(t * 1000);
@@ -162,6 +182,15 @@ export default function App() {
           const anim = track.getAnimations?.()[0];
           if (anim) anim.playbackRate = boost;
         });
+      }
+
+      if (!still) {
+        const headSkew = Math.max(-2.2, Math.min(2.2, -scrollState.velocity * 0.08));
+        const headSkewValue = `${headSkew.toFixed(2)}deg`;
+        if (headSkewValue !== lastHeadSkew) {
+          lastHeadSkew = headSkewValue;
+          root.current?.style.setProperty("--head-skew", headSkewValue);
+        }
       }
     };
 
@@ -362,6 +391,25 @@ export default function App() {
         });
       });
 
+      // Scrubbed chapter intertitles that sweep past as each section approaches
+      gsap.utils.toArray(".chapter-card").forEach((card) => {
+        const inner = card.querySelector(".chapter-inner");
+        const target = card.dataset.target;
+        if (!inner || !target) return;
+        gsap.fromTo(inner, { xPercent: 14, opacity: 0 }, {
+          xPercent: 0,
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: { trigger: target, start: "top 118%", end: "top 62%", scrub: true },
+        });
+        gsap.to(inner, {
+          xPercent: -14,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: target, start: "top 62%", end: "top 22%", scrub: true },
+        });
+      });
+
       gsap.from(".contact-main", {
         y: 48,
         opacity: 0,
@@ -415,6 +463,9 @@ export default function App() {
       if (!track) return undefined;
       track.classList.add("sideways");
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+      const indexWrap = root.current?.querySelector(".work-index");
+      const indexNum = root.current?.querySelector(".work-index-current");
+      const indexBar = root.current?.querySelector(".work-index-bar i");
       gsap.to(track, {
         x: () => -dist(),
         ease: "none",
@@ -424,9 +475,23 @@ export default function App() {
           scrub: 0.7,
           end: () => `+=${dist()}`,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const idx = Math.min(3, Math.max(1, Math.round(self.progress * 2) + 1));
+            if (indexNum) indexNum.textContent = String(idx).padStart(2, "0");
+            if (indexBar) indexBar.style.transform = `scaleX(${self.progress})`;
+            if (indexWrap) {
+              indexWrap.classList.toggle(
+                "is-visible",
+                self.progress > 0.02 && self.progress < 0.98,
+              );
+            }
+          },
         },
       });
-      return () => track.classList.remove("sideways");
+      return () => {
+        track.classList.remove("sideways");
+        indexWrap?.classList.remove("is-visible");
+      };
     });
 
     return () => {
@@ -476,8 +541,37 @@ export default function App() {
         <Scene progress={progress} still={still} stageIndex={stageIndex} />
       </Suspense>
 
+      <div className="chapter-layer" aria-hidden="true">
+        {[
+          ["01", "About", ".about"],
+          ["02", "Work", ".work"],
+          ["03", "Path", ".path"],
+          ["04", "Contact", ".contact"],
+        ].map(([num, word, target]) => (
+          <div key={word} className="chapter-card" data-target={target}>
+            <div className="chapter-inner">
+              <small>Chapter {num}</small>
+              <span>{word}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="grain" aria-hidden="true" />
       <CursorGlow still={still} />
+      <CursorRing still={still} />
+      {finePointer && (
+        <HoverPreview
+          item={
+            hoverItem
+              ? {
+                  ...hoverItem,
+                  meta: `${hoverItem.kind} · ${formatMonthYear(hoverItem.date).toUpperCase()}`,
+                }
+              : null
+          }
+        />
+      )}
       <ClickSpark still={still} />
 
       <header className="site-header">
@@ -775,6 +869,14 @@ export default function App() {
                 </SpotlightCard>
               ))}
             </div>
+
+            <div className="work-index" aria-hidden="true">
+              <span className="work-index-current">01</span>
+              <span className="work-index-bar">
+                <i />
+              </span>
+              <span>03</span>
+            </div>
           </div>
 
           <div className="archive-shell section-shell">
@@ -791,9 +893,13 @@ export default function App() {
               </a>
             </div>
 
-            <div className="archive-grid">
+            <div className="archive-grid" onMouseLeave={() => setHoverItem(null)}>
               {sortedMore.map((item) => (
-                <SpotlightCard key={item.name} className={`archive-card accent-${item.color}`}>
+                <SpotlightCard
+                  key={item.name}
+                  className={`archive-card accent-${item.color}`}
+                  onMouseEnter={() => setHoverItem(item)}
+                >
                   <div className="archive-top">
                     <span className="archive-mark">{item.mark}</span>
                     {repoKey(item) === newestKey && (
@@ -902,6 +1008,15 @@ export default function App() {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
             </div>
+
+            <button type="button" className="copy-email" onClick={copyEmail} aria-live="polite">
+              {copied ? (
+                <Check size={13} aria-hidden="true" />
+              ) : (
+                <Copy size={13} aria-hidden="true" />
+              )}
+              <span>{copied ? "Copied to clipboard" : profile.email}</span>
+            </button>
           </div>
 
           <footer className="site-footer">

@@ -446,6 +446,119 @@ export function CircularText({ text, href = "#about", className = "" }) {
   );
 }
 
+/** Spring-lagging ring that trails the pointer and expands over interactive elements. */
+export function CursorRing({ still = false }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (still) return undefined;
+    const el = ref.current;
+    if (!el || !window.matchMedia("(pointer: fine)").matches) return undefined;
+
+    let tx = window.innerWidth / 2;
+    let ty = window.innerHeight / 2;
+    let x = tx;
+    let y = ty;
+    let raf = 0;
+    let shown = false;
+
+    const tick = () => {
+      x += (tx - x) * 0.2;
+      y += (ty - y) * 0.2;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onMove = (event) => {
+      tx = event.clientX;
+      ty = event.clientY;
+      if (!shown) {
+        shown = true;
+        x = tx;
+        y = ty;
+        el.classList.add("is-on");
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+    };
+
+    const onOver = (event) => {
+      el.classList.toggle(
+        "is-hover",
+        Boolean(event.target.closest?.("a, button, .spotlight-card")),
+      );
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("mouseover", onOver, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("mouseover", onOver);
+    };
+  }, [still]);
+
+  if (still) return null;
+  return (
+    <div ref={ref} className="cursor-ring" aria-hidden="true">
+      <span />
+    </div>
+  );
+}
+
+/** Floating project card that trails the cursor over the archive grid (desktop). */
+export function HoverPreview({ item }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    let tx = window.innerWidth / 2;
+    let ty = window.innerHeight / 2;
+    let x = tx;
+    let y = ty;
+    let lastX = tx;
+    let raf = 0;
+
+    const tick = () => {
+      x += (tx - x) * 0.16;
+      y += (ty - y) * 0.16;
+      const vx = Math.max(-18, Math.min(18, (x - lastX) * 0.55));
+      lastX = x;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(vx * 0.3).toFixed(2)}deg)`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onMove = (event) => {
+      tx = event.clientX;
+      ty = event.clientY;
+    };
+
+    raf = requestAnimationFrame(tick);
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className={`hover-preview ${item ? "is-active" : ""}`} aria-hidden="true">
+      <div className={`hover-preview__card ${item ? `accent-${item.color}` : ""}`}>
+        {item && (
+          <>
+            <span className="hover-preview__mark">{item.mark}</span>
+            <span className="hover-preview__name">{item.name}</span>
+            <span className="hover-preview__meta">{item.meta}</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Apple-style activity rings that fill when scrolled into view. */
 export function ActivityRings({ items }) {
   const ref = useRef(null);
