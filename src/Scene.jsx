@@ -273,7 +273,91 @@ function MorphField({ progress, still }) {
   );
 }
 
-export default function Scene({ progress, still }) {
+function RelicStages({ progress, still }) {
+  const archive = useRef();
+  const system = useRef();
+  const portal = useRef();
+
+  useFrame((state, dt) => {
+    const p = progress.current;
+    const reveal = (start, end) => THREE.MathUtils.smoothstep(p, start, start + 0.1) *
+      (1 - THREE.MathUtils.smoothstep(p, end - 0.1, end));
+    const t = still ? 0 : state.clock.elapsedTime;
+    const animate = (ref, weight, speed, y) => {
+      if (!ref.current) return;
+      ref.current.scale.setScalar(THREE.MathUtils.damp(ref.current.scale.x, weight, 3.5, dt));
+      ref.current.rotation.y += dt * (still ? 0 : speed);
+      ref.current.rotation.x = Math.sin(t * 0.22 + y) * 0.12;
+      ref.current.position.y = y + Math.sin(t * 0.6 + y) * 0.09;
+    };
+    animate(archive, reveal(0.06, 0.42), 0.13, 1.1);
+    animate(system, reveal(0.37, 0.73), -0.16, -1.1);
+    animate(portal, reveal(0.68, 1), 0.11, 0.8);
+  });
+
+  return (
+    <>
+      <group ref={archive} position={[-2.75, 1.1, -1.9]}>
+        <mesh rotation={[0.4, 0.2, 0.25]}>
+          <torusKnotGeometry args={[0.68, 0.012, 180, 12, 2, 5]} />
+          <meshBasicMaterial color="#ff9a72" transparent opacity={0.7} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2.7, 0.3, 0]}>
+          <torusGeometry args={[0.94, 0.009, 8, 120]} />
+          <meshBasicMaterial color="#d9ff6b" transparent opacity={0.48} />
+        </mesh>
+        <mesh position={[0, 0, 0.02]}>
+          <icosahedronGeometry args={[0.24, 2]} />
+          <meshPhysicalMaterial color="#ff6547" metalness={0.72} roughness={0.16} emissive="#6d2016" emissiveIntensity={0.55} />
+        </mesh>
+      </group>
+
+      <group ref={system} position={[2.8, -1.1, -2.4]}>
+        <mesh rotation={[0.55, 0.2, 0.4]}>
+          <icosahedronGeometry args={[0.8, 1]} />
+          <meshBasicMaterial color="#a99bff" wireframe transparent opacity={0.48} />
+        </mesh>
+        <mesh rotation={[1.1, 0.3, 0.2]}>
+          <torusGeometry args={[1.05, 0.008, 8, 128]} />
+          <meshBasicMaterial color="#f1efe8" transparent opacity={0.55} />
+        </mesh>
+        <mesh rotation={[0.2, 1.2, 0.4]}>
+          <torusGeometry args={[1.22, 0.006, 8, 128]} />
+          <meshBasicMaterial color="#ff6547" transparent opacity={0.4} />
+        </mesh>
+        <mesh position={[0.82, 0.1, 0.12]}>
+          <octahedronGeometry args={[0.1, 1]} />
+          <meshBasicMaterial color="#d9ff6b" toneMapped={false} />
+        </mesh>
+      </group>
+
+      <group ref={portal} position={[-2.7, 0.8, -2.2]}>
+        <mesh rotation={[0, 0.35, 0.38]}>
+          <torusGeometry args={[0.84, 0.018, 12, 128]} />
+          <meshBasicMaterial color="#ff8a66" transparent opacity={0.72} />
+        </mesh>
+        <mesh rotation={[0, -0.35, -0.38]} scale={[0.78, 1.18, 0.78]}>
+          <torusGeometry args={[0.84, 0.009, 8, 128]} />
+          <meshBasicMaterial color="#d9ff6b" transparent opacity={0.5} />
+        </mesh>
+        <mesh>
+          <dodecahedronGeometry args={[0.3, 1]} />
+          <meshPhysicalMaterial color="#6e63a6" metalness={0.8} roughness={0.2} clearcoat={1} />
+        </mesh>
+      </group>
+    </>
+  );
+}
+
+const atmospherePalettes = [
+  ["#090a0b", "#30235f", "#d95743"],
+  ["#080916", "#452481", "#a52d81"],
+  ["#080b10", "#17435b", "#8a5538"],
+  ["#10080d", "#542349", "#e0444f"],
+];
+
+export default function Scene({ progress, still, stageIndex = 0 }) {
+  const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   return (
     <div className="scene" aria-hidden="true">
       <ShaderGradientCanvas
@@ -284,12 +368,12 @@ export default function Scene({ progress, still }) {
           control="props"
           type="waterPlane"
           animate={still ? "off" : "on"}
-          uSpeed={0.09}
-          uStrength={2.1}
+          uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
+          uStrength={2.1 + stageIndex * 0.2}
           uDensity={1.15}
-          color1="#090a0b"
-          color2="#28225a"
-          color3="#8a3826"
+          color1={palette[0]}
+          color2={palette[1]}
+          color3={palette[2]}
           grain="on"
           grainBlending={0.18}
           lightType="3d"
@@ -317,6 +401,7 @@ export default function Scene({ progress, still }) {
           <Lightformer form="rect" intensity={1.5} color="#a99bff" position={[-3, -1, 2]} scale={[5, 2, 1]} />
         </Environment>
 
+        <RelicStages progress={progress} still={still} />
         <MorphField progress={progress} still={still} />
         <EyeSculpture progress={progress} still={still} />
 

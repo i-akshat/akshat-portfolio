@@ -6,7 +6,6 @@ import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucid
 import { projects, moreProjects, profile } from "./data.js";
 import {
   CountUp,
-  FloatingDock,
   Magnetic,
   ShinyBadge,
   SpotlightCard,
@@ -32,7 +31,6 @@ export default function App() {
   const root = useRef(null);
   const progress = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
-  const [activeSection, setActiveSection] = useState("top");
   const [stageIndex, setStageIndex] = useState(0);
   const [still, setStill] = useState(() =>
     typeof window !== "undefined"
@@ -66,18 +64,6 @@ export default function App() {
         const nextStage = Math.min(3, Math.floor(self.progress * 4));
         setStageIndex((current) => current === nextStage ? current : nextStage);
       },
-    });
-
-    ["top", "about", "work", "path", "contact"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 45%",
-        end: "bottom 45%",
-        onEnter: () => setActiveSection(id),
-        onEnterBack: () => setActiveSection(id),
-      });
     });
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -160,6 +146,29 @@ export default function App() {
         },
       });
 
+      gsap.from(".work-heading-row", {
+        y: 42,
+        opacity: 0,
+        duration: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".work-heading-row",
+          start: "top 84%",
+        },
+      });
+
+      gsap.from(".contact-main", {
+        y: 48,
+        opacity: 0,
+        clipPath: "inset(12% 0 0 0)",
+        duration: 1.1,
+        ease: "expo.out",
+        scrollTrigger: {
+          trigger: ".contact-main",
+          start: "top 76%",
+        },
+      });
+
       gsap.utils.toArray(".step-row").forEach((el) => {
         gsap.from(el, {
           x: -28,
@@ -208,7 +217,7 @@ export default function App() {
       </a>
 
       <Suspense fallback={null}>
-        <Scene progress={progress} still={still} />
+        <Scene progress={progress} still={still} stageIndex={stageIndex} />
       </Suspense>
 
       <header className="site-header">
@@ -393,7 +402,7 @@ export default function App() {
 
             <div className="featured-track">
               {projects.map((p, i) => (
-                <article key={p.id} className={`feature-card theme-${p.art}`}>
+                <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
                   <div className="feature-art">
                     <span className="art-num">{p.number}</span>
                     <span className="art-ring" aria-hidden="true" />
@@ -414,9 +423,9 @@ export default function App() {
                     </div>
 
                     <div className="feature-links">
-                      {p.href && p.href !== p.repo && (
+                      {p.href && (
                         <a href={p.href} target="_blank" rel="noreferrer" className="link-live">
-                          <span>Live Site</span>
+                          <span>Open live project</span>
                           <ArrowUpRight size={14} aria-hidden="true" />
                         </a>
                       )}
@@ -426,7 +435,7 @@ export default function App() {
                       </a>
                     </div>
                   </div>
-                </article>
+                </SpotlightCard>
               ))}
             </div>
           </div>
@@ -442,21 +451,22 @@ export default function App() {
 
             <div className="archive-grid">
               {moreProjects.map((item) => (
-                <SpotlightCard
-                  key={item.name}
-                  as="a"
-                  href={item.repo}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`archive-card accent-${item.color}`}
-                >
+                <SpotlightCard key={item.name} className={`archive-card accent-${item.color}`}>
                   <div className="archive-top">
                     <span className="archive-mark">{item.mark}</span>
-                    <ArrowUpRight size={16} className="archive-arrow" aria-hidden="true" />
+                    <span className="archive-link-label">LIVE BUILD</span>
                   </div>
                   <span className="archive-kind">{item.kind}</span>
                   <h4>{item.name}</h4>
                   <p>{item.summary}</p>
+                  <div className="archive-links">
+                    <a href={item.href} target="_blank" rel="noreferrer" aria-label={`Open ${item.name} live project`}>
+                      Open live project <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                    <a href={item.repo} target="_blank" rel="noreferrer" aria-label={`View ${item.name} source code`}>
+                      <Code2 size={13} aria-hidden="true" /> Source
+                    </a>
+                  </div>
                 </SpotlightCard>
               ))}
             </div>
@@ -526,7 +536,6 @@ export default function App() {
         </section>
       </main>
 
-      <FloatingDock activeSection={activeSection} scrollPercent={scrollPercent} />
     </div>
   );
 }

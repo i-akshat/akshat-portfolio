@@ -122,34 +122,3 @@ export function CountUp({ to, pad = 0 }) {
   const formatted = pad > 0 ? String(val).padStart(pad, "0") : String(val);
   return <span ref={ref}>{formatted}</span>;
 }
-
-/** Floating glass dock for section navigation. */
-export function FloatingDock({ activeSection, scrollPercent }) {
-  const items = [
-    { id: "top", label: "Index" },
-    { id: "about", label: "About" },
-    { id: "work", label: "Work" },
-    { id: "path", label: "Path" },
-    { id: "contact", label: "Contact" },
-  ];
-
-  return (
-    <nav className="floating-dock" aria-label="Quick section navigation">
-      <div
-        className="dock-progress"
-        style={{ width: `${Math.round(scrollPercent * 100)}%` }}
-        aria-hidden="true"
-      />
-      {items.map((item) => (
-        <a
-          key={item.id}
-          href={`#${item.id}`}
-          className={activeSection === item.id ? "dock-item is-active" : "dock-item"}
-          aria-current={activeSection === item.id ? "location" : undefined}
-        >
-          {item.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
