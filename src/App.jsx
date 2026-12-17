@@ -359,7 +359,7 @@ function App() {
               <span className="hero-title-line">Ideas,</span>
               <span className="hero-title-line">made <em>interactive.</em></span>
             </h1>
-            <p className="hero-summary">I’m Akshat Verma, a second-year B.Tech Computer Science student on my way to full-stack development. I build problem-led projects with code, curiosity, and AI.</p>
+            <p className="hero-summary">I’m Akshat Verma, a second-year B.Tech Computer Science student working toward full-stack development. I like starting with a problem and building something useful with code and AI.</p>
             <div className="hero-actions">
               <MagneticLink className="button button--lime" href="#work">Explore the work <span>↓</span></MagneticLink>
               <MagneticLink className="button button--quiet" href="https://github.com/i-akshat" external>Open GitHub <span>↗</span></MagneticLink>
