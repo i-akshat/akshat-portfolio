@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Mail, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Terminal } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
@@ -22,7 +22,7 @@ const pathSteps = [
   ["02", "CSS", "Turning raw structure into atmosphere, rhythm, and craft."],
   ["03", "JavaScript", "Making interfaces think, animate, and respond."],
   ["04", "DSA", "Breaking complex problems down with patience and precision."],
-  ["05", "Full Stack", "Connecting frontend spectacle with resilient backends."],
+  ["05", "Full Stack · next", "The direction I’m working toward after strengthening my front-end foundation."],
 ];
 
 const sceneStages = [
@@ -267,8 +267,7 @@ export default function App() {
         {/* HERO */}
         <section className="hero" id="top">
           <div className="hero-inner">
-            <div className="hero-reveal">
-            </div>
+            <p className="hero-kicker hero-reveal">FRONT-END DEVELOPMENT · LEARNING BY BUILDING</p>
 
             <h1 className="name" aria-label={profile.name}>
               <span className="name-line">
@@ -289,9 +288,9 @@ export default function App() {
 
             <div className="hero-bottom hero-reveal">
               <p className="hero-copy">
-                Second-year B.Tech Computer Science student building toward full-stack web
-                development. HTML sparked my curiosity; today I love starting with a problem,
-                building with code and AI, and learning how it all works.
+                Second-year Computer Science student, currently in semester three. HTML started
+                my curiosity; now I’m learning front-end development, exploring UI/UX and visual
+                design, and building projects with AI as a creative partner.
               </p>
 
               <div className="hero-ctas">
@@ -306,10 +305,10 @@ export default function App() {
             </div>
 
             <div className="hero-meta hero-reveal">
-              <span>THREE.JS + R3F</span>
-              <span>GSAP SCROLLTRIGGER</span>
-              <span>LENIS SMOOTH SCROLL</span>
-              <span>10 PUBLIC PROJECTS</span>
+              <span>HTML + CSS · COMPLETED</span>
+              <span>JAVASCRIPT · IN PROGRESS</span>
+              <span>UI / UX · EXPLORING</span>
+              <span>PROJECTS · BUILT WITH AI IN THE LOOP</span>
             </div>
           </div>
         </section>
@@ -318,12 +317,12 @@ export default function App() {
         <div className="marquee" aria-hidden="true">
           <div className="marquee-track">
             <span>
-              Ideas made real <i>✳</i> Code, curiosity &amp; AI <i>✳</i> Three.js · GSAP · Lenis{" "}
-              <i>✳</i> B.Tech CS · Year 2 <i>✳</i>
+              Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
+              <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
             </span>
             <span>
-              Ideas made real <i>✳</i> Code, curiosity &amp; AI <i>✳</i> Three.js · GSAP · Lenis{" "}
-              <i>✳</i> B.Tech CS · Year 2 <i>✳</i>
+              Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
+              <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
             </span>
           </div>
         </div>
@@ -350,20 +349,20 @@ export default function App() {
                 <span>WHO I AM</span>
               </div>
               <p>
-                I’m <strong>{profile.name}</strong>, a {profile.role} student focused on turning
-                ideas into responsive, honest, and memorable web experiences. I use AI to explore
-                and debug, then trace every line until I can explain how it works.
+                I’m <strong>{profile.name}</strong>, a {profile.role}. I’m working through
+                front-end development and learning how thoughtful interfaces come together—from
+                structure and styling to the details that make a product feel clear and enjoyable.
               </p>
               <p className="bento-sub">
-                Some projects begin with a blank editor; others have AI in the loop. Both keep
-                me curious and help me learn by doing.
+                I use AI to help turn ideas into working projects, then explore the result, refine
+                the experience, and keep learning from how it was made.
               </p>
             </SpotlightCard>
 
             <SpotlightCard className="bento-card bento-metrics bento-reveal">
               <div className="bento-label">
                 <Compass size={14} aria-hidden="true" />
-                <span>SNAPSHOT</span>
+                  <span>RIGHT NOW</span>
               </div>
               <div className="metrics-grid">
                 <div className="metric-item">
@@ -373,13 +372,13 @@ export default function App() {
                 </div>
                 <div className="metric-item">
                   <strong>Year <CountUp to={2} pad={2} /></strong>
-                  <span>B.Tech CS</span>
-                  <small>Building toward 3rd-year SWE internships</small>
+                  <span>Semester 3</span>
+                  <small>B.Tech Computer Science</small>
                 </div>
                 <div className="metric-item">
-                  <strong>WebGL + UI</strong>
-                  <span>Craft</span>
-                  <small>3D, motion &amp; practical local-first tools</small>
+                  <strong>UI / UX</strong>
+                  <span>Curiosity</span>
+                  <small>Visual design and better web experiences</small>
                 </div>
               </div>
             </SpotlightCard>
@@ -387,7 +386,7 @@ export default function App() {
             <SpotlightCard className="bento-card bento-stack bento-reveal">
               <div className="bento-label">
                 <Layers size={14} aria-hidden="true" />
-                <span>CURRENT TOOLKIT</span>
+                <span>LEARNING &amp; EXPLORING</span>
               </div>
               <div className="stack-pills">
                 {profile.stack.map((tech) => (
@@ -406,13 +405,13 @@ export default function App() {
             <div className="work-header section-shell">
               <div className="section-overline dark">
                 <span>02 / FEATURED WORK</span>
-                <span>THREE.JS · LOCAL-FIRST · INTERACTIVE</span>
+                <span>SELECTED PROJECTS · IDEAS MADE INTERACTIVE</span>
               </div>
               <div className="work-heading-row">
-                <h2>Things I’ve made</h2>
+                <h2>Ideas, made real<span className="work-heading-period">.</span></h2>
                 <p>
-                  Three flagship builds in a horizontal stage, followed by seven open-source
-                  experiments from my GitHub archive.
+                  A selection of projects I’ve explored with AI in the process—each one a chance
+                  to shape an idea, learn by doing, and make the experience more considered.
                 </p>
               </div>
             </div>
@@ -460,7 +459,7 @@ export default function App() {
 
           <div className="archive-shell section-shell">
             <div className="archive-head">
-              <h3>More experiments &amp; tools</h3>
+              <h3>The rest of the collection</h3>
               <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="archive-all">
                 <span>View all on GitHub</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
@@ -502,8 +501,8 @@ export default function App() {
             <div className="path-intro">
               <h2>Still becoming</h2>
               <p className="path-note">
-                Every project is a step forward—from static markup to interactive 3D scenes, data
-                structures, and full-stack systems.
+                I’m building my front-end foundation now, studying data structures, and working
+                toward full-stack development one project and one new concept at a time.
               </p>
             </div>
 
@@ -529,19 +528,24 @@ export default function App() {
           <div className="contact-orbit" aria-hidden="true" />
 
           <div className="contact-main">
-            <p className="contact-kicker">LOOKING FOR THIRD-YEAR SWE INTERNSHIPS</p>
+            <p className="contact-kicker">STUDENT · BUILDER · ALWAYS LEARNING</p>
             <h2>
               Let’s build something <em>unforgettable.</em>
             </h2>
             <p className="contact-sub">
-              Explore my repositories or reach out on GitHub to collaborate on ambitious web and
-              3D software.
+              I’m learning, making, and exploring where thoughtful design meets the web. Find me
+              around the internet or send me a note.
             </p>
 
             <div className="contact-actions">
-              <Magnetic href="mailto:main.akshat.verma@gmail.com" className="pill-primary">
+              <Magnetic href={`mailto:${profile.email}`} className="pill-primary">
                 <Mail size={16} aria-hidden="true" />
-                <span>Email Akshat</span>
+                <span>Say hello</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Magnetic>
+              <Magnetic href={profile.linkedInUrl} target="_blank" rel="noreferrer" className="pill-ghost">
+                <Link2 size={16} aria-hidden="true" />
+                <span>LinkedIn</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
               <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="pill-primary">

@@ -1,11 +1,12 @@
 # Akshat Verma — portfolio
 
-A cinematic portfolio for Akshat Verma, a second-year B.Tech Computer Science student working toward full-stack development. HTML started his curiosity in software; the portfolio follows that interest through ten public projects and an evolving learning path.
+A portfolio for Akshat Verma, a second-year B.Tech Computer Science student in semester three. HTML started his curiosity in software; he is learning front-end development, exploring UI/UX and visual design, and building projects with AI as a creative partner while working toward full-stack development.
 
 ## Explore
 
 - **Live site:** [i-akshat.github.io/akshat-portfolio](https://i-akshat.github.io/akshat-portfolio/)
 - **GitHub profile:** [github.com/i-akshat](https://github.com/i-akshat)
+- **LinkedIn:** [linkedin.com/in/akshat-verma-2447-dev](https://www.linkedin.com/in/akshat-verma-2447-dev/)
 - **Source repository:** [github.com/i-akshat/akshat-portfolio](https://github.com/i-akshat/akshat-portfolio)
 
 ## Run locally
@@ -45,6 +46,6 @@ All ten projects open their live builds directly, with source code available on 
 
 ## About Akshat
 
-Akshat is a second-year B.Tech Computer Science student. He has completed HTML and CSS, is midway through JavaScript, and has started DSA. He enjoys building projects independently and with AI, using each one to learn more about how the code works. He is working toward becoming a full-stack developer and hopes to begin an internship in his third year.
+Akshat is a second-year B.Tech Computer Science student in his third semester. He has completed HTML and CSS, is learning JavaScript, and has started DSA. He uses AI as a creative partner to turn ideas into projects while exploring interface design and continuing to build his front-end foundation. Full-stack development is his next learning goal.
 
 Update `src/data.js` as projects and live destinations change.
