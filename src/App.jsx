@@ -156,6 +156,7 @@ export default function App() {
     if (still) setLoading(false);
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
     const marqueeEl = marqueeRef.current;
+    const grainEl = root.current?.querySelector(".grain");
     const marqueeTracks = marqueeEl
       ? Array.from(marqueeEl.querySelectorAll(".marquee-track"))
       : [];
@@ -191,6 +192,11 @@ export default function App() {
           lastHeadSkew = headSkewValue;
           root.current?.style.setProperty("--head-skew", headSkewValue);
         }
+      }
+
+      if (!still && grainEl) {
+        const grainOpacity = 0.065 + Math.min(Math.abs(scrollState.velocity) * 0.004, 0.05);
+        grainEl.style.opacity = grainOpacity.toFixed(3);
       }
     };
 
@@ -389,6 +395,11 @@ export default function App() {
             start: "top 92%",
           },
         });
+        gsap.fromTo(el, { "--overline-progress": 0 }, {
+          "--overline-progress": 1,
+          ease: "none",
+          scrollTrigger: { trigger: el, start: "top 97%", end: "top 62%", scrub: true },
+        });
       });
 
       // Scrubbed chapter intertitles that sweep past as each section approaches
@@ -433,6 +444,13 @@ export default function App() {
             scrub: true,
           },
         });
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 68%",
+          onEnter: () => el.classList.add("is-passed"),
+          onEnterBack: () => el.classList.add("is-passed"),
+          onLeaveBack: () => el.classList.remove("is-passed"),
+        });
       });
 
       // Subtle 3D pointer parallax on the hero name (fine pointers only)
@@ -447,6 +465,63 @@ export default function App() {
         };
         window.addEventListener("pointermove", onPointerMove, { passive: true });
         cleanupFns.push(() => window.removeEventListener("pointermove", onPointerMove));
+
+        // Variable-proximity letter weights: name letters bolden near the cursor
+        const chars = Array.from(nameEl.querySelectorAll(".char"));
+        const levels = chars.map(() => 0);
+        const lastWeights = chars.map(() => -1);
+        let pointerX = -9999;
+        let pointerY = -9999;
+        let proximityRaf = 0;
+        let proximityTicking = false;
+        const proximityTick = () => {
+          let settling = false;
+          chars.forEach((char, i) => {
+            const rect = char.getBoundingClientRect();
+            const dist = Math.hypot(
+              pointerX - (rect.left + rect.width / 2),
+              pointerY - (rect.top + rect.height / 2),
+            );
+            const radius = 300;
+            const target = dist < radius ? Math.pow(1 - dist / radius, 2) : 0;
+            levels[i] += (target - levels[i]) * 0.18;
+            if (Math.abs(target - levels[i]) > 0.003) settling = true;
+            const weight = Math.round(480 + levels[i] * 220);
+            if (weight !== lastWeights[i]) {
+              lastWeights[i] = weight;
+              char.style.fontVariationSettings = `'wght' ${weight}`;
+            }
+          });
+          if (settling) {
+            proximityRaf = requestAnimationFrame(proximityTick);
+          } else {
+            proximityTicking = false;
+          }
+        };
+        const kickProximity = () => {
+          if (!proximityTicking) {
+            proximityTicking = true;
+            proximityRaf = requestAnimationFrame(proximityTick);
+          }
+        };
+        const onProximityMove = (event) => {
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          kickProximity();
+        };
+        const onProximityScroll = () => {
+          if (pointerX > -9000) kickProximity();
+        };
+        window.addEventListener("pointermove", onProximityMove, { passive: true });
+        window.addEventListener("scroll", onProximityScroll, { passive: true });
+        cleanupFns.push(() => {
+          cancelAnimationFrame(proximityRaf);
+          window.removeEventListener("pointermove", onProximityMove);
+          window.removeEventListener("scroll", onProximityScroll);
+          chars.forEach((char) => {
+            char.style.fontVariationSettings = "";
+          });
+        });
       }
 
       return () => {

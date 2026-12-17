@@ -371,6 +371,11 @@ function MorphField({ progress, still, stageIndex }) {
       2.2,
       dt,
     );
+    const targetFov = 44 + uniforms.vel.value * 3.5;
+    if (Math.abs(camera.fov - targetFov) > 0.01) {
+      camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 6, dt);
+      camera.updateProjectionMatrix();
+    }
     camera.lookAt(0, 0, 0);
   });
 
@@ -578,6 +583,24 @@ const atmospherePalettes = [
   ["#120b13", "#63352f", "#ffc078"],
 ];
 
+/** Pops bloom intensity briefly whenever the scroll chapter changes. */
+function BloomPulse({ bloomRef, stageIndex, still }) {
+  const prev = useRef(stageIndex);
+  const energy = useRef(0);
+
+  useFrame((_, dt) => {
+    if (prev.current !== stageIndex) {
+      prev.current = stageIndex;
+      if (!still) energy.current = 1;
+    }
+    energy.current = THREE.MathUtils.damp(energy.current, 0, 2.4, dt);
+    const fx = bloomRef.current;
+    if (fx) fx.intensity = 0.62 + energy.current * 0.55;
+  });
+
+  return null;
+}
+
 /** Measures average FPS after warm-up; degrades post FX once if the device struggles. */
 function FpsWatcher({ still, onDegrade }) {
   const acc = useRef({ frames: 0, time: 0, done: false });
@@ -599,6 +622,7 @@ function FpsWatcher({ still, onDegrade }) {
 export default function Scene({ progress, still, stageIndex = 0 }) {
   const [ready, setReady] = useState(false);
   const [degraded, setDegraded] = useState(false);
+  const bloomRef = useRef(null);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
 
@@ -642,6 +666,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
         <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
+        <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
 
         <Environment resolution={128}>
           <Lightformer form="ring" intensity={2} color="#ff7a59" position={[2, 2, 3]} scale={4} />
@@ -685,6 +710,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         {!degraded && (
           <EffectComposer multisampling={0}>
             <Bloom
+              ref={bloomRef}
               mipmapBlur
               luminanceThreshold={0.78}
               luminanceSmoothing={0.35}
