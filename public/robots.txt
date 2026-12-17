@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://i-akshat.github.io/akshat-portfolio/sitemap.xml

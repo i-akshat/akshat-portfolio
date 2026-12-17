@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
@@ -45,6 +45,7 @@ export default function App() {
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false,
   );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -247,11 +248,39 @@ export default function App() {
           <a href="#contact">Contact</a>
         </nav>
 
+        <button
+          className="menu-toggle"
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+        >
+          {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+        </button>
+
         <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta">
           <GitBranch size={14} aria-hidden="true" />
           <span>GitHub</span>
         </a>
       </header>
+
+      {mobileMenuOpen && (
+        <div className="mobile-nav-overlay" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+      )}
+
+      <nav className={`mobile-nav ${mobileMenuOpen ? "open" : ""}`} aria-label="Mobile navigation">
+        <a href="#about" onClick={() => setMobileMenuOpen(false)}>
+          About
+        </a>
+        <a href="#work" onClick={() => setMobileMenuOpen(false)}>
+          Work
+        </a>
+        <a href="#path" onClick={() => setMobileMenuOpen(false)}>
+          Path
+        </a>
+        <a href="#contact" onClick={() => setMobileMenuOpen(false)}>
+          Contact
+        </a>
+      </nav>
 
       <aside className="scene-hud" aria-hidden="true">
         <span className="hud-stage">{sceneStages[stageIndex]}</span>
@@ -394,6 +423,41 @@ export default function App() {
                     {tech}
                   </span>
                 ))}
+              </div>
+            </SpotlightCard>
+
+            <SpotlightCard className="bento-card bento-deployed bento-reveal deployed-card">
+              <div className="deployed-head">
+                <div className="deployed-status">
+                  <span className="deployed-icon" aria-hidden="true">
+                    <i />
+                  </span>
+                  <span>Live site</span>
+                </div>
+                <span className="deployed-link">{profile.deployedUrl}</span>
+              </div>
+              <div className="deployed-url">{profile.deployedUrl}</div>
+              <div className="deployed-actions">
+                <a
+                  href={profile.deployedUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-btn"
+                  aria-label="Open live portfolio"
+                >
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                  <span>Open portfolio</span>
+                </a>
+                <a
+                  href={profile.repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-btn"
+                  aria-label="View portfolio source"
+                >
+                  <GitBranch size={12} aria-hidden="true" />
+                  <span>View source</span>
+                </a>
               </div>
             </SpotlightCard>
           </div>

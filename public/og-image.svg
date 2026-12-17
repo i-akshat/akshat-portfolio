@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#090a0b"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6547"/>
+      <stop offset="100%" stop-color="#a99bff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="900" cy="180" r="200" fill="rgba(255,101,71,0.12)"/>
+  <circle cx="300" cy="460" r="160" fill="rgba(169,155,255,0.12)"/>
+  <circle cx="700" cy="320" r="140" fill="rgba(217,255,107,0.10)"/>
+  <text x="120" y="300" font-family="'Space Grotesk', sans-serif" font-size="64" font-weight="800" fill="#f1efe8" letter-spacing="-0.02em">Akshat Verma</text>
+  <text x="120" y="370" font-family="'Manrope', sans-serif" font-size="28" font-weight="500" fill="#e6e2d9" letter-spacing="-0.01em">Front-end · UI/UX · AI-assisted building</text>
+  <rect x="120" y="420" width="260" height="4" fill="url(#accent)"/>
+  <text x="120" y="560" font-family="'DM Mono', monospace" font-size="20" fill="#a6a49d" letter-spacing="0.1em">i-akshat.github.io/akshat-portfolio</text>
+</svg>
