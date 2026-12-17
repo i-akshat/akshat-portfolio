@@ -32,7 +32,7 @@ All ten projects open their live builds directly, with source code available on 
 | Project | Live project | Source |
 | --- | --- | --- |
 | Redquill | [Open](https://redquilll.netlify.app/) | [GitHub](https://github.com/i-akshat/Redquill) |
-| Xenolex | [Open](https://xenolex.netlify.app/) | [GitHub](https://github.com/i-akshat/Xenolex) |
+| Xenolex | [Open](https://i-akshat.github.io/Xenolex/) | [GitHub](https://github.com/i-akshat/Xenolex) |
 | Sovereignty | [Open](https://i-akshat.github.io/Sovereignty/) | [GitHub](https://github.com/i-akshat/Sovereignty) |
 | Farmit | [Open](https://sih-farmit.netlify.app/) | [GitHub](https://github.com/i-akshat/sih-farmit) |
 | Placement Compass | [Open](https://placement-compass.netlify.app/) | [GitHub](https://github.com/i-akshat/placement-compass) |

@@ -1,7 +1,7 @@
 {
   "name": "akshat-verma-portfolio",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.1.1",
   "homepage": "https://i-akshat.github.io/akshat-portfolio/",
   "type": "module",
   "scripts": {

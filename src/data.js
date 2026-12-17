@@ -44,7 +44,7 @@ export const projects = [
     description:
       "An expressive translation workspace that turns the small ritual of finding the right words into a product of its own.",
     tags: ["Translation", "Three.js", "PWA"],
-    href: "https://xenolex.netlify.app/",
+    href: "https://i-akshat.github.io/Xenolex/",
     repo: "https://github.com/i-akshat/Xenolex",
     art: "xenolex",
   },
