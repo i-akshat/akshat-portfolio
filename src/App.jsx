@@ -157,6 +157,7 @@ export default function App() {
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
     const marqueeEl = marqueeRef.current;
     const grainEl = root.current?.querySelector(".grain");
+    const headerEl = root.current?.querySelector(".site-header");
     const marqueeTracks = marqueeEl
       ? Array.from(marqueeEl.querySelectorAll(".marquee-track"))
       : [];
@@ -198,6 +199,20 @@ export default function App() {
         const grainOpacity = 0.065 + Math.min(Math.abs(scrollState.velocity) * 0.004, 0.05);
         grainEl.style.opacity = grainOpacity.toFixed(3);
       }
+
+      // Smart header: deepen after scrolling, hide on fast descent, return on ascent
+      if (headerEl && !still) {
+        const y = window.scrollY;
+        headerEl.classList.toggle("is-scrolled", y > 40);
+        const menuOpen = Boolean(
+          root.current?.querySelector(".mobile-nav")?.classList.contains("open"),
+        );
+        if (!menuOpen && y > 420 && scrollState.velocity > 6) {
+          headerEl.classList.add("is-hidden");
+        } else if (menuOpen || scrollState.velocity < -1.5 || y < 320) {
+          headerEl.classList.remove("is-hidden");
+        }
+      }
     };
 
     lenis?.on("scroll", (event) => {
@@ -221,6 +236,33 @@ export default function App() {
         const nextStage = Math.min(6, Math.floor(self.progress * 7));
         setStageIndex((current) => current === nextStage ? current : nextStage);
       },
+    });
+
+    // Scrollspy: mark the nav link for the section currently in view
+    const spyLinks = root.current?.querySelectorAll(".top-nav a, .mobile-nav a");
+    [
+      ["#about", ".about"],
+      ["#work", ".work"],
+      ["#path", ".path"],
+      ["#contact", ".contact"],
+    ].forEach(([hash, selector]) => {
+      ScrollTrigger.create({
+        trigger: selector,
+        start: "top 55%",
+        end: "bottom 45%",
+        onToggle: (self) => {
+          spyLinks?.forEach((link) => {
+            const isMine = link.getAttribute("href") === hash;
+            if (self.isActive && isMine) {
+              link.classList.add("is-active");
+              link.setAttribute("aria-current", "true");
+            } else if (!self.isActive && isMine) {
+              link.classList.remove("is-active");
+              link.removeAttribute("aria-current");
+            }
+          });
+        },
+      });
     });
 
     let cancelled = false;
@@ -381,6 +423,29 @@ export default function App() {
         scrollTrigger: {
           trigger: ".path-intro",
           start: "top 84%",
+        },
+      });
+
+      gsap.from(".path-note", {
+        y: 22,
+        autoAlpha: 0,
+        duration: 0.9,
+        delay: 0.35,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".path-intro",
+          start: "top 84%",
+        },
+      });
+
+      gsap.from(".archive-head", {
+        y: 26,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".archive-head",
+          start: "top 88%",
         },
       });
 
@@ -671,10 +736,10 @@ export default function App() {
           {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
         </button>
 
-        <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta">
+        <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta" strength={0.22}>
           <GitBranch size={14} aria-hidden="true" />
           <span>GitHub</span>
-        </a>
+        </Magnetic>
       </header>
 
       {mobileMenuOpen && (
