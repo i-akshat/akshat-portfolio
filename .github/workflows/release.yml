@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
   package-release:
@@ -30,7 +31,23 @@ jobs:
       - name: Create complete source and production package
         run: |
           zip -r "akshat-portfolio-${GITHUB_REF_NAME}.zip" \
-            src dist public .github README.md index.html package.json package-lock.json vite.config.js .gitignore
+            src dist public .github README.md index.html package.json package-lock.json vite.config.js Dockerfile nginx.conf .dockerignore .gitignore
+
+      - name: Log in to GitHub Container Registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and publish container package
+        run: |
+          IMAGE_NAME="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=${GITHUB_REF_NAME}" \
+            -t "$IMAGE_NAME:${GITHUB_REF_NAME}" \
+            -t "$IMAGE_NAME:latest" .
+          docker push "$IMAGE_NAME:${GITHUB_REF_NAME}"
+          docker push "$IMAGE_NAME:latest"
 
       - name: Publish GitHub release with package
         env:
@@ -39,4 +56,4 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             "akshat-portfolio-${GITHUB_REF_NAME}.zip" \
             --title "${GITHUB_REF_NAME} — Akshat Verma Portfolio" \
-            --notes "Portfolio source and production build. This release updates the project showcase and accurately reflects Akshat's current learning journey."
+            --notes "Portfolio source and production build ZIP. The matching container image is published to ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}. This release updates the project showcase and accurately reflects Akshat's current learning journey."

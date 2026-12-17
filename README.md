@@ -8,6 +8,7 @@ A portfolio for Akshat Verma, a second-year B.Tech Computer Science student in s
 - **GitHub profile:** [github.com/i-akshat](https://github.com/i-akshat)
 - **LinkedIn:** [linkedin.com/in/akshat-verma-2447-dev](https://www.linkedin.com/in/akshat-verma-2447-dev/)
 - **Source repository:** [github.com/i-akshat/akshat-portfolio](https://github.com/i-akshat/akshat-portfolio)
+- **Container package:** [ghcr.io/i-akshat/akshat-portfolio](https://github.com/i-akshat/akshat-portfolio/pkgs/container/akshat-portfolio)
 
 ## Run locally
 
@@ -17,6 +18,15 @@ npm run dev
 ```
 
 Create and preview a production build with `npm run build` and `npm run preview`.
+
+## Run the container package
+
+```sh
+docker pull ghcr.io/i-akshat/akshat-portfolio:v2.3.0
+docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v2.3.0
+```
+
+Then open `http://localhost:8080`.
 
 ## The experience
 
