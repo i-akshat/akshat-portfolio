@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import {
+  CountUp,
   FloatingDock,
   Magnetic,
   ShinyBadge,
@@ -337,13 +338,21 @@ export default function App() {
                 <span>SNAPSHOT</span>
               </div>
               <div className="metrics-grid">
-                {profile.highlights.map((item) => (
-                  <div key={item.label} className="metric-item">
-                    <strong>{item.value}</strong>
-                    <span>{item.label}</span>
-                    <small>{item.detail}</small>
-                  </div>
-                ))}
+                <div className="metric-item">
+                  <strong><CountUp to={10} pad={2} /></strong>
+                  <span>Public Builds</span>
+                  <small>Shipped &amp; open-source on GitHub</small>
+                </div>
+                <div className="metric-item">
+                  <strong>Year <CountUp to={2} pad={2} /></strong>
+                  <span>B.Tech CS</span>
+                  <small>Building toward 3rd-year SWE internships</small>
+                </div>
+                <div className="metric-item">
+                  <strong>WebGL + UI</strong>
+                  <span>Craft</span>
+                  <small>3D, motion &amp; practical local-first tools</small>
+                </div>
               </div>
             </SpotlightCard>
 

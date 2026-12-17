@@ -1,19 +1,32 @@
-import React, { useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Globe, Share2, Sparkles } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
 
 /**
- * React Bits + Kokonut UI inspired mouse-tracking radial spotlight card.
+ * React Bits + Kokonut UI inspired SpotlightCard with subtle 3D mouse-tilt.
  */
-export function SpotlightCard({ children, className = "", style = {}, as: Tag = "div", ...props }) {
+export function SpotlightCard({
+  children,
+  className = "",
+  style = {},
+  tilt = 5,
+  as: Tag = "div",
+  ...props
+}) {
   const ref = useRef(null);
-  const [pos, setPos] = useState({ x: 50, y: 50, active: false });
+  const [state, setState] = useState({ x: 50, y: 50, rx: 0, ry: 0, active: false });
 
   const handleMove = (e) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setPos({ x, y, active: true });
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    setState({
+      x: px * 100,
+      y: py * 100,
+      rx: (0.5 - py) * tilt,
+      ry: (px - 0.5) * tilt,
+      active: true,
+    });
   };
 
   return (
@@ -21,13 +34,16 @@ export function SpotlightCard({ children, className = "", style = {}, as: Tag = 
       ref={ref}
       className={`spotlight-card ${className}`}
       style={{
-        "--mx": `${pos.x}%`,
-        "--my": `${pos.y}%`,
-        "--spot-opacity": pos.active ? 1 : 0,
+        "--mx": `${state.x}%`,
+        "--my": `${state.y}%`,
+        "--spot-opacity": state.active ? 1 : 0,
+        transform: state.active
+          ? `perspective(900px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) translateY(-3px)`
+          : "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)",
         ...style,
       }}
       onMouseMove={handleMove}
-      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
+      onMouseLeave={() => setState((s) => ({ ...s, rx: 0, ry: 0, active: false }))}
       {...props}
     >
       {children}
@@ -78,64 +94,39 @@ export function ShinyBadge({ children }) {
 }
 
 /**
- * Deployed portfolio card inside the About section.
+ * React Bits style animated count-up when scrolled into view.
  */
-export function DeployedLinkCard({ url }) {
-  const [copied, setCopied] = useState(false);
+export function CountUp({ to, pad = 0 }) {
+  const ref = useRef(null);
+  const [val, setVal] = useState(0);
+  const started = useRef(false);
 
-  const copyUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback if clipboard is unavailable
-    }
-  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true;
+          const start = performance.now();
+          const duration = 900;
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            setVal(Math.round(eased * to));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [to]);
 
-  const shareUrl = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Akshat Verma — Portfolio",
-          text: "Check out Akshat Verma's 3D interactive portfolio.",
-          url,
-        });
-        return;
-      } catch {
-        // User cancelled or share failed; fall back to copy
-      }
-    }
-    copyUrl();
-  };
-
-  return (
-    <SpotlightCard className="deployed-card">
-      <div className="deployed-head">
-        <span className="deployed-status">
-          <span className="pulse-dot" aria-hidden="true" />
-          LIVE DEPLOYMENT · GITHUB PAGES
-        </span>
-        <Globe size={15} className="deployed-icon" aria-hidden="true" />
-      </div>
-
-      <a href={url} target="_blank" rel="noreferrer" className="deployed-url">
-        <span>{url}</span>
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
-
-      <div className="deployed-actions">
-        <button type="button" onClick={copyUrl} className="glass-btn">
-          {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-          <span>{copied ? "Copied URL" : "Copy link"}</span>
-        </button>
-        <button type="button" onClick={shareUrl} className="glass-btn">
-          <Share2 size={14} aria-hidden="true" />
-          <span>Share</span>
-        </button>
-      </div>
-    </SpotlightCard>
-  );
+  const formatted = pad > 0 ? String(val).padStart(pad, "0") : String(val);
+  return <span ref={ref}>{formatted}</span>;
 }
 
 /**
@@ -152,7 +143,11 @@ export function FloatingDock({ activeSection, scrollPercent }) {
 
   return (
     <nav className="floating-dock" aria-label="Quick section navigation">
-      <div className="dock-progress" style={{ width: `${Math.round(scrollPercent * 100)}%` }} aria-hidden="true" />
+      <div
+        className="dock-progress"
+        style={{ width: `${Math.round(scrollPercent * 100)}%` }}
+        aria-hidden="true"
+      />
       {items.map((item) => (
         <a
           key={item.id}
