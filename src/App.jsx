@@ -1,8 +1,8 @@
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUp, ArrowUpRight, Check, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, ChevronDown, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Search, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
@@ -13,6 +13,7 @@ import {
   CountUp,
   CursorGlow,
   CursorRing,
+  Dock,
   HoverPreview,
   Magnetic,
   RotatingText,
@@ -21,6 +22,7 @@ import {
   ShinyText,
   SpotlightCard,
 } from "./components/Effects.jsx";
+import CommandPalette from "./components/CommandPalette.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 const Scene = lazy(() => import("./Scene.jsx"));
@@ -79,6 +81,7 @@ export default function App() {
   const loaderNumRef = useRef(null);
   const loaderBarRef = useRef(null);
   const progress = useRef(0);
+  const lenisRef = useRef(null);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
   const [still, setStill] = useState(() =>
@@ -95,6 +98,11 @@ export default function App() {
   );
   const [hoverItem, setHoverItem] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sortMode, setSortMode] = useState("newest");
+  const [bioOpen, setBioOpen] = useState(false);
+  const sortBtnRefs = useRef({});
+  const sortPillRef = useRef(null);
   const finePointer = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -109,6 +117,18 @@ export default function App() {
     } catch {
       setCopied(false);
     }
+  };
+  const scrollToTarget = (target) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { duration: 1.4 });
+    } else if (typeof target === "number") {
+      window.scrollTo({ top: target, behavior: "smooth" });
+    } else {
+      document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+  const openExternal = (url) => {
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   useEffect(() => {
@@ -143,18 +163,93 @@ export default function App() {
     () => withLiveDates(projects, liveDates).sort(byNewest),
     [liveDates],
   );
-  const sortedMore = useMemo(
-    () => withLiveDates(moreProjects, liveDates).sort(byNewest),
-    [liveDates],
-  );
+  const sortedMore = useMemo(() => {
+    const list = withLiveDates(moreProjects, liveDates);
+    if (sortMode === "oldest") return [...list].sort((a, b) => byNewest(b, a));
+    if (sortMode === "az") return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    return list.sort(byNewest);
+  }, [liveDates, sortMode]);
   const newestKey = useMemo(() => {
     const all = [...sortedProjects, ...sortedMore];
     return all.length ? repoKey(all.reduce((a, b) => (byNewest(a, b) <= 0 ? a : b))) : "";
   }, [sortedProjects, sortedMore]);
 
+  const paletteItems = useMemo(
+    () => [
+      { id: "nav-about", group: "Navigate", label: "About", hint: "Section", icon: <Compass size={16} aria-hidden="true" />, run: () => scrollToTarget("#about") },
+      { id: "nav-work", group: "Navigate", label: "Featured work", hint: "Section", icon: <Layers size={16} aria-hidden="true" />, run: () => scrollToTarget("#work") },
+      { id: "nav-path", group: "Navigate", label: "Learning path", hint: "Section", icon: <Terminal size={16} aria-hidden="true" />, run: () => scrollToTarget("#path") },
+      { id: "nav-contact", group: "Navigate", label: "Contact", hint: "Section", icon: <Mail size={16} aria-hidden="true" />, run: () => scrollToTarget("#contact") },
+      ...sortedProjects.map((p) => ({
+        id: `proj-${p.id}`,
+        group: "Projects",
+        label: p.name,
+        hint: p.type,
+        icon: <ArrowUpRight size={16} aria-hidden="true" />,
+        run: () => p.href && openExternal(p.href),
+      })),
+      ...sortedMore.map((item) => ({
+        id: `arch-${item.name}`,
+        group: "Projects",
+        label: item.name,
+        hint: item.kind,
+        icon: <ArrowUpRight size={16} aria-hidden="true" />,
+        run: () => openExternal(item.href),
+      })),
+      { id: "soc-github", group: "Connect", label: "GitHub profile", hint: "External", icon: <GitBranch size={16} aria-hidden="true" />, run: () => openExternal(profile.githubUrl) },
+      { id: "soc-linkedin", group: "Connect", label: "LinkedIn", hint: "External", icon: <Link2 size={16} aria-hidden="true" />, run: () => openExternal(profile.linkedInUrl) },
+      { id: "act-copy", group: "Actions", label: "Copy email address", hint: profile.email, icon: <Copy size={16} aria-hidden="true" />, run: () => { copyEmail(); } },
+      { id: "act-top", group: "Actions", label: "Back to top", hint: "Top", icon: <ArrowUp size={16} aria-hidden="true" />, run: () => scrollToTarget(0) },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sortedProjects, sortedMore],
+  );
+
+  // Command palette: Ctrl/Cmd+K toggles; page scroll locks while open
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (paletteOpen) {
+      lenisRef.current?.stop();
+      document.body.style.overflow = "hidden";
+    } else {
+      lenisRef.current?.start();
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [paletteOpen]);
+
+  // Sliding pill position for the archive sort tabs (Watermelon Continuous Tabs pattern)
+  useLayoutEffect(() => {
+    const place = () => {
+      const btn = sortBtnRefs.current[sortMode];
+      const pill = sortPillRef.current;
+      if (btn && pill) {
+        pill.style.width = `${btn.offsetWidth}px`;
+        pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+      }
+    };
+    place();
+    document.fonts?.ready.then(place);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [sortMode]);
+
   useEffect(() => {
     if (still) setLoading(false);
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
+    lenisRef.current = lenis;
     const marqueeEl = marqueeRef.current;
     const grainEl = root.current?.querySelector(".grain");
     const headerEl = root.current?.querySelector(".site-header");
@@ -449,6 +544,18 @@ export default function App() {
         },
       });
 
+      gsap.from(".sort-tabs", {
+        y: 18,
+        autoAlpha: 0,
+        duration: 0.8,
+        delay: 0.12,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".archive-head",
+          start: "top 88%",
+        },
+      });
+
       gsap.utils.toArray(".section-overline").forEach((el) => {
         gsap.from(el, {
           y: 16,
@@ -640,6 +747,7 @@ export default function App() {
       ScrollTrigger.getAll().forEach((t) => t.kill());
       gsap.ticker.remove(raf);
       lenis?.destroy();
+      lenisRef.current = null;
       scrollState.velocity = 0;
     };
   }, [still]);
@@ -714,6 +822,48 @@ export default function App() {
       )}
       <ClickSpark still={still} />
 
+      <Dock
+        still={still}
+        items={[
+          {
+            key: "github",
+            label: "GitHub",
+            href: profile.githubUrl,
+            external: true,
+            icon: <GitBranch size={20} aria-hidden="true" />,
+          },
+          {
+            key: "linkedin",
+            label: "LinkedIn",
+            href: profile.linkedInUrl,
+            external: true,
+            icon: <Link2 size={20} aria-hidden="true" />,
+          },
+          {
+            key: "email",
+            label: "Say hello",
+            href: `mailto:${profile.email}`,
+            icon: <Mail size={20} aria-hidden="true" />,
+          },
+          {
+            key: "top",
+            label: "Back to top",
+            onClick: () => scrollToTarget(0),
+            icon: <ArrowUp size={20} aria-hidden="true" />,
+          },
+        ]}
+      />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={paletteItems}
+        onSelect={(item) => {
+          item.run();
+          setPaletteOpen(false);
+        }}
+      />
+
       <header className="site-header">
         <a href="#top" className="brand-mark">
           <span className="brand-orbit">AV</span>
@@ -736,10 +886,22 @@ export default function App() {
           {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
         </button>
 
-        <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta" strength={0.22}>
-          <GitBranch size={14} aria-hidden="true" />
-          <span>GitHub</span>
-        </Magnetic>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="palette-hint"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Open command palette"
+          >
+            <Search size={13} aria-hidden="true" />
+            <span>Search</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta" strength={0.22}>
+            <GitBranch size={14} aria-hidden="true" />
+            <span>GitHub</span>
+          </Magnetic>
+        </div>
       </header>
 
       {mobileMenuOpen && (
@@ -883,6 +1045,30 @@ export default function App() {
                 I use AI to help turn ideas into working projects, then explore the result, refine
                 the experience, and keep learning from how it was made.
               </p>
+              <div id="bio-expand-region" className={`bio-expand ${bioOpen ? "is-open" : ""}`}>
+                <div className="bio-expand__inner">
+                  <p className="bio-focus">{profile.focus}</p>
+                  <ul className="bio-highlights">
+                    {profile.highlights.map((h) => (
+                      <li key={h.label}>
+                        <span className="bio-highlight-value">{h.value}</span>
+                        <span className="bio-highlight-label">{h.label}</span>
+                        <span className="bio-highlight-detail">{h.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="bio-toggle"
+                aria-expanded={bioOpen}
+                aria-controls="bio-expand-region"
+                onClick={() => setBioOpen((v) => !v)}
+              >
+                <span>{bioOpen ? "Show less" : "More highlights"}</span>
+                <ChevronDown size={14} className="bio-toggle-icon" aria-hidden="true" />
+              </button>
             </SpotlightCard>
 
             <SpotlightCard className="bento-card bento-metrics bento-reveal">
@@ -1024,13 +1210,38 @@ export default function App() {
               <div>
                 <h3>The rest of the collection</h3>
                 <p className="archive-sort-note">
-                  Auto-arranged · newest first · synced from GitHub
+                  {sortMode === "newest" && "Auto-arranged · newest first · synced from GitHub"}
+                  {sortMode === "oldest" && "Sorted · oldest first · synced from GitHub"}
+                  {sortMode === "az" && "Sorted · A–Z · synced from GitHub"}
                 </p>
               </div>
               <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="archive-all">
                 <span>View all on GitHub</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
               </a>
+            </div>
+
+            <div className="sort-tabs" role="tablist" aria-label="Sort projects">
+              <span className="sort-tabs__pill" ref={sortPillRef} aria-hidden="true" />
+              {[
+                ["newest", "Newest"],
+                ["oldest", "Oldest"],
+                ["az", "A–Z"],
+              ].map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="tab"
+                  aria-selected={sortMode === mode}
+                  className={sortMode === mode ? "is-active" : ""}
+                  ref={(el) => {
+                    if (el) sortBtnRefs.current[mode] = el;
+                  }}
+                  onClick={() => setSortMode(mode)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
             <div className="archive-grid" onMouseLeave={() => setHoverItem(null)}>

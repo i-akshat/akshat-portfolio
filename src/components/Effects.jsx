@@ -446,6 +446,78 @@ export function CircularText({ text, href = "#about", className = "" }) {
   );
 }
 
+/** Floating macOS-style dock with proximity magnification (Watermelon "Dock" pattern). */
+export function Dock({ items, still = false }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (still) return undefined;
+    const el = ref.current;
+    if (!el || !window.matchMedia("(pointer: fine)").matches) return undefined;
+    const itemEls = Array.from(el.querySelectorAll(".dock-item"));
+
+    const onMove = (event) => {
+      itemEls.forEach((itemEl) => {
+        const r = itemEl.getBoundingClientRect();
+        const dx = event.clientX - (r.left + r.width / 2);
+        const scale = 1 + 0.45 * Math.exp(-(dx * dx) / (2 * 55 * 55));
+        itemEl.style.transform = `translateY(${(-(scale - 1) * 14).toFixed(2)}px) scale(${scale.toFixed(3)})`;
+      });
+    };
+
+    const onLeave = () => {
+      itemEls.forEach((itemEl) => {
+        itemEl.style.transform = "";
+      });
+    };
+
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+    };
+  }, [still]);
+
+  return (
+    <nav ref={ref} className="dock" aria-label="Quick links">
+      {items.map((item) => {
+        const content = (
+          <>
+            <span className="dock-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="dock-tip" aria-hidden="true">
+              {item.label}
+            </span>
+          </>
+        );
+        return item.href ? (
+          <a
+            key={item.key}
+            href={item.href}
+            {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
+            className="dock-item"
+            aria-label={item.label}
+          >
+            {content}
+          </a>
+        ) : (
+          <button
+            key={item.key}
+            type="button"
+            className="dock-item"
+            aria-label={item.label}
+            onClick={item.onClick}
+          >
+            {content}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** Spring-lagging ring that trails the pointer and expands over interactive elements. */
 export function CursorRing({ still = false }) {
   const ref = useRef(null);
