@@ -445,7 +445,7 @@ main > section,
   grid-column: span 12;
 }
 
-/* SpotlightCard (Kokonut / ReactBits) */
+/* Spotlight cards */
 .spotlight-card {
   position: relative;
   border-radius: 20px;
@@ -1022,7 +1022,7 @@ main > section,
   color: var(--orange);
 }
 
-/* Floating Dock (Watermelon UI) */
+/* Floating chapter dock */
 .floating-dock {
   position: fixed;
   bottom: 22px;

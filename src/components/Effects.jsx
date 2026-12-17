@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 
-/**
- * React Bits + Kokonut UI inspired SpotlightCard with subtle 3D mouse-tilt.
- */
+/** Spotlight panel with subtle 3D mouse-tilt. */
 export function SpotlightCard({
   children,
   className = "",
@@ -80,9 +78,7 @@ export function Magnetic({ children, className = "", strength = 0.28, as: Tag = 
   );
 }
 
-/**
- * Kokonut UI shimmering status badge.
- */
+/** Shimmering availability badge. */
 export function ShinyBadge({ children }) {
   return (
     <span className="shiny-badge">
@@ -93,9 +89,7 @@ export function ShinyBadge({ children }) {
   );
 }
 
-/**
- * React Bits style animated count-up when scrolled into view.
- */
+/** Animated count-up when a panel enters view. */
 export function CountUp({ to, pad = 0 }) {
   const ref = useRef(null);
   const [val, setVal] = useState(0);
@@ -129,9 +123,7 @@ export function CountUp({ to, pad = 0 }) {
   return <span ref={ref}>{formatted}</span>;
 }
 
-/**
- * Watermelon UI inspired floating bottom glassmorphic dock.
- */
+/** Floating glass dock for section navigation. */
 export function FloatingDock({ activeSection, scrollPercent }) {
   const items = [
     { id: "top", label: "Index" },

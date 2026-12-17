@@ -329,8 +329,8 @@ export default function App() {
                 and debug, then trace every line until I can explain how it works.
               </p>
               <p className="bento-sub">
-                Hackathons taught me how fast you learn against the clock—and why clean
-                architecture matters when shipping under pressure.
+                Some projects begin with a blank editor; others have AI in the loop. Both keep
+                me curious and help me learn by doing.
               </p>
             </SpotlightCard>
 
