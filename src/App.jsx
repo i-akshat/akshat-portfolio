@@ -1,91 +1,538 @@
-import React, { lazy, Suspense, useEffect, useRef } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { projects, moreProjects } from "./data.js";
+import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucide-react";
+import { projects, moreProjects, profile } from "./data.js";
+import {
+  DeployedLinkCard,
+  FloatingDock,
+  Magnetic,
+  ShinyBadge,
+  SpotlightCard,
+} from "./components/Effects.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 const Scene = lazy(() => import("./Scene.jsx"));
-const reel = [...projects, ...moreProjects];
-const words = "I started with a few lines of HTML. I stayed for the feeling of making an idea real.".split(" ");
-const path = [
-  ["HTML", "Where it clicked: code I could see, change and share."],
-  ["CSS", "Turning structure into atmosphere."],
-  ["JavaScript", "Making interfaces think and respond."],
-  ["DSA", "Just started: breaking problems down with care."],
-  ["Full stack", "Where I’m heading."],
+
+const manifesto =
+  "I started with a few lines of HTML. I stayed for the feeling of making an idea real.".split(" ");
+
+const pathSteps = [
+  ["01", "HTML", "Where it clicked: code I could see, change, and share."],
+  ["02", "CSS", "Turning raw structure into atmosphere, rhythm, and craft."],
+  ["03", "JavaScript", "Making interfaces think, animate, and respond."],
+  ["04", "DSA", "Breaking complex problems down with patience and precision."],
+  ["05", "Full Stack", "Connecting frontend spectacle with resilient backends."],
 ];
 
+const sceneStages = ["01 / EYE", "02 / GALAXY", "03 / KNOT", "04 / GLOBE"];
+
 export default function App() {
-  const root = useRef(null), progress = useRef(0);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = useRef(null);
+  const progress = useRef(0);
+  const [scrollPercent, setScrollPercent] = useState(0);
+  const [activeSection, setActiveSection] = useState("top");
+  const [stageIndex, setStageIndex] = useState(0);
+  const [still, setStill] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false,
+  );
 
   useEffect(() => {
-    const lenis = still ? null : new Lenis({ anchors: true });
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e) => setStill(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
     const raf = (t) => lenis?.raf(t * 1000);
     lenis?.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+
     const mm = gsap.matchMedia(root);
-    ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => (progress.current = s.progress) });
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".name span", { yPercent: 120, rotateX: -90, stagger: 0.06, duration: 1.3, ease: "expo.out" });
-      gsap.to(".hero-inner", { scale: 1.25, autoAlpha: 0, filter: "blur(12px)", ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom 20%", scrub: true } });
-      gsap.fromTo(".word", { opacity: 0.12 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: ".story", start: "top 70%", end: "center 40%", scrub: true } });
-      gsap.utils.toArray(".step").forEach((el) => gsap.from(el, { xPercent: -12, autoAlpha: 0, scrollTrigger: { trigger: el, start: "top 90%", end: "top 60%", scrub: true } }));
+
+    ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (self) => {
+        progress.current = self.progress;
+        setScrollPercent(self.progress);
+        setStageIndex(Math.min(3, Math.floor(self.progress * 4)));
+      },
     });
-    mm.add("(min-width: 800px) and (prefers-reduced-motion: no-preference)", () => {
-      const track = root.current.querySelector(".track");
+
+    ["top", "about", "work", "path", "contact"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 45%",
+        end: "bottom 45%",
+        onEnter: () => setActiveSection(id),
+        onEnterBack: () => setActiveSection(id),
+      });
+    });
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(".curtain-panel", {
+        scaleY: 1,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: "expo.inOut",
+      });
+
+      gsap.from(".name .char", {
+        yPercent: 120,
+        rotateX: -85,
+        opacity: 0,
+        stagger: 0.045,
+        duration: 1.25,
+        ease: "expo.out",
+        delay: 0.15,
+      });
+
+      gsap.from(".hero-reveal", {
+        y: 26,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 1,
+        ease: "power3.out",
+        delay: 0.35,
+      });
+
+      gsap.to(".hero-inner", {
+        scale: 1.12,
+        autoAlpha: 0,
+        filter: "blur(10px)",
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom 15%",
+          scrub: true,
+        },
+      });
+
+      gsap.fromTo(
+        ".word",
+        { opacity: 0.14 },
+        {
+          opacity: 1,
+          stagger: 0.08,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".about",
+            start: "top 72%",
+            end: "center 42%",
+            scrub: true,
+          },
+        },
+      );
+
+      gsap.from(".bento-reveal", {
+        y: 36,
+        opacity: 0,
+        stagger: 0.1,
+        duration: 0.85,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".about-bento",
+          start: "top 82%",
+        },
+      });
+
+      gsap.from(".archive-card", {
+        y: 32,
+        opacity: 0,
+        stagger: 0.07,
+        duration: 0.75,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".archive-grid",
+          start: "top 84%",
+        },
+      });
+
+      gsap.utils.toArray(".step-row").forEach((el) => {
+        gsap.from(el, {
+          x: -28,
+          autoAlpha: 0,
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            end: "top 58%",
+            scrub: true,
+          },
+        });
+      });
+    });
+
+    mm.add("(min-width: 860px) and (prefers-reduced-motion: no-preference)", () => {
+      const track = root.current?.querySelector(".featured-track");
+      if (!track) return undefined;
       track.classList.add("sideways");
-      const dist = () => track.scrollWidth - window.innerWidth;
-      gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: ".work", pin: true, scrub: 0.6, end: () => `+=${dist()}`, invalidateOnRefresh: true } });
+      const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+      gsap.to(track, {
+        x: () => -dist(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".featured-stage",
+          pin: true,
+          scrub: 0.7,
+          end: () => `+=${dist()}`,
+          invalidateOnRefresh: true,
+        },
+      });
       return () => track.classList.remove("sideways");
     });
-    return () => { mm.revert(); ScrollTrigger.getAll().forEach((t) => t.kill()); gsap.ticker.remove(raf); lenis?.destroy(); };
+
+    return () => {
+      mm.revert();
+      ScrollTrigger.getAll().forEach((t) => t.kill());
+      gsap.ticker.remove(raf);
+      lenis?.destroy();
+    };
   }, [still]);
 
   return (
-    
-    <div ref={root}>
-      {!still && <div className="curtain" aria-hidden="true"><i /><i /></div>}
-      <Suspense fallback={null}><Scene progress={progress} still={still} /></Suspense>
-      <header><a href="#top">Akshat Verma</a><nav><a href="#work">Work</a><a href="#path">Path</a><a href="#contact">Contact</a></nav></header>
-      <main id="top">
-        <section className="hero">
+    <div ref={root} className="portfolio-root">
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
+      <Suspense fallback={null}>
+        <Scene progress={progress} still={still} />
+      </Suspense>
+
+      <header className="site-header">
+        <a href="#top" className="brand-mark">
+          <span className="brand-orbit">AV</span>
+          <span>{profile.name}</span>
+        </a>
+
+        <nav className="top-nav" aria-label="Primary navigation">
+          <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#path">Path</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta">
+          <GitBranch size={14} aria-hidden="true" />
+          <span>GitHub</span>
+        </a>
+      </header>
+
+      <aside className="scene-hud" aria-hidden="true">
+        <span className="hud-stage">{sceneStages[stageIndex]}</span>
+        <span className="hud-line" />
+        <span className="hud-pct">{String(Math.round(scrollPercent * 100)).padStart(2, "0")}%</span>
+      </aside>
+
+      <main id="main-content">
+        {/* HERO */}
+        <section className="hero" id="top">
           <div className="hero-inner">
-            <h1 className="name" aria-label="Akshat Verma">{[..."AKSHAT"].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}<span className="surname">{[..."VERMA"].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}</span></h1>
-            <p>Second-year B.Tech Computer Science student learning full-stack development. I like starting with a problem and building something useful with code and AI.</p>
-          </div>
-        </section>
-        <div className="marquee"><span>Ideas made real <i>✳</i> Code, curiosity and AI <i>✳</i> Ideas made real</span></div>
-        <section className="story"><h2>{words.map((w, i) => <React.Fragment key={i}><span className="word">{w}</span> </React.Fragment>)}</h2></section>
-        <section className="work" id="work">
-          <h2>Things I’ve made</h2>
-          <div className="track">
-            {reel.map((p, i) => (
-              <article key={p.name} className="card">
-              <div className="body" style={{ "--h": (i * 47 + 250) % 360 }}>
-                <b aria-hidden="true">{p.name[0]}</b>
-                <h3>{p.name}</h3>
-                <p>{p.description || p.summary}</p>
-                <div className="links">{p.href && p.href !== p.repo && <a href={p.href} target="_blank" rel="noreferrer">Live site</a>}<a href={p.repo} target="_blank" rel="noreferrer">Code</a></div>
+            <div className="hero-reveal">
+              <ShinyBadge>{profile.availability}</ShinyBadge>
+            </div>
+
+            <h1 className="name" aria-label={profile.name}>
+              <span className="name-line">
+                {[..."AKSHAT"].map((c, i) => (
+                  <span key={i} className="char" aria-hidden="true">
+                    {c}
+                  </span>
+                ))}
+              </span>
+              <span className="surname">
+                {[..."VERMA"].map((c, i) => (
+                  <span key={i} className="char" aria-hidden="true">
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </h1>
+
+            <div className="hero-bottom hero-reveal">
+              <p className="hero-copy">
+                Second-year B.Tech Computer Science student building toward full-stack web
+                development. I start with a real problem and craft tactile, motion-led software
+                with code and AI.
+              </p>
+
+              <div className="hero-ctas">
+                <Magnetic href="#work" className="pill-primary">
+                  <span>Explore Work</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Magnetic>
+                <Magnetic href="#about" className="pill-ghost">
+                  <span>About & Live Link</span>
+                </Magnetic>
               </div>
-              </article>
-            ))}
+            </div>
+
+            <div className="hero-meta hero-reveal">
+              <span>THREE.JS + R3F</span>
+              <span>GSAP SCROLLTRIGGER</span>
+              <span>LENIS SMOOTH SCROLL</span>
+              <span>10 PUBLIC PROJECTS</span>
+            </div>
           </div>
         </section>
-        <section className="path" id="path">
-          <h2>Still becoming</h2>
-          {path.map(([t, d]) => <div className="step" key={t}><h3>{t}</h3><p>{d}</p></div>)}
-          <p className="note">I use AI to explore and debug, then follow the code until I can explain it. A few hackathons taught me how fast you learn against the clock.</p>
+
+        {/* MARQUEE */}
+        <div className="marquee" aria-hidden="true">
+          <div className="marquee-track">
+            <span>
+              Ideas made real <i>✳</i> Code, curiosity &amp; AI <i>✳</i> Three.js · GSAP · Lenis{" "}
+              <i>✳</i> B.Tech CS · Year 2 <i>✳</i>
+            </span>
+            <span>
+              Ideas made real <i>✳</i> Code, curiosity &amp; AI <i>✳</i> Three.js · GSAP · Lenis{" "}
+              <i>✳</i> B.Tech CS · Year 2 <i>✳</i>
+            </span>
+          </div>
+        </div>
+
+        {/* ABOUT SECTION (WITH DEPLOYED LINK) */}
+        <section className="about section-shell" id="about">
+          <div className="section-overline">
+            <span>01 / ABOUT</span>
+            <span>CURIOUS BY DEFAULT</span>
+          </div>
+
+          <h2 className="manifesto">
+            {manifesto.map((w, i) => (
+              <React.Fragment key={i}>
+                <span className="word">{w}</span>{" "}
+              </React.Fragment>
+            ))}
+          </h2>
+
+          <div className="about-bento">
+            <SpotlightCard className="bento-card bento-bio bento-reveal">
+              <div className="bento-label">
+                <Terminal size={14} aria-hidden="true" />
+                <span>WHO I AM</span>
+              </div>
+              <p>
+                I’m <strong>{profile.name}</strong>, a {profile.role} student focused on turning
+                ideas into responsive, honest, and memorable web experiences. I use AI to explore
+                and debug, then trace every line until I can explain how it works.
+              </p>
+              <p className="bento-sub">
+                Hackathons taught me how fast you learn against the clock—and why clean
+                architecture matters when shipping under pressure.
+              </p>
+            </SpotlightCard>
+
+            <div className="bento-reveal">
+              <DeployedLinkCard url={profile.deployedUrl} />
+            </div>
+
+            <SpotlightCard className="bento-card bento-stack bento-reveal">
+              <div className="bento-label">
+                <Layers size={14} aria-hidden="true" />
+                <span>CORE TOOLKIT</span>
+              </div>
+              <div className="stack-pills">
+                {profile.stack.map((tech) => (
+                  <span key={tech} className="stack-pill">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </SpotlightCard>
+
+            <SpotlightCard className="bento-card bento-metrics bento-reveal">
+              <div className="bento-label">
+                <Compass size={14} aria-hidden="true" />
+                <span>SNAPSHOT</span>
+              </div>
+              <div className="metrics-grid">
+                {profile.highlights.map((item) => (
+                  <div key={item.label} className="metric-item">
+                    <strong>{item.value}</strong>
+                    <span>{item.label}</span>
+                    <small>{item.detail}</small>
+                  </div>
+                ))}
+              </div>
+            </SpotlightCard>
+          </div>
         </section>
-        <section className="contact" id="contact">
-          <h2>Let’s make something.</h2>
-          <p>Looking to start an internship by my third year.</p>
-          <a href="https://github.com/i-akshat" target="_blank" rel="noreferrer">Find me on GitHub</a>
+
+        {/* WORK SHOWCASE */}
+        <section className="work" id="work">
+          <div className="featured-stage">
+            <div className="work-header section-shell">
+              <div className="section-overline dark">
+                <span>02 / FEATURED WORK</span>
+                <span>THREE.JS · LOCAL-FIRST · INTERACTIVE</span>
+              </div>
+              <div className="work-heading-row">
+                <h2>Things I’ve made</h2>
+                <p>
+                  Three flagship builds in a horizontal stage, followed by seven open-source
+                  experiments from my GitHub archive.
+                </p>
+              </div>
+            </div>
+
+            <div className="featured-track">
+              {projects.map((p, i) => (
+                <article key={p.id} className={`feature-card theme-${p.art}`}>
+                  <div className="feature-art">
+                    <span className="art-num">{p.number}</span>
+                    <span className="art-ring" aria-hidden="true" />
+                    <span className="art-glyph" aria-hidden="true">
+                      {p.name[0]}
+                    </span>
+                    <span className="art-type">{p.type}</span>
+                  </div>
+
+                  <div className="feature-body">
+                    <h3>{p.name}</h3>
+                    <p>{p.description}</p>
+
+                    <div className="feature-tags">
+                      {p.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+
+                    <div className="feature-links">
+                      {p.href && p.href !== p.repo && (
+                        <a href={p.href} target="_blank" rel="noreferrer" className="link-live">
+                          <span>Live Site</span>
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </a>
+                      )}
+                      <a href={p.repo} target="_blank" rel="noreferrer" className="link-code">
+                        <Code2 size={14} aria-hidden="true" />
+                        <span>Source Code</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="archive-shell section-shell">
+            <div className="archive-head">
+              <h3>More experiments &amp; tools</h3>
+              <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="archive-all">
+                <span>View all on GitHub</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="archive-grid">
+              {moreProjects.map((item) => (
+                <SpotlightCard
+                  key={item.name}
+                  as="a"
+                  href={item.repo}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`archive-card accent-${item.color}`}
+                >
+                  <div className="archive-top">
+                    <span className="archive-mark">{item.mark}</span>
+                    <ArrowUpRight size={16} className="archive-arrow" aria-hidden="true" />
+                  </div>
+                  <span className="archive-kind">{item.kind}</span>
+                  <h4>{item.name}</h4>
+                  <p>{item.summary}</p>
+                </SpotlightCard>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* LEARNING PATH */}
+        <section className="path section-shell" id="path">
+          <div className="section-overline">
+            <span>03 / THE PATH</span>
+            <span>STILL BECOMING</span>
+          </div>
+
+          <div className="path-layout">
+            <div className="path-intro">
+              <h2>Still becoming</h2>
+              <p className="path-note">
+                Every project is a step forward—from static markup to interactive 3D scenes, data
+                structures, and full-stack systems.
+              </p>
+            </div>
+
+            <div className="path-list">
+              {pathSteps.map(([num, title, desc]) => (
+                <div className="step-row" key={title}>
+                  <span className="step-num">{num}</span>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CONTACT FINALE */}
+        <section className="contact section-shell" id="contact">
+          <div className="section-overline">
+            <span>04 / CONTACT</span>
+            <span>OPEN TO OPPORTUNITIES</span>
+          </div>
+
+          <div className="contact-orbit" aria-hidden="true" />
+
+          <div className="contact-main">
+            <p className="contact-kicker">LOOKING FOR THIRD-YEAR SWE INTERNSHIPS</p>
+            <h2>
+              Let’s build something <em>unforgettable.</em>
+            </h2>
+            <p className="contact-sub">
+              Explore my repositories, inspect the live portfolio deployment, or reach out on
+              GitHub to collaborate on ambitious web and 3D software.
+            </p>
+
+            <div className="contact-actions">
+              <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="pill-primary">
+                <GitBranch size={16} aria-hidden="true" />
+                <span>Find me on GitHub</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Magnetic>
+              <Magnetic
+                href={profile.deployedUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="pill-ghost"
+              >
+                <span>Open Live Portfolio</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Magnetic>
+            </div>
+          </div>
+
+          <footer className="site-footer">
+            <span>© {new Date().getFullYear()} {profile.name}</span>
+            <a href={profile.deployedUrl} target="_blank" rel="noreferrer">
+              {profile.deployedUrl}
+            </a>
+            <a href="#top">Back to top ↑</a>
+          </footer>
         </section>
       </main>
+
+      <FloatingDock activeSection={activeSection} scrollPercent={scrollPercent} />
     </div>
-    
   );
 }
-

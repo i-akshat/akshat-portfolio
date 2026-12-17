@@ -1,3 +1,28 @@
+export const profile = {
+  name: "Akshat Verma",
+  role: "2nd Year B.Tech Computer Science",
+  focus: "Full-Stack Web · Three.js · AI-Assisted Engineering",
+  availability: "Preparing for 3rd-year SWE Internships",
+  deployedUrl: "https://i-akshat.github.io/akshat-portfolio/",
+  githubUrl: "https://github.com/i-akshat",
+  repoUrl: "https://github.com/i-akshat/akshat-portfolio",
+  stack: [
+    "React 19",
+    "Three.js / R3F",
+    "GSAP ScrollTrigger",
+    "Lenis",
+    "JavaScript (ES2025)",
+    "HTML5 & Modern CSS",
+    "DSA",
+    "PWA / Local-First",
+  ],
+  highlights: [
+    { label: "Public Builds", value: "10", detail: "Shipped & open-source on GitHub" },
+    { label: "Degree", value: "B.Tech CS", detail: "Second-year undergraduate" },
+    { label: "Craft", value: "WebGL + UI", detail: "3D, motion & practical tools" },
+  ],
+};
+
 export const projects = [
   {
     id: "redquill",

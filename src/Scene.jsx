@@ -1,69 +1,274 @@
 import React, { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
-
 import * as THREE from "three";
 
-const N = 14000, TAU = Math.PI * 2, r = () => Math.random() - 0.5;
-function shape(fn) {
-  const a = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) a.set(fn(i / N, i), i * 3);
-  return a;
+const PARTICLE_COUNT = 16000;
+const TAU = Math.PI * 2;
+const rand = () => Math.random() - 0.5;
+
+function buildShape(fn) {
+  const arr = new Float32Array(PARTICLE_COUNT * 3);
+  for (let i = 0; i < PARTICLE_COUNT; i += 1) {
+    arr.set(fn(i / PARTICLE_COUNT, i), i * 3);
+  }
+  return arr;
 }
-const eye = shape((t, i) => {
-  const u = Math.random() * 2 - 1, lid = (1 - u * u) * 1.25;
-  if (i % 3 === 0) { const a = Math.random() * TAU, d = 0.45 + Math.random() * 0.5; return [Math.cos(a) * d, Math.sin(a) * d, r() * 0.3]; }
-  return [u * 2.7, (i % 2 ? lid : -lid) + r() * 0.12, r() * 0.4];
+
+const eyeCloud = buildShape((_, i) => {
+  const u = Math.random() * 2 - 1;
+  const lid = (1 - u * u) * 1.25;
+  if (i % 3 === 0) {
+    const a = Math.random() * TAU;
+    const d = 0.42 + Math.random() * 0.52;
+    return [Math.cos(a) * d, Math.sin(a) * d, rand() * 0.3];
+  }
+  return [u * 2.8, (i % 2 ? lid : -lid) + rand() * 0.14, rand() * 0.42];
 });
-const galaxy = shape((t, i) => { const d = Math.random() * 3.2, a = (i % 4) * TAU / 4 + d * 1.6 + r() * 0.5; return [Math.cos(a) * d, r() * 0.25, Math.sin(a) * d]; });
-const knot = shape((t) => { const a = t * TAU, d = 1.5 + 0.6 * Math.cos(3 * a); return [d * Math.cos(2 * a) + r() * 0.3, d * Math.sin(2 * a) + r() * 0.3, Math.sin(3 * a) + r() * 0.3]; });
-const globe = shape((t, i) => { const y = 1 - 2 * t, d = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * d * 2.2, y * 2.2, Math.sin(a) * d * 2.2]; });
 
-const vertexShader = `
-attribute vec3 b; attribute vec3 c; attribute vec3 d;
-uniform float p, time; uniform vec2 m; varying float mixv;
-void main(){
-  vec3 x = mix(position, b, smoothstep(0.,1.,p));
-  x = mix(x, c, smoothstep(1.,2.,p));
-  x = mix(x, d, smoothstep(2.,3.,p));
-  float burst = sin(fract(p)*3.14159);
-  x += burst*.55*sin(x.yzx*1.7 + time*.65);
-  x += .025*sin(x.zxy*3. + time*.8);
-  x.xy += .35*normalize(x.xy - m + .001)*smoothstep(1.,0.,distance(x.xy,m));
-  mixv = clamp(x.x*.2+.5, 0., 1.);
-  vec4 v = modelViewMatrix*vec4(x,1.);
-  gl_PointSize = 26./-v.z;
-  gl_Position = projectionMatrix*v;
-}`;
-const fragmentShader = `
-varying float mixv;
-void main(){
-  float a = smoothstep(.5,0.,length(gl_PointCoord-.5));
-  gl_FragColor = vec4(mix(vec3(1.,.35,.24), vec3(.55,.45,1.), mixv), a*.9);
-}`;
+const galaxyCloud = buildShape((_, i) => {
+  const d = Math.random() * 3.4;
+  const a = ((i % 4) * TAU) / 4 + d * 1.65 + rand() * 0.5;
+  return [Math.cos(a) * d, rand() * 0.28, Math.sin(a) * d];
+});
 
-function Field({ progress, still }) {
-  const ref = useRef();
-  const uniforms = useMemo(() => ({ p: { value: 0 }, time: { value: 0 }, m: { value: new THREE.Vector2(9, 9) } }), []);
-  useFrame(({ pointer, viewport, camera }, dt) => {
-    const u = uniforms, k = progress.current * 3;
-    u.p.value = THREE.MathUtils.damp(u.p.value, k, 4, dt);
-    if (!still) u.time.value += dt;
-    u.m.value.set(pointer.x * viewport.width / 2, pointer.y * viewport.height / 2);
-    ref.current.rotation.x = -Math.sin(Math.min(u.p.value, 2) * Math.PI / 2) * -0.9;
-    ref.current.rotation.y = pointer.x * 0.25 + Math.sin(u.time.value * 0.2) * 0.2;
-    ref.current.scale.setScalar(Math.min(1, viewport.width / 6));
-    camera.position.z = 7 - Math.sin(u.p.value * Math.PI) * 1.2;
+const knotCloud = buildShape((t) => {
+  const a = t * TAU;
+  const d = 1.55 + 0.62 * Math.cos(3 * a);
+  return [
+    d * Math.cos(2 * a) + rand() * 0.28,
+    d * Math.sin(2 * a) + rand() * 0.28,
+    Math.sin(3 * a) + rand() * 0.28,
+  ];
+});
+
+const globeCloud = buildShape((t, i) => {
+  const y = 1 - 2 * t;
+  const d = Math.sqrt(Math.max(0, 1 - y * y));
+  const a = i * 2.39996;
+  return [Math.cos(a) * d * 2.25, y * 2.25, Math.sin(a) * d * 2.25];
+});
+
+const vertexShader = /* glsl */ `
+  attribute vec3 b;
+  attribute vec3 c;
+  attribute vec3 d;
+  uniform float p;
+  uniform float time;
+  uniform vec2 m;
+  varying float mixv;
+  varying float vDepth;
+
+  void main() {
+    vec3 x = mix(position, b, smoothstep(0.0, 1.0, p));
+    x = mix(x, c, smoothstep(1.0, 2.0, p));
+    x = mix(x, d, smoothstep(2.0, 3.0, p));
+
+    float burst = sin(fract(p) * 3.14159265);
+    x += burst * 0.6 * sin(x.yzx * 1.7 + time * 0.65);
+    x += 0.028 * sin(x.zxy * 3.0 + time * 0.85);
+
+    vec2 delta = x.xy - m;
+    float dist = length(delta);
+    x.xy += 0.42 * normalize(delta + vec2(0.001)) * smoothstep(1.35, 0.0, dist);
+
+    mixv = clamp(x.x * 0.22 + 0.5, 0.0, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(x, 1.0);
+    vDepth = clamp(-mvPosition.z / 12.0, 0.0, 1.0);
+    gl_PointSize = clamp(28.0 / max(-mvPosition.z, 0.5), 1.5, 11.0);
+    gl_Position = projectionMatrix * mvPosition;
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  varying float mixv;
+  varying float vDepth;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d);
+    vec3 coral = vec3(1.0, 0.4, 0.28);
+    vec3 violet = vec3(0.62, 0.55, 1.0);
+    vec3 lime = vec3(0.85, 1.0, 0.42);
+    vec3 base = mix(coral, violet, mixv);
+    base = mix(base, lime, smoothstep(0.75, 1.0, vDepth) * 0.25);
+    gl_FragColor = vec4(base * 1.25, a * 0.9);
+  }
+`;
+
+function makeEyeShape() {
+  const s = new THREE.Shape();
+  s.moveTo(-1.27, 0);
+  s.bezierCurveTo(-0.65, 0.8, 0.65, 0.8, 1.27, 0);
+  s.bezierCurveTo(0.65, -0.8, -0.65, -0.8, -1.27, 0);
+  return s;
+}
+
+function EyeSculpture({ progress, still }) {
+  const root = useRef();
+  const ringA = useRef();
+  const ringB = useRef();
+
+  const eyeGeometry = useMemo(
+    () =>
+      new THREE.ExtrudeGeometry(makeEyeShape(), {
+        depth: 0.16,
+        bevelEnabled: true,
+        bevelSegments: 5,
+        steps: 1,
+        bevelSize: 0.065,
+        bevelThickness: 0.075,
+        curveSegments: 48,
+      }),
+    [],
+  );
+
+  useFrame((state, dt) => {
+    if (!root.current) return;
+    const t = still ? 0 : state.clock.elapsedTime;
+    const p = progress.current;
+
+    const targetX = THREE.MathUtils.lerp(1.45, 0.0, Math.min(1, p * 2.2));
+    const targetY = THREE.MathUtils.lerp(0.05, 0.35, p);
+    const targetScale = THREE.MathUtils.lerp(0.88, 0.48, Math.min(1, p * 1.6));
+
+    root.current.position.x = THREE.MathUtils.damp(root.current.position.x, targetX, 3, dt);
+    root.current.position.y = THREE.MathUtils.damp(
+      root.current.position.y,
+      targetY + Math.sin(t * 0.8) * 0.06,
+      3,
+      dt,
+    );
+    root.current.scale.setScalar(
+      THREE.MathUtils.damp(root.current.scale.x, targetScale, 3, dt),
+    );
+    root.current.rotation.y = THREE.MathUtils.damp(
+      root.current.rotation.y,
+      state.pointer.x * 0.38 + Math.sin(t * 0.35) * 0.22 + p * 1.4,
+      2.6,
+      dt,
+    );
+    root.current.rotation.x = THREE.MathUtils.damp(
+      root.current.rotation.x,
+      -state.pointer.y * 0.24 + Math.cos(t * 0.3) * 0.08,
+      2.6,
+      dt,
+    );
+
+    if (ringA.current && !still) {
+      ringA.current.rotation.z += dt * 0.18;
+      ringB.current.rotation.z -= dt * 0.12;
+    }
   });
+
+  return (
+    <Float speed={still ? 0 : 1.4} rotationIntensity={still ? 0 : 0.18} floatIntensity={still ? 0 : 0.35}>
+      <group ref={root} position={[1.45, 0.05, -0.4]} scale={0.88}>
+        <mesh geometry={eyeGeometry} position={[0, 0, -0.11]}>
+          <meshPhysicalMaterial
+            color="#14141a"
+            metalness={0.92}
+            roughness={0.16}
+            clearcoat={1}
+            clearcoatRoughness={0.1}
+            envMapIntensity={1.6}
+          />
+        </mesh>
+
+        <mesh position={[0, 0, 0.12]} scale={[1.15, 0.82, 0.42]}>
+          <sphereGeometry args={[0.49, 48, 36]} />
+          <meshPhysicalMaterial
+            color="#5b496e"
+            metalness={0.7}
+            roughness={0.18}
+            clearcoat={1}
+            iridescence={0.8}
+            iridescenceIOR={1.3}
+          />
+        </mesh>
+
+        <mesh position={[0, 0, 0.48]}>
+          <torusGeometry args={[0.36, 0.068, 20, 96]} />
+          <meshStandardMaterial
+            color="#d9ff6b"
+            emissive="#b6ff3b"
+            emissiveIntensity={1.45}
+            metalness={0.3}
+            roughness={0.2}
+            toneMapped={false}
+          />
+        </mesh>
+
+        <mesh position={[0, 0, 0.51]} scale={[0.75, 0.77, 0.25]}>
+          <sphereGeometry args={[0.35, 48, 36]} />
+          <meshPhysicalMaterial color="#070709" metalness={0.6} roughness={0.05} clearcoat={1} />
+        </mesh>
+
+        <mesh position={[-0.1, 0.15, 0.61]}>
+          <sphereGeometry args={[0.06, 20, 20]} />
+          <meshBasicMaterial color="#fff8eb" toneMapped={false} />
+        </mesh>
+        <mesh position={[0.15, -0.16, 0.59]}>
+          <sphereGeometry args={[0.028, 16, 16]} />
+          <meshBasicMaterial color="#ff6547" toneMapped={false} />
+        </mesh>
+
+        <mesh ref={ringA} rotation={[0.38, 0.22, -0.36]} position={[0.02, 0.01, 0.04]}>
+          <torusGeometry args={[1.6, 0.008, 8, 140]} />
+          <meshBasicMaterial color="#f5edda" transparent opacity={0.55} />
+        </mesh>
+        <mesh ref={ringB} rotation={[0.78, -0.25, 0.74]} position={[0, 0, 0.02]}>
+          <torusGeometry args={[1.82, 0.007, 8, 140]} />
+          <meshBasicMaterial color="#d9ff6b" transparent opacity={0.48} />
+        </mesh>
+      </group>
+    </Float>
+  );
+}
+
+function MorphField({ progress, still }) {
+  const ref = useRef();
+  const uniforms = useMemo(
+    () => ({
+      p: { value: 0 },
+      time: { value: 0 },
+      m: { value: new THREE.Vector2(9, 9) },
+    }),
+    [],
+  );
+
+  useFrame(({ pointer, viewport, camera }, dt) => {
+    const k = progress.current * 3;
+    uniforms.p.value = THREE.MathUtils.damp(uniforms.p.value, k, 4, dt);
+    if (!still) uniforms.time.value += dt;
+    uniforms.m.value.set((pointer.x * viewport.width) / 2, (pointer.y * viewport.height) / 2);
+
+    if (ref.current) {
+      ref.current.rotation.x = -Math.sin((Math.min(uniforms.p.value, 2) * Math.PI) / 2) * -0.85;
+      ref.current.rotation.y = pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22;
+      ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8));
+    }
+    camera.position.z = 7.2 - Math.sin(uniforms.p.value * Math.PI) * 1.15;
+  });
+
   return (
     <points ref={ref} frustumCulled={false}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[eye, 3]} />
-        <bufferAttribute attach="attributes-b" args={[galaxy, 3]} />
-        <bufferAttribute attach="attributes-c" args={[knot, 3]} />
-        <bufferAttribute attach="attributes-d" args={[globe, 3]} />
+        <bufferAttribute attach="attributes-position" args={[eyeCloud, 3]} />
+        <bufferAttribute attach="attributes-b" args={[galaxyCloud, 3]} />
+        <bufferAttribute attach="attributes-c" args={[knotCloud, 3]} />
+        <bufferAttribute attach="attributes-d" args={[globeCloud, 3]} />
       </bufferGeometry>
-      <shaderMaterial uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        transparent
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
     </points>
   );
 }
@@ -71,14 +276,71 @@ function Field({ progress, still }) {
 export default function Scene({ progress, still }) {
   return (
     <div className="scene" aria-hidden="true">
-      <ShaderGradientCanvas style={{ position: "absolute", inset: 0, opacity: 0.24 }} pixelDensity={0.65}>
-        <ShaderGradient control="props" type="waterPlane" animate={still ? "off" : "on"} uSpeed={0.06} color1="#090a0b" color2="#242352" color3="#6e3428" grain="off" lightType="3d" cDistance={4.2} brightness={0.55} />
+      <ShaderGradientCanvas
+        style={{ position: "absolute", inset: 0, opacity: 0.34 }}
+        pixelDensity={0.75}
+      >
+        <ShaderGradient
+          control="props"
+          type="waterPlane"
+          animate={still ? "off" : "on"}
+          uSpeed={0.09}
+          uStrength={2.1}
+          uDensity={1.15}
+          color1="#090a0b"
+          color2="#28225a"
+          color3="#8a3826"
+          grain="on"
+          grainBlending={0.18}
+          lightType="3d"
+          cDistance={4.0}
+          brightness={0.68}
+        />
       </ShaderGradientCanvas>
-      <Canvas dpr={[1, 1.5]} gl={{ alpha: true }} camera={{ position: [0, 0, 7], fov: 45 }} eventSource={document.body} eventPrefix="client" style={{ position: "absolute", inset: 0 }}>
-        <Field progress={progress} still={still} />
-        
+
+      <Canvas
+        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
+        camera={{ position: [0, 0, 7.2], fov: 44 }}
+        eventSource={typeof document !== "undefined" ? document.body : undefined}
+        eventPrefix="client"
+        style={{ position: "absolute", inset: 0 }}
+        onCreated={({ gl }) => gl.setClearColor("#000000", 0)}
+      >
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
+        <pointLight position={[-3.5, 2, 3]} intensity={24} color="#9d7bff" />
+        <pointLight position={[2.8, -2, 2.5]} intensity={18} color="#ff6547" />
+
+        <Environment resolution={128}>
+          <Lightformer form="ring" intensity={2} color="#ff7a59" position={[2, 2, 3]} scale={4} />
+          <Lightformer form="rect" intensity={1.5} color="#a99bff" position={[-3, -1, 2]} scale={[5, 2, 1]} />
+        </Environment>
+
+        <MorphField progress={progress} still={still} />
+        <EyeSculpture progress={progress} still={still} />
+
+        {!still && (
+          <Sparkles
+            count={90}
+            scale={[10, 6, 4]}
+            size={1.6}
+            speed={0.25}
+            opacity={0.45}
+            color="#f1efe8"
+          />
+        )}
+
+        <EffectComposer multisampling={0}>
+          <Bloom
+            mipmapBlur
+            luminanceThreshold={0.82}
+            luminanceSmoothing={0.35}
+            intensity={0.55}
+          />
+          <Vignette eskil={false} offset={0.18} darkness={0.58} />
+        </EffectComposer>
       </Canvas>
     </div>
   );
 }
-
