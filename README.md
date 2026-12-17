@@ -19,9 +19,10 @@ Create and preview a production build with `npm run build` and `npm run preview`
 
 ## The experience
 
-- A full-page Three.js world built with React Three Fiber morphs between an eye, galaxy, trefoil knot, and globe, with three additional orbital relic scenes that phase in as the visitor moves through the story.
-- A live 3D shader field, metallic eye sculpture, animated geometric forms, particle system, moving lights, ambient sparkles, bloom, and vignette connect the page's chapters.
-- GSAP ScrollTrigger and Lenis coordinate the scene morphs, text reveals, section movement, and pinned horizontal project showcase.
+- An eight-form Three.js particle field morphs through an eye, galaxy, trefoil, globe, crystal, wave, portal, and constellation while the camera travels through seven color and lighting chapters.
+- Five timed 3D set pieces—orbital archive, instrument system, portal, constellation, and horizon—join the metallic eye, shader atmosphere, moving key lights, sparkles, bloom, and vignette.
+- A split-screen curtain opens the experience. GSAP ScrollTrigger and Lenis choreograph the scene, chapter indicator, text reveals, staged product previews, and pinned horizontal project showcase.
+- Three featured builds get miniature product-interface scenes; all ten projects have direct live-build and source-code actions.
 - The page moves from an editorial introduction through the about section, three featured projects, a seven-project archive, learning path, and closing contact section.
 - Responsive layout, reduced-motion handling, keyboard focus, skip navigation, and clear top navigation are included.
 

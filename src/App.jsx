@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
+import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
   CountUp,
   Magnetic,
@@ -25,7 +26,15 @@ const pathSteps = [
   ["05", "Full Stack", "Connecting frontend spectacle with resilient backends."],
 ];
 
-const sceneStages = ["01 / EYE", "02 / GALAXY", "03 / KNOT", "04 / GLOBE"];
+const sceneStages = [
+  "01 / IGNITION",
+  "02 / ORBIT",
+  "03 / SIGNAL",
+  "04 / MAKING",
+  "05 / SYSTEMS",
+  "06 / ASCENT",
+  "07 / HORIZON",
+];
 
 export default function App() {
   const root = useRef(null);
@@ -61,7 +70,7 @@ export default function App() {
         progress.current = self.progress;
         const nextPercent = Math.round(self.progress * 100) / 100;
         setScrollPercent((current) => current === nextPercent ? current : nextPercent);
-        const nextStage = Math.min(3, Math.floor(self.progress * 4));
+        const nextStage = Math.min(6, Math.floor(self.progress * 7));
         setStageIndex((current) => current === nextStage ? current : nextStage);
       },
     });
@@ -216,6 +225,12 @@ export default function App() {
         Skip to content
       </a>
 
+      <div className="cinema-curtain" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((panel) => (
+          <span className={`curtain-panel curtain-panel-${panel + 1}`} key={panel} />
+        ))}
+      </div>
+
       <Suspense fallback={null}>
         <Scene progress={progress} still={still} stageIndex={stageIndex} />
       </Suspense>
@@ -241,7 +256,11 @@ export default function App() {
 
       <aside className="scene-hud" aria-hidden="true">
         <span className="hud-stage">{sceneStages[stageIndex]}</span>
-        <span className="hud-line" />
+        <span className="hud-beats">
+          {sceneStages.map((stage, index) => (
+            <i className={index <= stageIndex ? "is-passed" : ""} key={stage} />
+          ))}
+        </span>
         <span className="hud-pct">{String(Math.round(scrollPercent * 100)).padStart(2, "0")}%</span>
       </aside>
 
@@ -409,6 +428,7 @@ export default function App() {
                     <span className="art-glyph" aria-hidden="true">
                       {p.name[0]}
                     </span>
+                    <ProjectPreview id={p.id} />
                     <span className="art-type">{p.type}</span>
                   </div>
 

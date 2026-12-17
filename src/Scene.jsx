@@ -51,10 +51,50 @@ const globeCloud = buildShape((t, i) => {
   return [Math.cos(a) * d * 2.25, y * 2.25, Math.sin(a) * d * 2.25];
 });
 
+const crystalCloud = buildShape((t, i) => {
+  const y = 1 - 2 * t;
+  const ring = Math.sqrt(Math.max(0, 1 - y * y));
+  const a = i * 2.39996;
+  const facet = 1 + 0.16 * Math.cos(5 * a) * Math.sin(y * Math.PI * 3);
+  const r = 2.05 * facet;
+  return [Math.cos(a) * ring * r, y * r, Math.sin(a) * ring * r];
+});
+
+const waveCloud = buildShape((t) => {
+  const x = (t - 0.5) * 6.2;
+  const u = t * TAU * 5;
+  return [x, Math.sin(u) * 0.68 + rand() * 0.14, Math.cos(u * 0.48) * 1.1 + rand() * 0.18];
+});
+
+const portalCloud = buildShape(() => {
+  const a = Math.random() * TAU;
+  const z = rand() * 4.2;
+  const r = 1.12 + 0.34 * Math.sin(z * 2.2) + Math.random() * 0.16;
+  return [Math.cos(a) * r, Math.sin(a) * r, z];
+});
+
+const constellationCloud = buildShape((_, i) => {
+  const node = i % 9;
+  const a = (node * TAU) / 9;
+  const center = [Math.cos(a) * 2.35, Math.sin(a * 2) * 0.55, Math.sin(a) * 1.6];
+  const radius = Math.random() ** 0.7 * 0.3;
+  const theta = Math.random() * TAU;
+  const phi = Math.acos(rand() * 2);
+  return [
+    center[0] + Math.sin(phi) * Math.cos(theta) * radius,
+    center[1] + Math.cos(phi) * radius,
+    center[2] + Math.sin(phi) * Math.sin(theta) * radius,
+  ];
+});
+
 const vertexShader = /* glsl */ `
   attribute vec3 b;
   attribute vec3 c;
   attribute vec3 d;
+  attribute vec3 e;
+  attribute vec3 f;
+  attribute vec3 g;
+  attribute vec3 h;
   uniform float p;
   uniform float time;
   uniform vec2 m;
@@ -65,6 +105,10 @@ const vertexShader = /* glsl */ `
     vec3 x = mix(position, b, smoothstep(0.0, 1.0, p));
     x = mix(x, c, smoothstep(1.0, 2.0, p));
     x = mix(x, d, smoothstep(2.0, 3.0, p));
+    x = mix(x, e, smoothstep(3.0, 4.0, p));
+    x = mix(x, f, smoothstep(4.0, 5.0, p));
+    x = mix(x, g, smoothstep(5.0, 6.0, p));
+    x = mix(x, h, smoothstep(6.0, 7.0, p));
 
     float burst = sin(fract(p) * 3.14159265);
     x += burst * 0.6 * sin(x.yzx * 1.7 + time * 0.65);
@@ -240,7 +284,7 @@ function MorphField({ progress, still }) {
   );
 
   useFrame(({ pointer, viewport, camera }, dt) => {
-    const k = progress.current * 3;
+    const k = progress.current * 7;
     uniforms.p.value = THREE.MathUtils.damp(uniforms.p.value, k, 4, dt);
     if (!still) uniforms.time.value += dt;
     uniforms.m.value.set((pointer.x * viewport.width) / 2, (pointer.y * viewport.height) / 2);
@@ -250,7 +294,16 @@ function MorphField({ progress, still }) {
       ref.current.rotation.y = pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22;
       ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8));
     }
-    camera.position.z = 7.2 - Math.sin(uniforms.p.value * Math.PI) * 1.15;
+    const chapter = progress.current * Math.PI * 3;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.28, 1.5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.16, 1.5, dt);
+    camera.position.z = THREE.MathUtils.damp(
+      camera.position.z,
+      7.2 - Math.sin(uniforms.p.value * Math.PI / 7) * 1.15,
+      2.2,
+      dt,
+    );
+    camera.lookAt(0, 0, 0);
   });
 
   return (
@@ -260,6 +313,10 @@ function MorphField({ progress, still }) {
         <bufferAttribute attach="attributes-b" args={[galaxyCloud, 3]} />
         <bufferAttribute attach="attributes-c" args={[knotCloud, 3]} />
         <bufferAttribute attach="attributes-d" args={[globeCloud, 3]} />
+        <bufferAttribute attach="attributes-e" args={[crystalCloud, 3]} />
+        <bufferAttribute attach="attributes-f" args={[waveCloud, 3]} />
+        <bufferAttribute attach="attributes-g" args={[portalCloud, 3]} />
+        <bufferAttribute attach="attributes-h" args={[constellationCloud, 3]} />
       </bufferGeometry>
       <shaderMaterial
         uniforms={uniforms}
@@ -273,10 +330,51 @@ function MorphField({ progress, still }) {
   );
 }
 
+const lightChapters = ["#9d7bff", "#c86be5", "#ff815d", "#76c7ea", "#91bc9b", "#ac84ff", "#ffad6d"];
+
+function MovingLights({ progress, still, stageIndex }) {
+  const violet = useRef();
+  const warm = useRef();
+  const lastChapter = useRef(-1);
+
+  useFrame((state) => {
+    const t = still ? 0 : state.clock.elapsedTime;
+    const p = progress.current;
+    if (violet.current) {
+      violet.current.position.set(
+        -3.2 + Math.sin(t * 0.27 + p * TAU) * 1.5,
+        1.8 + Math.cos(t * 0.22) * 1.2,
+        1.8 + Math.sin(t * 0.19) * 1.1,
+      );
+    }
+    if (warm.current) {
+      warm.current.position.set(
+        2.7 + Math.cos(t * 0.2 + p * TAU) * 1.4,
+        -1.3 + Math.sin(t * 0.29) * 1.5,
+        1.2 + Math.cos(t * 0.23) * 1.2,
+      );
+    }
+    if (lastChapter.current !== stageIndex) {
+      if (violet.current) violet.current.color.set(lightChapters[stageIndex] || lightChapters[0]);
+      if (warm.current) warm.current.color.set(stageIndex > 4 ? "#ffc078" : "#ff6547");
+      lastChapter.current = stageIndex;
+    }
+  });
+
+  return (
+    <>
+      <pointLight ref={violet} intensity={26} distance={12} decay={2} />
+      <pointLight ref={warm} intensity={17} distance={10} decay={2} />
+    </>
+  );
+}
+
 function RelicStages({ progress, still }) {
   const archive = useRef();
   const system = useRef();
   const portal = useRef();
+  const constellation = useRef();
+  const horizon = useRef();
 
   useFrame((state, dt) => {
     const p = progress.current;
@@ -291,8 +389,10 @@ function RelicStages({ progress, still }) {
       ref.current.position.y = y + Math.sin(t * 0.6 + y) * 0.09;
     };
     animate(archive, reveal(0.06, 0.42), 0.13, 1.1);
-    animate(system, reveal(0.37, 0.73), -0.16, -1.1);
-    animate(portal, reveal(0.68, 1), 0.11, 0.8);
+    animate(system, reveal(0.2, 0.49), -0.16, -1.1);
+    animate(portal, reveal(0.4, 0.7), 0.11, 0.8);
+    animate(constellation, reveal(0.58, 0.86), -0.1, -0.8);
+    animate(horizon, reveal(0.77, 1), 0.14, 0.9);
   });
 
   return (
@@ -345,6 +445,55 @@ function RelicStages({ progress, still }) {
           <meshPhysicalMaterial color="#6e63a6" metalness={0.8} roughness={0.2} clearcoat={1} />
         </mesh>
       </group>
+
+      <group ref={constellation} position={[2.65, 0.75, -2.7]}>
+        <mesh rotation={[0.45, 0.2, 0.4]}>
+          <icosahedronGeometry args={[0.95, 1]} />
+          <meshBasicMaterial color="#c4b8ff" wireframe transparent opacity={0.3} />
+        </mesh>
+        <mesh rotation={[1.1, 0.5, 0.2]}>
+          <torusGeometry args={[1.24, 0.007, 6, 128]} />
+          <meshBasicMaterial color="#d9ff6b" transparent opacity={0.5} />
+        </mesh>
+        <mesh rotation={[0.2, -0.6, 0.8]}>
+          <torusGeometry args={[1.42, 0.005, 6, 128]} />
+          <meshBasicMaterial color="#ff856d" transparent opacity={0.36} />
+        </mesh>
+        <mesh position={[0.5, 0.48, 0.1]}>
+          <sphereGeometry args={[0.08, 16, 16]} />
+          <meshBasicMaterial color="#fff4cf" toneMapped={false} />
+        </mesh>
+        <mesh position={[-0.92, -0.2, 0]}>
+          <sphereGeometry args={[0.055, 16, 16]} />
+          <meshBasicMaterial color="#ff6547" toneMapped={false} />
+        </mesh>
+      </group>
+
+      <group ref={horizon} position={[-2.35, 0.9, -2.4]}>
+        <mesh>
+          <sphereGeometry args={[0.62, 48, 48]} />
+          <meshPhysicalMaterial
+            color="#ffc078"
+            emissive="#d84437"
+            emissiveIntensity={1.15}
+            metalness={0.28}
+            roughness={0.22}
+            clearcoat={1}
+          />
+        </mesh>
+        <mesh rotation={[0.4, 0.15, -0.3]}>
+          <torusGeometry args={[0.92, 0.012, 8, 128]} />
+          <meshBasicMaterial color="#ff8a66" transparent opacity={0.78} />
+        </mesh>
+        <mesh rotation={[0.9, -0.3, 0.52]}>
+          <torusGeometry args={[1.1, 0.007, 6, 128]} />
+          <meshBasicMaterial color="#f1e7cd" transparent opacity={0.46} />
+        </mesh>
+        <mesh position={[1.18, 0.25, 0.02]}>
+          <sphereGeometry args={[0.13, 24, 24]} />
+          <meshPhysicalMaterial color="#a99bff" metalness={0.8} roughness={0.18} emissive="#29204d" emissiveIntensity={0.45} />
+        </mesh>
+      </group>
     </>
   );
 }
@@ -353,7 +502,10 @@ const atmospherePalettes = [
   ["#090a0b", "#30235f", "#d95743"],
   ["#080916", "#452481", "#a52d81"],
   ["#080b10", "#17435b", "#8a5538"],
+  ["#090b14", "#29297b", "#b35bce"],
+  ["#080a11", "#215a70", "#87b6a2"],
   ["#10080d", "#542349", "#e0444f"],
+  ["#120b13", "#63352f", "#ffc078"],
 ];
 
 export default function Scene({ progress, still, stageIndex = 0 }) {
@@ -393,8 +545,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
       >
         <ambientLight intensity={0.85} />
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
-        <pointLight position={[-3.5, 2, 3]} intensity={24} color="#9d7bff" />
-        <pointLight position={[2.8, -2, 2.5]} intensity={18} color="#ff6547" />
+        <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
 
         <Environment resolution={128}>
           <Lightformer form="ring" intensity={2} color="#ff7a59" position={[2, 2, 3]} scale={4} />
