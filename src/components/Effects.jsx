@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\<>*#+=_";
@@ -420,4 +420,90 @@ export function ClickSpark({ still = false }) {
 
   if (still) return null;
   return <canvas ref={canvasRef} className="click-spark" aria-hidden="true" />;
+}
+
+/** Rotating circular text badge (React Bits CircularText inspired). */
+export function CircularText({ text, href = "#about", className = "" }) {
+  const pathId = `ct-circle-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <a
+      href={href}
+      className={`circular-text ${className}`.trim()}
+      aria-label="Scroll to the about section"
+    >
+      <svg className="circular-text__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <defs>
+          <path id={pathId} d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+        </defs>
+        <text className="circular-text__text">
+          <textPath href={`#${pathId}`}>{text}</textPath>
+        </text>
+      </svg>
+      <span className="circular-text__arrow" aria-hidden="true">
+        ↓
+      </span>
+    </a>
+  );
+}
+
+/** Apple-style activity rings that fill when scrolled into view. */
+export function ActivityRings({ items }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const radii = [40, 30.5, 21];
+
+  return (
+    <div ref={ref} className="activity-rings">
+      <svg className="activity-rings__svg" viewBox="0 0 100 100" aria-hidden="true">
+        {items.map((item, i) => {
+          const r = radii[i % radii.length];
+          const c = 2 * Math.PI * r;
+          return (
+            <g key={item.label}>
+              <circle className="ring-track" cx="50" cy="50" r={r} />
+              <circle
+                className="ring-value"
+                cx="50"
+                cy="50"
+                r={r}
+                stroke={item.color}
+                strokeDasharray={c.toFixed(1)}
+                strokeDashoffset={visible ? (c * (1 - item.value)).toFixed(1) : c.toFixed(1)}
+                style={{ transitionDelay: `${i * 0.18}s` }}
+                transform="rotate(-90 50 50)"
+              />
+            </g>
+          );
+        })}
+      </svg>
+      <ul className="activity-rings__legend">
+        {items.map((item) => (
+          <li key={item.label}>
+            <span className="ring-dot" style={{ background: item.color }} aria-hidden="true" />
+            <span className="ring-name">{item.label}</span>
+            <span className="ring-status">
+              {item.status} · {Math.round(item.value * 100)}%
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

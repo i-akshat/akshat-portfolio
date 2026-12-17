@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -7,6 +7,8 @@ import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
+  ActivityRings,
+  CircularText,
   ClickSpark,
   CountUp,
   CursorGlow,
@@ -55,6 +57,19 @@ const sceneStages = [
   "07 / HORIZON",
 ];
 
+/** Repo key used to match a project to its live GitHub activity. */
+const repoKey = (item) => (item.repo || "").split("/").pop().toLowerCase();
+const byNewest = (a, b) => new Date(b.date) - new Date(a.date);
+const formatMonthYear = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? ""
+    : d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+};
+/** Merge live GitHub push dates over the static fallbacks in data.js. */
+const withLiveDates = (list, liveDates) =>
+  list.map((item) => ({ ...item, date: liveDates[repoKey(item)] || item.date }));
+
 export default function App() {
   const root = useRef(null);
   const marqueeRef = useRef(null);
@@ -67,6 +82,7 @@ export default function App() {
       : false,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [liveDates, setLiveDates] = useState({});
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -74,6 +90,40 @@ export default function App() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  // Self-arranging projects: sync last-push dates from GitHub, then sort newest first.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("https://api.github.com/users/i-akshat/repos?sort=pushed&direction=desc&per_page=100", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((repos) => {
+        if (cancelled || !Array.isArray(repos)) return;
+        const next = {};
+        repos.forEach((repo) => {
+          if (repo?.name && repo?.pushed_at) next[repo.name.toLowerCase()] = repo.pushed_at;
+        });
+        if (Object.keys(next).length) setLiveDates(next);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const sortedProjects = useMemo(
+    () => withLiveDates(projects, liveDates).sort(byNewest),
+    [liveDates],
+  );
+  const sortedMore = useMemo(
+    () => withLiveDates(moreProjects, liveDates).sort(byNewest),
+    [liveDates],
+  );
+  const newestKey = useMemo(() => {
+    const all = [...sortedProjects, ...sortedMore];
+    return all.length ? repoKey(all.reduce((a, b) => (byNewest(a, b) <= 0 ? a : b))) : "";
+  }, [sortedProjects, sortedMore]);
 
   useEffect(() => {
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
@@ -264,6 +314,20 @@ export default function App() {
           },
         });
       });
+
+      // Subtle 3D pointer parallax on the hero name (fine pointers only)
+      const nameEl = root.current?.querySelector(".name");
+      if (nameEl && window.matchMedia("(pointer: fine)").matches) {
+        gsap.set(nameEl, { transformPerspective: 900 });
+        const rotateXTo = gsap.quickTo(nameEl, "rotationX", { duration: 0.7, ease: "power3.out" });
+        const rotateYTo = gsap.quickTo(nameEl, "rotationY", { duration: 0.7, ease: "power3.out" });
+        const onPointerMove = (event) => {
+          rotateYTo((event.clientX / window.innerWidth - 0.5) * 6);
+          rotateXTo((0.5 - event.clientY / window.innerHeight) * 5);
+        };
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        return () => window.removeEventListener("pointermove", onPointerMove);
+      }
     });
 
     mm.add("(min-width: 860px) and (prefers-reduced-motion: no-preference)", () => {
@@ -384,6 +448,8 @@ export default function App() {
             <i />
             <i />
           </div>
+
+          <CircularText text="SCROLL · AKSHAT VERMA · FRONT-END · " />
 
           <div className="hero-inner">
             <div className="hero-kicker-row hero-reveal">
@@ -517,47 +583,26 @@ export default function App() {
                 <Layers size={14} aria-hidden="true" />
                 <span>LEARNING &amp; EXPLORING</span>
               </div>
-              <div className="stack-pills">
-                {profile.stack.map((tech) => (
-                  <span key={tech} className="stack-pill">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="bento-card bento-deployed bento-reveal deployed-card">
-              <div className="deployed-head">
-                <div className="deployed-status">
-                  <span className="deployed-icon" aria-hidden="true">
-                    <i />
-                  </span>
-                  <span>Live site</span>
+              <div className="stack-layout">
+                <ActivityRings
+                  items={[
+                    { label: "HTML", value: 1, status: "Completed", color: "#ff6547" },
+                    { label: "CSS", value: 0.92, status: "Completed", color: "#a99bff" },
+                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#d9ff6b" },
+                  ]}
+                />
+                <div className="stack-main">
+                  <div className="stack-pills">
+                    {profile.stack.map((tech) => (
+                      <span key={tech} className="stack-pill">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="stack-note">
+                    New skills join the orbit as I learn them — one project, one concept at a time.
+                  </p>
                 </div>
-                <span className="deployed-link">{profile.deployedUrl}</span>
-              </div>
-              <div className="deployed-url">{profile.deployedUrl}</div>
-              <div className="deployed-actions">
-                <a
-                  href={profile.deployedUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass-btn"
-                  aria-label="Open live portfolio"
-                >
-                  <ArrowUpRight size={12} aria-hidden="true" />
-                  <span>Open portfolio</span>
-                </a>
-                <a
-                  href={profile.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass-btn"
-                  aria-label="View portfolio source"
-                >
-                  <GitBranch size={12} aria-hidden="true" />
-                  <span>View source</span>
-                </a>
               </div>
             </SpotlightCard>
           </div>
@@ -569,7 +614,7 @@ export default function App() {
             <div className="work-header section-shell">
               <div className="section-overline dark">
                 <span>02 / FEATURED WORK</span>
-                <ScrambleText text="SELECTED PROJECTS · IDEAS MADE INTERACTIVE" />
+                <ScrambleText text="SELECTED PROJECTS · IDEAS MADE INTERACTIVE · NEWEST FIRST" />
               </div>
               <div className="work-heading-row">
                 <h2>Ideas, made real<span className="work-heading-period">.</span></h2>
@@ -581,16 +626,18 @@ export default function App() {
             </div>
 
             <div className="featured-track">
-              {projects.map((p) => (
+              {sortedProjects.map((p, i) => (
                 <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
                   <div className="feature-art">
-                    <span className="art-num">{p.number}</span>
+                    <span className="art-num">{String(i + 1).padStart(2, "0")}</span>
+                    {repoKey(p) === newestKey && <span className="art-latest">Latest</span>}
                     <span className="art-ring" aria-hidden="true" />
                     <span className="art-glyph" aria-hidden="true">
                       {p.name[0]}
                     </span>
                     <ProjectPreview id={p.id} />
                     <span className="art-type">{p.type}</span>
+                    <span className="art-date">{formatMonthYear(p.date).toUpperCase()}</span>
                   </div>
 
                   <div className="feature-body">
@@ -623,7 +670,12 @@ export default function App() {
 
           <div className="archive-shell section-shell">
             <div className="archive-head">
-              <h3>The rest of the collection</h3>
+              <div>
+                <h3>The rest of the collection</h3>
+                <p className="archive-sort-note">
+                  Auto-arranged · newest first · synced from GitHub
+                </p>
+              </div>
               <a href={profile.githubUrl} target="_blank" rel="noreferrer" className="archive-all">
                 <span>View all on GitHub</span>
                 <ArrowUpRight size={15} aria-hidden="true" />
@@ -631,13 +683,18 @@ export default function App() {
             </div>
 
             <div className="archive-grid">
-              {moreProjects.map((item) => (
+              {sortedMore.map((item) => (
                 <SpotlightCard key={item.name} className={`archive-card accent-${item.color}`}>
                   <div className="archive-top">
                     <span className="archive-mark">{item.mark}</span>
+                    {repoKey(item) === newestKey && (
+                      <span className="archive-latest">Latest</span>
+                    )}
                     <span className="archive-link-label">LIVE BUILD</span>
                   </div>
-                  <span className="archive-kind">{item.kind}</span>
+                  <span className="archive-kind">
+                    {item.kind} · {formatMonthYear(item.date).toUpperCase()}
+                  </span>
                   <h4>{item.name}</h4>
                   <p>{item.summary}</p>
                   <div className="archive-links">

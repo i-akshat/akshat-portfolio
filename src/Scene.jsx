@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
+import { Environment, Float, Lightformer, Sparkles, Stars } from "@react-three/drei";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 import * as THREE from "three";
@@ -634,6 +634,15 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
 
         {!still && (
           <>
+            <Stars
+              radius={60}
+              depth={40}
+              count={isSmallScreen ? 500 : 1100}
+              factor={2.6}
+              saturation={0}
+              fade
+              speed={0.6}
+            />
             <Sparkles
               count={isSmallScreen ? 50 : 90}
               scale={[10, 6, 4]}

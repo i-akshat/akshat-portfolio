@@ -22,12 +22,15 @@ export const profile = {
   ],
 };
 
+/* `date` is the repo's last-push timestamp (synced live from GitHub at runtime,
+   with these values as the offline fallback). Projects auto-sort newest first. */
 export const projects = [
   {
     id: "redquill",
     number: "01",
     name: "Redquill",
     type: "A private, browser-only code review",
+    date: "2026-12-11T15:38:07Z",
     description:
       "A calmer first pass through code: local pattern checks, useful explanations, and suggested edits that stay under your control.",
     tags: ["Privacy-first", "13 languages", "Offline-ready"],
@@ -40,6 +43,7 @@ export const projects = [
     number: "02",
     name: "Xenolex",
     type: "A language translation experience",
+    date: "2026-12-17T10:11:15Z",
     description:
       "An expressive translation workspace that turns the small ritual of finding the right words into a product of its own.",
     tags: ["Translation", "Language tools", "PWA"],
@@ -52,6 +56,7 @@ export const projects = [
     number: "03",
     name: "Sovereignty",
     type: "A private digital sanctuary",
+    date: "2026-12-12T05:05:18Z",
     description:
       "A local-first diary for pages, memories, notes, and projects—with a spatial archive that makes reflection feel like a place.",
     tags: ["Local-first", "Personal space", "Privacy"],
@@ -65,6 +70,7 @@ export const moreProjects = [
   {
     name: "Farmit",
     kind: "HEALTH · OFFLINE-FIRST",
+    date: "2026-11-10T18:23:35Z",
     summary: "Livestock symptom triage and outbreak alerts, designed for farmers and vets who may be offline.",
     repo: "https://github.com/i-akshat/sih-farmit",
     href: "https://sih-farmit.netlify.app/",
@@ -74,6 +80,7 @@ export const moreProjects = [
   {
     name: "Placement Compass",
     kind: "LEARNING · PLANNING",
+    date: "2026-11-15T17:13:48Z",
     summary: "A personal planner for semester study, placement preparation, goals, and progress.",
     repo: "https://github.com/i-akshat/placement-compass",
     href: "https://placement-compass.netlify.app/",
@@ -83,6 +90,7 @@ export const moreProjects = [
   {
     name: "Exit Interview",
     kind: "STORY · INTERACTIVE",
+    date: "2026-11-10T18:16:18Z",
     summary: "A quiet, unwinnable narrative sim about twelve years at a startup.",
     repo: "https://github.com/i-akshat/ei-by-akshat",
     href: "https://ei-by-akshat.netlify.app/",
@@ -92,6 +100,7 @@ export const moreProjects = [
   {
     name: "Taproot",
     kind: "CIVIC TECH · INSIGHT",
+    date: "2026-12-17T09:08:49Z",
     summary: "Grievance intelligence that looks for repeat complaints and turns patterns into investigation leads.",
     repo: "https://github.com/i-akshat/taproot1",
     href: "https://taproot1.netlify.app/",
@@ -101,6 +110,7 @@ export const moreProjects = [
   {
     name: "Mosaic",
     kind: "MEDIA · PLAYBACK",
+    date: "2026-11-11T11:26:36Z",
     summary: "A focused space for films, music, and clips.",
     repo: "https://github.com/i-akshat/mosaic-akver",
     href: "https://mosaic-akver.netlify.app/",
@@ -110,6 +120,7 @@ export const moreProjects = [
   {
     name: "RGPV Tracker",
     kind: "STUDENT LIFE · ORGANIZATION",
+    date: "2026-11-10T18:15:08Z",
     summary: "A semester dashboard for subjects, attendance, exams, goals, and study streaks. Data stays in the browser.",
     repo: "https://github.com/i-akshat/akshat-rgpv-tracker",
     href: "https://akshat-rgpv-tracker.netlify.app/",
@@ -119,6 +130,7 @@ export const moreProjects = [
   {
     name: "My Roadmap",
     kind: "LEARNING · FULL STACK",
+    date: "2026-11-10T18:15:52Z",
     summary: "A personal learning dashboard for milestones, daily focus, DSA, and building projects along the way.",
     repo: "https://github.com/i-akshat/roadmap-for-akshat",
     href: "https://roadmap-for-akshat.netlify.app/",
@@ -126,5 +138,3 @@ export const moreProjects = [
     color: "lime",
   },
 ];
-
-
