@@ -2,7 +2,6 @@ export const profile = {
   name: "Akshat Verma",
   role: "2nd Year B.Tech Computer Science",
   focus: "Full-Stack Web · Three.js · AI-Assisted Engineering",
-  availability: "Preparing for 3rd-year SWE Internships",
   deployedUrl: "https://i-akshat.github.io/akshat-portfolio/",
   githubUrl: "https://github.com/i-akshat",
   repoUrl: "https://github.com/i-akshat/akshat-portfolio",

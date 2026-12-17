@@ -2,13 +2,12 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Terminal } from "lucide-react";
+import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Mail, Terminal } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
   CountUp,
   Magnetic,
-  ShinyBadge,
   SpotlightCard,
 } from "./components/Effects.jsx";
 
@@ -269,7 +268,6 @@ export default function App() {
         <section className="hero" id="top">
           <div className="hero-inner">
             <div className="hero-reveal">
-              <ShinyBadge>{profile.availability}</ShinyBadge>
             </div>
 
             <h1 className="name" aria-label={profile.name}>
@@ -541,6 +539,11 @@ export default function App() {
             </p>
 
             <div className="contact-actions">
+              <Magnetic href="mailto:main.akshat.verma@gmail.com" className="pill-primary">
+                <Mail size={16} aria-hidden="true" />
+                <span>Email Akshat</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Magnetic>
               <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="pill-primary">
                 <GitBranch size={16} aria-hidden="true" />
                 <span>Find me on GitHub</span>
