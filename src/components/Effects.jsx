@@ -1,5 +1,26 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
+
+const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\<>*#+=_";
+const SPARK_COLORS = ["#ff6547", "#d9ff6b", "#a99bff", "#f1efe8"];
+
+/** Tracks the user's reduced-motion preference. */
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (event) => setReduced(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return reduced;
+}
 
 /** Spotlight panel with subtle 3D mouse-tilt. */
 export function SpotlightCard({
@@ -121,4 +142,282 @@ export function CountUp({ to, pad = 0 }) {
 
   const formatted = pad > 0 ? String(val).padStart(pad, "0") : String(val);
   return <span ref={ref}>{formatted}</span>;
+}
+
+/** React Bits-inspired living gradient / sheen text. */
+export function ShinyText({ children, className = "", as: Tag = "span", ...props }) {
+  return (
+    <Tag className={`shiny-text ${className}`.trim()} {...props}>
+      {children}
+    </Tag>
+  );
+}
+
+/**
+ * Rotating words with a vertical slide (React Bits RotatingText inspired).
+ * The first word is announced to assistive tech; the rotation is decorative.
+ */
+export function RotatingText({ words, interval = 2600, className = "" }) {
+  const [index, setIndex] = useState(0);
+  const still = useReducedMotion();
+
+  useEffect(() => {
+    if (still || words.length < 2) return undefined;
+    const id = window.setInterval(() => {
+      setIndex((current) => (current + 1) % words.length);
+    }, interval);
+    return () => window.clearInterval(id);
+  }, [still, words.length, interval]);
+
+  const longest = words.reduce((a, b) => (b.length > a.length ? b : a), words[0] || "");
+
+  return (
+    <span className={`rotating-text ${className}`.trim()}>
+      <span className="sr-only">{words[0]}</span>
+      <span className="rotating-text__sizer" aria-hidden="true">
+        {longest}
+      </span>
+      {words.map((word, i) => {
+        const state =
+          i === index ? "is-active" : i === (index - 1 + words.length) % words.length ? "is-prev" : "is-next";
+        return (
+          <span key={word} aria-hidden="true" className={`rotating-text__word ${state}`}>
+            {word}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/**
+ * Hacker-style decryption reveal (React Bits DecryptedText inspired).
+ * Runs once when scrolled into view; renders plain text for reduced motion.
+ */
+export function ScrambleText({ text, className = "", as: Tag = "span", duration = 820 }) {
+  const ref = useRef(null);
+  const still = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const chars = Array.from(text);
+
+    if (still) {
+      el.textContent = text;
+      return undefined;
+    }
+
+    let raf = 0;
+    let started = false;
+    let start = 0;
+    const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+
+    el.textContent = chars
+      .map((c) => (c === " " || c === "·" ? c : randomGlyph()))
+      .join("");
+
+    const tick = (now) => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / duration);
+      const reveal = Math.floor(t * chars.length * 1.25);
+      let out = "";
+      for (let i = 0; i < chars.length; i += 1) {
+        const c = chars[i];
+        if (c === " " || c === "·") out += c;
+        else if (i < reveal) out += c;
+        else out += randomGlyph();
+      }
+      el.textContent = out;
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else el.textContent = text;
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started) {
+          started = true;
+          observer.disconnect();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [text, still, duration]);
+
+  return (
+    <Tag className={`scramble-text ${className}`.trim()}>
+      <span className="sr-only">{text}</span>
+      <span ref={ref} className="scramble-text__glyphs" aria-hidden="true" />
+    </Tag>
+  );
+}
+
+/** Soft glow that trails the pointer. Desktop / fine-pointer only. */
+export function CursorGlow({ still = false }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || still) return undefined;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!finePointer.matches) return undefined;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let x = targetX;
+    let y = targetY;
+    let raf = 0;
+    let active = false;
+
+    const tick = () => {
+      x += (targetX - x) * 0.14;
+      y += (targetY - y) * 0.14;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (Math.abs(targetX - x) > 0.3 || Math.abs(targetY - y) > 0.3) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    };
+
+    const onMove = (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!active) {
+        active = true;
+        x = targetX;
+        y = targetY;
+        el.classList.add("is-active");
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const onLeave = () => {
+      active = false;
+      el.classList.remove("is-active");
+    };
+
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave);
+
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(raf);
+    };
+  }, [still]);
+
+  if (still) return null;
+  return <div ref={ref} className="cursor-glow" aria-hidden="true" />;
+}
+
+/** Spark burst on every click / tap (React Bits ClickSpark inspired). */
+export function ClickSpark({ still = false }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (still) return undefined;
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const sparks = [];
+    const MAX_SPARKS = 96;
+    let raf = 0;
+    let last = 0;
+
+    const draw = (now) => {
+      const dt = Math.min(34, now - last || 16) / 1000;
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const s = sparks[i];
+        s.life -= dt;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        s.vx *= 0.98;
+        s.vy = s.vy * 0.98 + 560 * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const k = s.life / s.max;
+        ctx.globalAlpha = k;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.width * (0.4 + k * 0.6);
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.vx * 0.03, s.y - s.vy * 0.03);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      if (sparks.length) {
+        raf = requestAnimationFrame(draw);
+      } else {
+        raf = 0;
+        last = 0;
+        ctx.clearRect(0, 0, w, h);
+      }
+    };
+
+    const onPointerDown = (event) => {
+      const count = 11;
+      for (let i = 0; i < count; i += 1) {
+        if (sparks.length >= MAX_SPARKS) sparks.shift();
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const speed = 150 + Math.random() * 270;
+        sparks.push({
+          x: event.clientX,
+          y: event.clientY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 50,
+          life: 0.42 + Math.random() * 0.3,
+          max: 0.72,
+          color: SPARK_COLORS[i % SPARK_COLORS.length],
+          width: 1.4 + Math.random() * 1.5,
+        });
+      }
+      if (!raf) {
+        last = 0;
+        raf = requestAnimationFrame(draw);
+      }
+    };
+
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointerdown", onPointerDown);
+      cancelAnimationFrame(raf);
+    };
+  }, [still]);
+
+  if (still) return null;
+  return <canvas ref={canvasRef} className="click-spark" aria-hidden="true" />;
 }

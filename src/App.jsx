@@ -4,10 +4,17 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { ArrowUpRight, Code2, Compass, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
+import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
+  ClickSpark,
   CountUp,
+  CursorGlow,
   Magnetic,
+  RotatingText,
+  ScrambleText,
+  ShinyBadge,
+  ShinyText,
   SpotlightCard,
 } from "./components/Effects.jsx";
 
@@ -16,6 +23,19 @@ const Scene = lazy(() => import("./Scene.jsx"));
 
 const manifesto =
   "I started with a few lines of HTML. I stayed for the feeling of making an idea real.".split(" ");
+
+const heroRotations = [
+  "LEARNING BY BUILDING",
+  "UI / UX EXPLORATION",
+  "AI-ASSISTED PROTOTYPING",
+];
+
+const marqueePhrases = (
+  <>
+    Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
+    <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
+  </>
+);
 
 const pathSteps = [
   ["01", "HTML", "Where it clicked: code I could see, change, and share."],
@@ -37,6 +57,7 @@ const sceneStages = [
 
 export default function App() {
   const root = useRef(null);
+  const marqueeRef = useRef(null);
   const progress = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
@@ -56,8 +77,39 @@ export default function App() {
 
   useEffect(() => {
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
-    const raf = (t) => lenis?.raf(t * 1000);
-    lenis?.on("scroll", ScrollTrigger.update);
+    const marqueeEl = marqueeRef.current;
+    const marqueeTracks = marqueeEl
+      ? Array.from(marqueeEl.querySelectorAll(".marquee-track"))
+      : [];
+    let lastSkew = "";
+
+    const raf = (t) => {
+      lenis?.raf(t * 1000);
+
+      // Decay scroll velocity so velocity-driven effects settle when scrolling stops.
+      scrollState.velocity *= 0.9;
+      if (Math.abs(scrollState.velocity) < 0.01) scrollState.velocity = 0;
+
+      if (marqueeEl && !still) {
+        const v = scrollState.velocity;
+        const skew = Math.max(-4.5, Math.min(4.5, v * 0.09));
+        const skewValue = `${skew.toFixed(2)}deg`;
+        if (skewValue !== lastSkew) {
+          lastSkew = skewValue;
+          marqueeEl.style.setProperty("--marquee-skew", skewValue);
+        }
+        const boost = 1 + Math.min(3.2, Math.abs(v) / 16);
+        marqueeTracks.forEach((track) => {
+          const anim = track.getAnimations?.()[0];
+          if (anim) anim.playbackRate = boost;
+        });
+      }
+    };
+
+    lenis?.on("scroll", (event) => {
+      ScrollTrigger.update();
+      scrollState.velocity = event.velocity ?? 0;
+    });
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
@@ -68,12 +120,21 @@ export default function App() {
       end: "max",
       onUpdate: (self) => {
         progress.current = self.progress;
+        scrollState.progress = self.progress;
+        root.current?.style.setProperty("--scroll-progress", self.progress.toFixed(4));
         const nextPercent = Math.round(self.progress * 100) / 100;
         setScrollPercent((current) => current === nextPercent ? current : nextPercent);
         const nextStage = Math.min(6, Math.floor(self.progress * 7));
         setStageIndex((current) => current === nextStage ? current : nextStage);
       },
     });
+
+    let cancelled = false;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) ScrollTrigger.refresh();
+      });
+    }
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from(".curtain-panel", {
@@ -166,6 +227,19 @@ export default function App() {
         },
       });
 
+      gsap.utils.toArray(".section-overline").forEach((el) => {
+        gsap.from(el, {
+          y: 16,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 92%",
+          },
+        });
+      });
+
       gsap.from(".contact-main", {
         y: 48,
         opacity: 0,
@@ -212,10 +286,12 @@ export default function App() {
     });
 
     return () => {
+      cancelled = true;
       mm.revert();
       ScrollTrigger.getAll().forEach((t) => t.kill());
       gsap.ticker.remove(raf);
       lenis?.destroy();
+      scrollState.velocity = 0;
     };
   }, [still]);
 
@@ -224,6 +300,10 @@ export default function App() {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
+
+      <div className="scroll-progress" aria-hidden="true">
+        <span />
+      </div>
 
       <div className="cinema-curtain" aria-hidden="true">
         {[0, 1, 2, 3, 4].map((panel) => (
@@ -234,6 +314,10 @@ export default function App() {
       <Suspense fallback={null}>
         <Scene progress={progress} still={still} stageIndex={stageIndex} />
       </Suspense>
+
+      <div className="grain" aria-hidden="true" />
+      <CursorGlow still={still} />
+      <ClickSpark still={still} />
 
       <header className="site-header">
         <a href="#top" className="brand-mark">
@@ -295,8 +379,20 @@ export default function App() {
       <main id="main-content">
         {/* HERO */}
         <section className="hero" id="top">
+          <div className="aurora" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+
           <div className="hero-inner">
-            <p className="hero-kicker hero-reveal">FRONT-END DEVELOPMENT · LEARNING BY BUILDING</p>
+            <div className="hero-kicker-row hero-reveal">
+              <ShinyBadge>Open to opportunities</ShinyBadge>
+              <p className="hero-kicker">
+                FRONT-END DEVELOPMENT <span className="kicker-sep" aria-hidden="true">·</span>{" "}
+                <RotatingText words={heroRotations} />
+              </p>
+            </div>
 
             <h1 className="name" aria-label={profile.name}>
               <span className="name-line">
@@ -324,6 +420,7 @@ export default function App() {
 
               <div className="hero-ctas">
                 <Magnetic href="#work" className="pill-primary">
+                  <span className="star-ring" aria-hidden="true" />
                   <span>Explore Work</span>
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </Magnetic>
@@ -338,21 +435,24 @@ export default function App() {
               <span>JAVASCRIPT · IN PROGRESS</span>
               <span>UI / UX · EXPLORING</span>
               <span>PROJECTS · BUILT WITH AI IN THE LOOP</span>
+              <span className="hero-scroll">SCROLL TO EXPLORE</span>
             </div>
           </div>
         </section>
 
         {/* MARQUEE */}
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">
-            <span>
-              Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
-              <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
-            </span>
-            <span>
-              Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
-              <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
-            </span>
+        <div className="marquee" aria-hidden="true" ref={marqueeRef}>
+          <div className="marquee-row">
+            <div className="marquee-track">
+              <span>{marqueePhrases}</span>
+              <span>{marqueePhrases}</span>
+            </div>
+          </div>
+          <div className="marquee-row marquee-row--ghost">
+            <div className="marquee-track marquee-track--reverse">
+              <span>{marqueePhrases}</span>
+              <span>{marqueePhrases}</span>
+            </div>
           </div>
         </div>
 
@@ -360,7 +460,7 @@ export default function App() {
         <section className="about section-shell" id="about">
           <div className="section-overline">
             <span>01 / ABOUT</span>
-            <span>CURIOUS BY DEFAULT</span>
+            <ScrambleText text="CURIOUS BY DEFAULT" />
           </div>
 
           <h2 className="manifesto">
@@ -391,7 +491,7 @@ export default function App() {
             <SpotlightCard className="bento-card bento-metrics bento-reveal">
               <div className="bento-label">
                 <Compass size={14} aria-hidden="true" />
-                  <span>RIGHT NOW</span>
+                <span>RIGHT NOW</span>
               </div>
               <div className="metrics-grid">
                 <div className="metric-item">
@@ -469,7 +569,7 @@ export default function App() {
             <div className="work-header section-shell">
               <div className="section-overline dark">
                 <span>02 / FEATURED WORK</span>
-                <span>SELECTED PROJECTS · IDEAS MADE INTERACTIVE</span>
+                <ScrambleText text="SELECTED PROJECTS · IDEAS MADE INTERACTIVE" />
               </div>
               <div className="work-heading-row">
                 <h2>Ideas, made real<span className="work-heading-period">.</span></h2>
@@ -481,7 +581,7 @@ export default function App() {
             </div>
 
             <div className="featured-track">
-              {projects.map((p, i) => (
+              {projects.map((p) => (
                 <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
                   <div className="feature-art">
                     <span className="art-num">{p.number}</span>
@@ -558,12 +658,14 @@ export default function App() {
         <section className="path section-shell" id="path">
           <div className="section-overline">
             <span>03 / THE PATH</span>
-            <span>STILL BECOMING</span>
+            <ScrambleText text="STILL BECOMING" />
           </div>
 
           <div className="path-layout">
             <div className="path-intro">
-              <h2>Still becoming</h2>
+              <h2>
+                Still <ShinyText>becoming</ShinyText>
+              </h2>
               <p className="path-note">
                 I’m building my front-end foundation now, studying data structures, and working
                 toward full-stack development one project and one new concept at a time.
@@ -584,9 +686,18 @@ export default function App() {
 
         {/* CONTACT FINALE */}
         <section className="contact section-shell" id="contact">
+          <div className="aurora aurora--contact" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="contact-ghost" aria-hidden="true">
+            AKSHAT
+          </div>
+
           <div className="section-overline">
             <span>04 / CONTACT</span>
-            <span>OPEN TO OPPORTUNITIES</span>
+            <ScrambleText text="OPEN TO OPPORTUNITIES" />
           </div>
 
           <div className="contact-orbit" aria-hidden="true" />
@@ -594,7 +705,7 @@ export default function App() {
           <div className="contact-main">
             <p className="contact-kicker">STUDENT · BUILDER · ALWAYS LEARNING</p>
             <h2>
-              Let’s build something <em>unforgettable.</em>
+              Let’s build something <ShinyText as="em">unforgettable.</ShinyText>
             </h2>
             <p className="contact-sub">
               I’m learning, making, and exploring where thoughtful design meets the web. Find me
@@ -603,6 +714,7 @@ export default function App() {
 
             <div className="contact-actions">
               <Magnetic href={`mailto:${profile.email}`} className="pill-primary">
+                <span className="star-ring" aria-hidden="true" />
                 <Mail size={16} aria-hidden="true" />
                 <span>Say hello</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
@@ -613,6 +725,7 @@ export default function App() {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
               <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="pill-primary">
+                <span className="star-ring" aria-hidden="true" />
                 <GitBranch size={16} aria-hidden="true" />
                 <span>Find me on GitHub</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
@@ -622,11 +735,11 @@ export default function App() {
 
           <footer className="site-footer">
             <span>© {new Date().getFullYear()} {profile.name}</span>
+            <span className="footer-craft" aria-hidden="true">REACT · THREE.JS · GSAP · LENIS</span>
             <a href="#top">Back to top ↑</a>
           </footer>
         </section>
       </main>
-
     </div>
   );
 }

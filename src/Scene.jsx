@@ -1,11 +1,14 @@
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer, Sparkles } from "@react-three/drei";
-import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 import * as THREE from "three";
+import { scrollState } from "./lib/scrollState.js";
 
-const PARTICLE_COUNT = 16000;
+const isSmallScreen =
+  typeof window !== "undefined" && window.matchMedia("(max-width: 859px)").matches;
+const PARTICLE_COUNT = isSmallScreen ? 9000 : 16000;
 const TAU = Math.PI * 2;
 const rand = () => Math.random() - 0.5;
 
@@ -16,6 +19,9 @@ function buildShape(fn) {
   }
   return arr;
 }
+
+const seeds = new Float32Array(PARTICLE_COUNT);
+for (let i = 0; i < PARTICLE_COUNT; i += 1) seeds[i] = Math.random();
 
 const eyeCloud = buildShape((_, i) => {
   const u = Math.random() * 2 - 1;
@@ -87,6 +93,18 @@ const constellationCloud = buildShape((_, i) => {
   ];
 });
 
+/* Finale: a double helix spiralling up through the scene. */
+const helixCloud = buildShape((t, i) => {
+  const strand = i % 2;
+  const a = t * TAU * 3.1 + strand * Math.PI;
+  const r = 1.05 + 0.28 * Math.sin(t * TAU * 2.4);
+  return [
+    Math.cos(a) * r + rand() * 0.08,
+    (t - 0.5) * 5.4,
+    Math.sin(a) * r + rand() * 0.08,
+  ];
+});
+
 const vertexShader = /* glsl */ `
   attribute vec3 b;
   attribute vec3 c;
@@ -95,52 +113,78 @@ const vertexShader = /* glsl */ `
   attribute vec3 f;
   attribute vec3 g;
   attribute vec3 h;
+  attribute vec3 i;
+  attribute float seed;
   uniform float p;
   uniform float time;
+  uniform float vel;
   uniform vec2 m;
   varying float mixv;
   varying float vDepth;
+  varying float vTwinkle;
 
   void main() {
-    vec3 x = mix(position, b, smoothstep(0.0, 1.0, p));
+    vec3 x = position;
+    x = mix(x, b, smoothstep(0.0, 1.0, p));
     x = mix(x, c, smoothstep(1.0, 2.0, p));
     x = mix(x, d, smoothstep(2.0, 3.0, p));
     x = mix(x, e, smoothstep(3.0, 4.0, p));
     x = mix(x, f, smoothstep(4.0, 5.0, p));
     x = mix(x, g, smoothstep(5.0, 6.0, p));
     x = mix(x, h, smoothstep(6.0, 7.0, p));
+    x = mix(x, i, smoothstep(7.0, 8.0, p));
 
     float burst = sin(fract(p) * 3.14159265);
-    x += burst * 0.6 * sin(x.yzx * 1.7 + time * 0.65);
-    x += 0.028 * sin(x.zxy * 3.0 + time * 0.85);
+    x += burst * (0.55 + 0.3 * vel) * sin(x.yzx * 1.7 + time * 0.65 + seed * 2.0);
+    x += 0.03 * sin(x.zxy * 3.0 + time * 0.85);
+
+    float swirl = (0.05 + 0.34 * vel) * sin(time * 0.4 + x.y * 0.55 + seed * 6.2831853);
+    float cs = cos(swirl);
+    float sn = sin(swirl);
+    x.xz = mat2(cs, -sn, sn, cs) * x.xz;
 
     vec2 delta = x.xy - m;
     float dist = length(delta);
     x.xy += 0.42 * normalize(delta + vec2(0.001)) * (1.0 - smoothstep(0.0, 1.35, dist));
 
+    float twinkle = 0.65 + 0.35 * sin(time * (1.1 + seed * 2.4) + seed * 42.0);
+
     mixv = clamp(x.x * 0.22 + 0.5, 0.0, 1.0);
     vec4 mvPosition = modelViewMatrix * vec4(x, 1.0);
     vDepth = clamp(-mvPosition.z / 12.0, 0.0, 1.0);
-    gl_PointSize = clamp(28.0 / max(-mvPosition.z, 0.5), 1.5, 11.0);
+    vTwinkle = twinkle;
+    gl_PointSize = clamp((26.0 + 10.0 * vel) / max(-mvPosition.z, 0.5), 1.5, 12.0) * (0.85 + 0.3 * twinkle);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
 
 const fragmentShader = /* glsl */ `
+  uniform vec3 uA;
+  uniform vec3 uB;
+  uniform vec3 uC;
   varying float mixv;
   varying float vDepth;
+  varying float vTwinkle;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.0, d);
-    vec3 coral = vec3(1.0, 0.4, 0.28);
-    vec3 violet = vec3(0.62, 0.55, 1.0);
-    vec3 lime = vec3(0.85, 1.0, 0.42);
-    vec3 base = mix(coral, violet, mixv);
-    base = mix(base, lime, smoothstep(0.75, 1.0, vDepth) * 0.25);
-    gl_FragColor = vec4(base * 1.25, a * 0.9);
+    vec3 base = mix(uA, uB, smoothstep(0.0, 1.0, mixv));
+    base = mix(base, uC, smoothstep(0.72, 1.0, vDepth) * 0.4);
+    gl_FragColor = vec4(base * (1.55 + 0.4 * vTwinkle), a * 0.9 * (0.55 + 0.45 * vTwinkle));
   }
 `;
+
+/* Per-chapter particle palette: [coral/primary, secondary, accent]. */
+const particlePalettes = [
+  ["#ff6547", "#a99bff", "#d9ff6b"],
+  ["#ff8a5c", "#c86be5", "#f1efe8"],
+  ["#7fd6ff", "#a99bff", "#ff6547"],
+  ["#ff6547", "#ffb86b", "#a99bff"],
+  ["#9fe3c1", "#7fd6ff", "#d9ff6b"],
+  ["#c86be5", "#ff6547", "#ffd28a"],
+  ["#ffc078", "#ff6547", "#d9ff6b"],
+].map((set) => set.map((hex) => new THREE.Color(hex)));
 
 function makeEyeShape() {
   const s = new THREE.Shape();
@@ -272,26 +316,50 @@ function EyeSculpture({ progress, still }) {
   );
 }
 
-function MorphField({ progress, still }) {
+function MorphField({ progress, still, stageIndex }) {
   const ref = useRef();
+  const spin = useRef(0);
   const uniforms = useMemo(
     () => ({
       p: { value: 0 },
       time: { value: 0 },
+      vel: { value: 0 },
       m: { value: new THREE.Vector2(9, 9) },
+      uA: { value: particlePalettes[0][0].clone() },
+      uB: { value: particlePalettes[0][1].clone() },
+      uC: { value: particlePalettes[0][2].clone() },
     }),
     [],
   );
 
   useFrame(({ pointer, viewport, camera }, dt) => {
-    const k = progress.current * 7;
+    const k = progress.current * 8;
     uniforms.p.value = THREE.MathUtils.damp(uniforms.p.value, k, 4, dt);
     if (!still) uniforms.time.value += dt;
+
+    const energy = still ? 0 : Math.min(Math.abs(scrollState.velocity) / 14, 1);
+    uniforms.vel.value = THREE.MathUtils.damp(uniforms.vel.value, energy, 6, dt);
+
+    const target = particlePalettes[stageIndex] || particlePalettes[0];
+    const blend = 1 - Math.exp(-3.2 * dt);
+    uniforms.uA.value.lerp(target[0], blend);
+    uniforms.uB.value.lerp(target[1], blend);
+    uniforms.uC.value.lerp(target[2], blend);
+
     uniforms.m.value.set((pointer.x * viewport.width) / 2, (pointer.y * viewport.height) / 2);
+
+    spin.current = THREE.MathUtils.damp(
+      spin.current,
+      still ? 0 : THREE.MathUtils.clamp(scrollState.velocity * 0.02, -1.3, 1.3),
+      4,
+      dt,
+    );
 
     if (ref.current) {
       ref.current.rotation.x = -Math.sin((Math.min(uniforms.p.value, 2) * Math.PI) / 2) * -0.85;
-      ref.current.rotation.y = pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22;
+      ref.current.rotation.y =
+        pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22 + spin.current * 0.6;
+      ref.current.rotation.z = spin.current * 0.14;
       ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8));
     }
     const chapter = progress.current * Math.PI * 3;
@@ -299,7 +367,7 @@ function MorphField({ progress, still }) {
     camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.16, 1.5, dt);
     camera.position.z = THREE.MathUtils.damp(
       camera.position.z,
-      7.2 - Math.sin(uniforms.p.value * Math.PI / 7) * 1.15,
+      7.2 - Math.sin((uniforms.p.value * Math.PI) / 8) * 1.15 - uniforms.vel.value * 0.3,
       2.2,
       dt,
     );
@@ -317,6 +385,8 @@ function MorphField({ progress, still }) {
         <bufferAttribute attach="attributes-f" args={[waveCloud, 3]} />
         <bufferAttribute attach="attributes-g" args={[portalCloud, 3]} />
         <bufferAttribute attach="attributes-h" args={[constellationCloud, 3]} />
+        <bufferAttribute attach="attributes-i" args={[helixCloud, 3]} />
+        <bufferAttribute attach="attributes-seed" args={[seeds, 1]} />
       </bufferGeometry>
       <shaderMaterial
         uniforms={uniforms}
@@ -509,9 +579,12 @@ const atmospherePalettes = [
 ];
 
 export default function Scene({ progress, still, stageIndex = 0 }) {
+  const [ready, setReady] = useState(false);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
+  const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
+
   return (
-    <div className="scene" aria-hidden="true">
+    <div className={`scene ${ready ? "is-ready" : ""}`} aria-hidden="true">
       <ShaderGradientCanvas
         style={{ position: "absolute", inset: 0, opacity: 0.34 }}
         pixelDensity={0.75}
@@ -535,13 +608,16 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
       </ShaderGradientCanvas>
 
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={isSmallScreen ? [1, 1.25] : [1, 1.6]}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 7.2], fov: 44 }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
         eventPrefix="client"
         style={{ position: "absolute", inset: 0 }}
-        onCreated={({ gl }) => gl.setClearColor("#000000", 0)}
+        onCreated={({ gl }) => {
+          gl.setClearColor("#000000", 0);
+          setReady(true);
+        }}
       >
         <ambientLight intensity={0.85} />
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
@@ -553,28 +629,43 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         </Environment>
 
         <RelicStages progress={progress} still={still} />
-        <MorphField progress={progress} still={still} />
+        <MorphField progress={progress} still={still} stageIndex={stageIndex} />
         <EyeSculpture progress={progress} still={still} />
 
         {!still && (
-          <Sparkles
-            count={90}
-            scale={[10, 6, 4]}
-            size={1.6}
-            speed={0.25}
-            opacity={0.45}
-            color="#f1efe8"
-          />
+          <>
+            <Sparkles
+              count={isSmallScreen ? 50 : 90}
+              scale={[10, 6, 4]}
+              size={1.6}
+              speed={0.25}
+              opacity={0.45}
+              color="#f1efe8"
+            />
+            <Sparkles
+              count={isSmallScreen ? 30 : 60}
+              scale={[12, 7, 5]}
+              size={2.4}
+              speed={0.16}
+              opacity={0.35}
+              color="#a99bff"
+            />
+          </>
         )}
 
         <EffectComposer multisampling={0}>
           <Bloom
             mipmapBlur
-            luminanceThreshold={0.82}
+            luminanceThreshold={0.78}
             luminanceSmoothing={0.35}
-            intensity={0.55}
+            intensity={0.62}
           />
-          <Vignette eskil={false} offset={0.18} darkness={0.58} />
+          <ChromaticAberration
+            offset={chromaticOffset}
+            radialModulation
+            modulationOffset={0.42}
+          />
+          <Vignette eskil={false} offset={0.18} darkness={0.6} />
         </EffectComposer>
       </Canvas>
     </div>
