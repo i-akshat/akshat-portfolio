@@ -1072,7 +1072,12 @@ export default function App() {
 
             <div className="featured-track">
               {sortedProjects.map((p, i) => (
-                <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
+                <SpotlightCard
+                  as="article"
+                  key={p.id}
+                  className={`feature-card theme-${p.art}${i === activeFeatureIndex ? " is-active" : ""}`}
+                  tilt={3.5}
+                >
                   <div className="feature-art">
                     <span className="art-num">{String(i + 1).padStart(2, "0")}</span>
                     {repoKey(p) === newestKey && <span className="art-latest">Latest</span>}

@@ -1287,13 +1287,29 @@ main > section {
   display: flex;
   flex-direction: column;
   box-shadow: 0 24px 65px rgba(0, 0, 0, 0.28);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, border-color 0.5s;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s, border-color 0.5s, opacity 0.55s, filter 0.55s;
 }
 
 .feature-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 34px 84px rgba(0, 0, 0, 0.44), 0 0 46px var(--project-glow);
   border-color: var(--project-accent);
+}
+
+.featured-track.sideways .feature-card:not(.is-active) {
+  opacity: 0.76;
+  filter: saturate(0.78) brightness(0.88);
+}
+
+.featured-track.sideways .feature-card.is-active {
+  border-color: var(--project-accent);
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.38), 0 0 36px var(--project-glow);
+}
+
+.featured-track.sideways .feature-card:hover,
+.featured-track.sideways .feature-card:focus-within {
+  opacity: 1;
+  filter: none;
 }
 
 .feature-art {
