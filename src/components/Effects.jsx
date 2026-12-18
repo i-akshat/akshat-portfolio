@@ -447,10 +447,9 @@ export function CircularText({ text, href = "#about", className = "" }) {
 }
 
 /**
- * Awwwards blend-mode follower ("Trail Effect + Blending Layers" pattern):
- * a white difference-blend ring that inverts whatever it passes over, with
- * a slower ghost trail behind it. Spring-lag loop and hover-grow behaviour
- * are the original v3.1.0 implementation, untouched in structure.
+ * Awwwards-inspired pointer follower: a glowing filled core and soft halo,
+ * with a slower lavender trail. The spring lag and hover response keep it
+ * connected to the same moving scene as the rest of the page.
  */
 export function CursorRing({ still = false }) {
   const ref = useRef(null);

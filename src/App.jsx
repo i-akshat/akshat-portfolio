@@ -1264,7 +1264,12 @@ export default function App() {
             </p>
 
             <div className="contact-actions">
-              <Magnetic href={`mailto:${profile.email}`} className="pill-primary">
+              <Magnetic
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${profile.email}`}
+                target="_blank"
+                rel="noreferrer"
+                className="pill-primary"
+              >
                 <span className="star-ring" aria-hidden="true" />
                 <Mail size={16} aria-hidden="true" />
                 <span>Say hello</span>
@@ -1282,15 +1287,6 @@ export default function App() {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
             </div>
-
-            <button type="button" className="copy-email" onClick={copyEmail} aria-live="polite">
-              {copied ? (
-                <Check size={13} aria-hidden="true" />
-              ) : (
-                <Copy size={13} aria-hidden="true" />
-              )}
-              <span>{copied ? "Copied to clipboard" : profile.email}</span>
-            </button>
           </div>
 
           <footer className="site-footer">

@@ -1,13 +1,13 @@
 :root {
-  --bg: #090a0b;
-  --surface: #111216;
-  --paper: #f1efe8;
-  --cream: #e9e6dd;
-  --muted: #a6a49d;
-  --line: rgba(255, 255, 255, 0.14);
-  --orange: #ff6547;
+  --bg: #080b12;
+  --surface: #111722;
+  --paper: #f3f1ed;
+  --cream: #e5e3e1;
+  --muted: #a2a8b4;
+  --line: rgba(205, 218, 255, 0.15);
+  --orange: #ff8066;
   --violet: #a99bff;
-  --lime: #d9ff6b;
+  --lime: #9fe6d4;
   --mono: "DM Mono", monospace;
   --display: "Space Grotesk", sans-serif;
   --body: "Manrope", sans-serif;
@@ -86,7 +86,7 @@ button:focus-visible {
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, var(--orange), var(--violet));
   border-radius: 99px;
-  border: 2px solid #090a0b;
+  border: 2px solid #080b12;
 }
 
 .skip-link {
@@ -810,7 +810,7 @@ main > section {
 
 .pill-primary:hover {
   background: var(--orange);
-  color: #090a0b;
+  color: #080b12;
 }
 
 /* Orbiting comet ring around primary CTAs */
@@ -1988,12 +1988,12 @@ main > section {
 .shiny-text {
   background-image: linear-gradient(
     105deg,
-    #ff6547 0%,
+    #ff8066 0%,
     #ff8a6a 18%,
     #ffe4c6 36%,
-    #ff6547 52%,
+    #ff8066 52%,
     #b7a8ff 76%,
-    #ff6547 100%
+    #ff8066 100%
   );
   background-size: 230% 100%;
   background-repeat: no-repeat;
@@ -2332,8 +2332,7 @@ main > section {
   color: var(--muted);
 }
 
-/* Spring cursor ring — Awwwards blend layer: white difference blend inverts
-   whatever passes beneath it, over type, cards and the WebGL scene alike. */
+/* Spring cursor follower — luminous core, living halo, and a trailing glint. */
 .cursor-ring {
   position: fixed;
   top: 0;
@@ -2345,15 +2344,33 @@ main > section {
 
 .cursor-ring span {
   display: block;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
   border-radius: 50%;
-  border: 1.5px solid #fff;
-  background: transparent;
-  mix-blend-mode: difference;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, #ff9a7f 38%, #d75271 100%);
+  box-shadow: 0 0 13px rgba(255, 128, 102, 0.55), 0 0 34px rgba(169, 155, 255, 0.28);
+  mix-blend-mode: screen;
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s, box-shadow 0.35s;
+}
+
+.cursor-ring span::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1px solid rgba(255, 179, 156, 0.58);
+  border-radius: inherit;
+  box-shadow: inset 0 0 10px rgba(255, 128, 102, 0.16), 0 0 18px rgba(255, 128, 102, 0.12);
+  animation: cursor-aura 2.8s ease-in-out infinite;
+  transition: inset 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s;
+}
+
+@keyframes cursor-aura {
+  0%, 100% { opacity: 0.52; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
 .cursor-ring.is-on span {
@@ -2361,7 +2378,13 @@ main > section {
 }
 
 .cursor-ring.is-hover span {
-  transform: scale(1.65);
+  transform: scale(1.35);
+  box-shadow: 0 0 20px rgba(255, 128, 102, 0.78), 0 0 48px rgba(169, 155, 255, 0.42);
+}
+
+.cursor-ring.is-hover span::after {
+  inset: -14px;
+  border-color: rgba(169, 155, 255, 0.78);
 }
 
 /* Ghost trail — same blend, slower spring, smaller and softer */
@@ -2376,23 +2399,28 @@ main > section {
 
 .cursor-trail span {
   display: block;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
   border-radius: 50%;
-  background: #fff;
-  mix-blend-mode: difference;
+  background: #b7a9ff;
+  box-shadow: 0 0 15px 5px rgba(169, 155, 255, 0.25);
+  mix-blend-mode: screen;
   opacity: 0;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
 }
 
 .cursor-trail.is-on span {
-  opacity: 0.32;
+  opacity: 0.72;
 }
 
 .cursor-trail.is-hover span {
   transform: scale(2.1);
   opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring span::after { animation: none; }
 }
 
 @media (hover: none), (pointer: coarse), (max-width: 859px) {
