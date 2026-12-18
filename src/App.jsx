@@ -1025,9 +1025,9 @@ export default function App() {
               <div className="stack-layout">
                 <ActivityRings
                   items={[
-                    { label: "HTML", value: 1, status: "Completed", color: "#c2b9ad" },
-                    { label: "CSS", value: 0.92, status: "Completed", color: "#9ca5af" },
-                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#d0d2d3" },
+                    { label: "HTML", value: 1, status: "Completed", color: "#ff8066" },
+                    { label: "CSS", value: 0.92, status: "Completed", color: "#a99bff" },
+                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#9fe6d4" },
                   ]}
                 />
                 <div className="stack-main">
