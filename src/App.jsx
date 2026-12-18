@@ -796,13 +796,20 @@ export default function App() {
             type="button"
             className="palette-hint"
             onClick={() => setPaletteOpen(true)}
-            aria-label="Open command palette"
+            aria-label="Search ⌘K, open command palette"
           >
             <Search size={13} aria-hidden="true" />
             <span>Search</span>
             <kbd>⌘K</kbd>
           </button>
-          <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta" strength={0.22}>
+          <Magnetic
+            href={profile.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="header-cta"
+            strength={0.22}
+            aria-label="Visit GitHub profile"
+          >
             <GitBranch size={14} aria-hidden="true" />
             <span>GitHub</span>
           </Magnetic>

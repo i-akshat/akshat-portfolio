@@ -370,7 +370,7 @@ export function CircularText({ text, href = "#about", className = "" }) {
     <a
       href={href}
       className={`circular-text ${className}`.trim()}
-      aria-label="Scroll to the about section"
+      aria-label={`${text} Scroll to the about section`}
     >
       <svg className="circular-text__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <defs>

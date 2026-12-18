@@ -58,4 +58,8 @@ All ten projects open their live builds directly, with source code available on 
 
 Akshat is a second-year B.Tech Computer Science student in his third semester. He has completed HTML and CSS, is learning JavaScript, and has started DSA. He uses AI as a creative partner to turn ideas into projects while exploring interface design and continuing to build his front-end foundation. Full-stack development is his next learning goal.
 
-Update `src/data.js` as projects and live destinations change.
+## Updating portfolio content
+
+- Featured work lives in the `projects` array in `src/data.js`; the remaining collection lives in `moreProjects`. Keep each live URL, repository URL, summary, category, and fallback date current. GitHub push dates may override the fallback date at runtime.
+- Skills and contact details are maintained in the `profile` object in the same file.
+- There is no public resume yet. When one is ready, add the approved PDF under `public/`, add its URL to `profile`, and link it from the contact section. Do not publish a private resume.

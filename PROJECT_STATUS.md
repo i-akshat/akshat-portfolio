@@ -2,7 +2,7 @@
 
 ## Current status
 
-Phases 1, 3, 4, 6, and 7 are complete for their confirmed scope. Phases 2 and 5 were skipped at the owner's direction.
+Phases 1, 3, 4, 6, and 7 are complete for their confirmed scope. Phases 2 and 5 were skipped at the owner's direction. Phase 8 is partial and the portfolio is not yet release-ready: Lighthouse performance is low, and physical-device/browser coverage and user testing remain outstanding.
 
 ## Phase 1 — Foundation
 
@@ -121,7 +121,7 @@ Owner notes for Redquill, Xenolex, and Sovereignty will be needed. No project fa
 
 ### Limits
 
-The existing external contact links were verified in source, not individually opened. No new contact flow or service claim was introduced.
+No new contact flow or service claim was introduced. Phase 8 checked all 25 unique outbound destinations; LinkedIn returned HTTP 999 to the automated check and could not be independently verified.
 
 ## Phase 7 — Polish and quality
 
@@ -142,3 +142,26 @@ The existing external contact links were verified in source, not individually op
 ### Limits
 
 The keyboard interaction was smoke-tested in the local browser; physical mobile and other browsers were not tested.
+
+## Phase 8 — Release readiness
+
+**Status: Partial; not release-ready.** Phases 2 and 5 remain skipped at the owner's direction.
+
+### Results
+
+- Fixed three accessible-name issues found during the audit: the header GitHub icon, the command-palette button, and the circular scroll link. Kept rotating hero text at a consistent high-contrast color during transitions.
+- Production build passed. Lighthouse 13.9.0 with Chrome 159 reported:
+  - Desktop: Performance 61, Accessibility 100, Best Practices 100, SEO 100.
+  - Mobile emulation: Performance 60, Accessibility 100, Best Practices 100, SEO 100; LCP about 2.4 s, CLS 0, and TBT about 4.39 s.
+- Chrome viewport checks from 320 px to 2560 px found no horizontal overflow. Chrome checks covered touch menu opening, Escape closing and focus restoration, keyboard focus, reduced-motion CSS, anchors, safe new-tab link attributes, repeated scrolling, and the WebGL error fallback. Normal runs had no console errors or unhandled exceptions; disabling WebGL intentionally logs errors caught by the fallback.
+- Edge 159 headless smoke check rendered the title, hero, archive, contact section, and GitHub accessible name.
+- Checked 25 unique outbound destinations with lightweight HTTP requests. 24 returned HTTP 200; LinkedIn returned HTTP 999, so its availability could not be verified by this automated check. Internal anchors and link attributes were also checked.
+- Reviewed the existing deployment workflows and latest observed GitHub Pages deployment: main succeeded on 2026-12-18 at `645c6bd`. No deployment was run for this branch.
+- Documented where project, archive, skill, and contact data live in `README.md`, including the fact that no public resume exists and how to add one when approved.
+
+### Remaining risks and coverage
+
+- Lighthouse performance remains low. The scene chunk is 1,336.39 kB raw / 356.86 kB gzip and accounted for about 7.6 seconds of script execution under mobile emulation. The large scene and its visual features were preserved; an idle-mount experiment was reverted because it barely improved the score and slightly worsened CLS. Do not treat the Lighthouse score as resolved.
+- Safari, Firefox, and physical Android/iOS devices were unavailable. The hidden-tab behavior was simulated by overriding `document.visibilityState` and dispatching `visibilitychange`, not verified with an actual backgrounded browser tab.
+- No 3–5 uninvolved-user tests were conducted. These, broader device/browser testing, and a product decision about any future performance/visual tradeoff are still required before calling the portfolio release-ready.
+- No branch deployment was triggered and no changes were pushed.
