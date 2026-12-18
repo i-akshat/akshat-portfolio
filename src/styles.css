@@ -1084,6 +1084,13 @@ main > section {
   min-width: 0;
   padding: 12px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  transition: padding-inline 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.stack-status-item:hover {
+  padding-inline: 10px;
+  border-color: rgba(169, 155, 255, 0.42);
+  background: linear-gradient(90deg, rgba(169, 155, 255, 0.08), transparent 72%);
 }
 
 .stack-status-name {
@@ -1093,9 +1100,31 @@ main > section {
 
 .stack-status-label {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
   color: var(--muted);
   font: 10px var(--mono);
   text-transform: capitalize;
+}
+
+.stack-status-label::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: status-dot 2.6s ease-in-out infinite;
+}
+
+@keyframes status-dot {
+  0%, 100% { opacity: 0.55; transform: scale(0.82); }
+  50% { opacity: 1; transform: scale(1); }
 }
 
 .stack-status-label[data-status="completed"] { color: var(--lime); }

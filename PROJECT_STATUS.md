@@ -238,6 +238,18 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Local desktop browser review — the hero rendered `YEAR 02` and `SEM 03` beside the surname, the scene remained ready, and document width stayed within the 1,343 px viewport.
 - `git diff --check` — passed.
 
+### Watermelon UI status-pill refinement
+
+- Reviewed Watermelon UI's animated-components and dashboard cues and applied a compact status-pill treatment to the existing learning-and-exploring list.
+- Each existing completed, learning, exploring, and started label now has a low-glare status dot and the row gains a restrained hover accent.
+- No dependency, block, template, dashboard, page section, asset, or new content was added.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite warnings remain for the Scene chunk and ignored lucide-react `use client` directives.
+- Local desktop browser review — all six existing stack statuses rendered in their supplied categories with colored dots, the scene remained ready, and document width stayed within the 1,343 px viewport.
+- `git diff --check` — passed.
+
 ### Heavier visual refresh
 
 - Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.
