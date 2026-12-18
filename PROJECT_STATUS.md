@@ -193,3 +193,10 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - The Awwwards collection URL could not be loaded during the reference review; Refero was listed twice and was reviewed once.
 - A physical mobile device/browser was not available for this pass. The mobile-specific changes keep the project cards stacked and hide the desktop-only cue; the existing Phase 8 performance and cross-browser limitations still apply.
 - Phase 8 remains partial and not release-ready; its broader performance, physical-device, browser, and user-testing gaps are unchanged.
+
+### Additional reference refinement
+
+- Reviewed the nine additional portfolio/studio URLs and the supplied implementation breakdown. Applied the relevant case-study and scroll-storytelling cue by displaying the active featured project's name alongside the existing pinned-work progress rail.
+- Made the featured and archive preview depth respond to keyboard focus as well as pointer hover, without changing their links or adding new controls.
+- Kept video-sequence scrubbing, product configurators, booking forms, and other domain-specific interactions out of scope; they need assets or data this portfolio does not have and would add complexity or performance cost.
+- `npm run build` — passed. Browser verification confirmed the active index reads `02 / Redquill` while that card is in view, keyboard focus triggers the archive-art response, the 3D scene is ready, and desktop width does not overflow.

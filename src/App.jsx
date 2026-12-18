@@ -91,8 +91,10 @@ export default function App() {
   const root = useRef(null);
   const progress = useRef(0);
   const lenisRef = useRef(null);
+  const activeFeatureIndexRef = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
+  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
   const [still, setStill] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -674,7 +676,6 @@ export default function App() {
       track.classList.add("sideways");
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
       const indexWrap = root.current?.querySelector(".work-index");
-      const indexNum = root.current?.querySelector(".work-index-current");
       const indexBar = root.current?.querySelector(".work-index-bar i");
       gsap.to(track, {
         x: () => -dist(),
@@ -686,8 +687,12 @@ export default function App() {
           end: () => `+=${dist()}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const idx = Math.min(3, Math.max(1, Math.round(self.progress * 2) + 1));
-            if (indexNum) indexNum.textContent = String(idx).padStart(2, "0");
+            const lastIndex = Math.max(track.querySelectorAll(".feature-card").length - 1, 0);
+            const nextIndex = Math.round(self.progress * lastIndex);
+            if (activeFeatureIndexRef.current !== nextIndex) {
+              activeFeatureIndexRef.current = nextIndex;
+              setActiveFeatureIndex(nextIndex);
+            }
             if (indexBar) indexBar.style.transform = `scaleX(${self.progress})`;
             if (indexWrap) {
               indexWrap.classList.toggle(
@@ -1108,11 +1113,12 @@ export default function App() {
             </div>
 
             <div className="work-index" aria-hidden="true">
-              <span className="work-index-current">01</span>
+              <span className="work-index-current">{String(activeFeatureIndex + 1).padStart(2, "0")}</span>
+              <span className="work-index-title">{sortedProjects[activeFeatureIndex]?.name ?? ""}</span>
               <span className="work-index-bar">
                 <i />
               </span>
-              <span>03</span>
+              <span>{String(sortedProjects.length).padStart(2, "0")}</span>
             </div>
           </div>
 
