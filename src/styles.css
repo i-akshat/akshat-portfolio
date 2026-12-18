@@ -1,10 +1,10 @@
 :root {
-  --bg: #080b12;
-  --surface: #111722;
-  --paper: #f3f1ed;
-  --cream: #e5e3e1;
-  --muted: #a2a8b4;
-  --line: rgba(205, 218, 255, 0.15);
+  --bg: #070914;
+  --surface: #111626;
+  --paper: #faf9f6;
+  --cream: #f0eeeb;
+  --muted: #b8c0d0;
+  --line: rgba(205, 218, 255, 0.2);
   --orange: #ff8066;
   --violet: #a99bff;
   --lime: #9fe6d4;
@@ -49,6 +49,7 @@ body {
   color: var(--paper);
   font-family: var(--body);
   font-size: 15px;
+  font-weight: 500;
   line-height: 1.65;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -146,7 +147,7 @@ button:focus-visible {
 }
 
 .scene.is-ready {
-  opacity: 0.9;
+  opacity: 0.98;
 }
 
 /* Scroll progress bar (driven by a CSS variable from ScrollTrigger) */
@@ -271,8 +272,8 @@ html.is-locked {
   transition: opacity 0.5s ease;
   background: radial-gradient(
     circle at center,
-    rgba(255, 101, 71, 0.13) 0%,
-    rgba(169, 155, 255, 0.07) 34%,
+    rgba(255, 128, 102, 0.18) 0%,
+    rgba(169, 155, 255, 0.1) 34%,
     transparent 64%
   );
   mix-blend-mode: screen;
@@ -310,7 +311,7 @@ html.is-locked {
   display: block;
   border-radius: 50%;
   filter: blur(84px);
-  opacity: 0.5;
+  opacity: 0.62;
   will-change: transform;
 }
 
@@ -321,7 +322,7 @@ html.is-locked {
   max-height: 640px;
   top: -16%;
   left: 38%;
-  background: radial-gradient(circle at 40% 40%, rgba(255, 101, 71, 0.5), rgba(255, 101, 71, 0) 68%);
+  background: radial-gradient(circle at 40% 40%, rgba(255, 128, 102, 0.64), rgba(255, 128, 102, 0) 68%);
   animation: aurora-drift-a 19s ease-in-out infinite alternate;
 }
 
@@ -332,7 +333,7 @@ html.is-locked {
   max-height: 560px;
   top: 22%;
   right: -10%;
-  background: radial-gradient(circle at 50% 50%, rgba(169, 155, 255, 0.46), rgba(169, 155, 255, 0) 68%);
+  background: radial-gradient(circle at 50% 50%, rgba(169, 155, 255, 0.6), rgba(169, 155, 255, 0) 68%);
   animation: aurora-drift-b 23s ease-in-out infinite alternate;
 }
 
@@ -343,7 +344,7 @@ html.is-locked {
   max-height: 440px;
   bottom: -12%;
   left: 4%;
-  background: radial-gradient(circle at 50% 50%, rgba(217, 255, 107, 0.26), rgba(217, 255, 107, 0) 68%);
+  background: radial-gradient(circle at 50% 50%, rgba(159, 230, 212, 0.42), rgba(159, 230, 212, 0) 68%);
   animation: aurora-drift-c 27s ease-in-out infinite alternate;
 }
 
@@ -377,9 +378,9 @@ html.is-locked {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 42%, transparent 12%, rgba(5, 6, 9, 0.18) 72%),
-    linear-gradient(90deg, rgba(9, 10, 11, 0.72) 0%, rgba(9, 10, 11, 0.24) 55%, rgba(9, 10, 11, 0.08) 100%),
-    linear-gradient(180deg, rgba(9, 10, 11, 0.16) 0%, transparent 45%, rgba(9, 10, 11, 0.74) 96%);
+    radial-gradient(ellipse at 54% 42%, transparent 16%, rgba(5, 6, 9, 0.1) 76%),
+    linear-gradient(90deg, rgba(7, 9, 20, 0.76) 0%, rgba(7, 9, 20, 0.2) 54%, rgba(7, 9, 20, 0.04) 100%),
+    linear-gradient(180deg, rgba(7, 9, 20, 0.1) 0%, transparent 45%, rgba(7, 9, 20, 0.62) 96%);
 }
 
 main > section {
@@ -746,7 +747,7 @@ main > section {
 }
 
 .name {
-  font: 600 clamp(4.6rem, 13.5vw, 13.2rem) / 0.78 var(--display);
+  font: 700 clamp(4.6rem, 13.5vw, 13.2rem) / 0.78 var(--display);
   letter-spacing: -0.09em;
   margin: 28px 0 34px;
   text-shadow: 0 16px 70px rgba(0, 0, 0, 0.65);
@@ -778,7 +779,8 @@ main > section {
 .hero-copy {
   max-width: 500px;
   margin: 0;
-  color: #dad7cf;
+  color: #f0eee9;
+  font-weight: 600;
   font-size: clamp(15px, 1.3vw, 18px);
   line-height: 1.75;
 }
@@ -976,12 +978,12 @@ main > section {
 /* About Section */
 .about {
   background:
-    radial-gradient(ellipse at 80% 38%, rgba(130, 99, 201, 0.08), transparent 40%),
-    linear-gradient(180deg, rgba(9, 10, 11, 0.92), rgba(15, 16, 20, 0.88));
+    radial-gradient(ellipse at 80% 38%, rgba(130, 99, 201, 0.18), transparent 44%),
+    linear-gradient(180deg, rgba(7, 9, 20, 0.9), rgba(15, 18, 30, 0.86));
 }
 
 .manifesto {
-  font: 500 clamp(2.6rem, 5.8vw, 5.8rem) / 1.02 var(--display);
+  font: 600 clamp(2.6rem, 5.8vw, 5.8rem) / 1.02 var(--display);
   letter-spacing: -0.06em;
   max-width: 980px;
   margin: 56px 0 72px;
@@ -1214,9 +1216,9 @@ main > section {
 /* Work Showcase */
 .work {
   background:
-    radial-gradient(ellipse at 82% 12%, rgba(114, 89, 190, 0.18), transparent 38%),
-    radial-gradient(ellipse at 4% 72%, rgba(255, 101, 71, 0.08), transparent 34%),
-    linear-gradient(155deg, rgba(11, 12, 16, 0.97), rgba(16, 16, 22, 0.96) 52%, rgba(9, 10, 12, 0.98));
+    radial-gradient(ellipse at 82% 12%, rgba(114, 89, 190, 0.26), transparent 42%),
+    radial-gradient(ellipse at 4% 72%, rgba(255, 128, 102, 0.13), transparent 38%),
+    linear-gradient(155deg, rgba(9, 12, 25, 0.95), rgba(17, 18, 32, 0.94) 52%, rgba(7, 9, 20, 0.97));
   color: var(--paper);
 }
 
@@ -1233,7 +1235,7 @@ main > section {
 }
 
 .work-heading-row h2 {
-  font: 500 clamp(3.4rem, 8vw, 8.2rem) / 0.92 var(--display);
+  font: 600 clamp(3.4rem, 8vw, 8.2rem) / 0.92 var(--display);
   letter-spacing: -0.07em;
   margin: 0;
 }
@@ -1246,7 +1248,8 @@ main > section {
   max-width: 340px;
   margin: 0 0 8px;
   font-size: 13.5px;
-  color: #b8b5af;
+  color: #e1e4ec;
+  font-weight: 500;
 }
 
 .section-overline.dark {
@@ -1281,8 +1284,8 @@ main > section {
 .feature-card {
   border-radius: 22px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(160deg, rgba(28, 28, 35, 0.97), rgba(16, 17, 21, 0.98));
+  border: 1px solid rgba(205, 218, 255, 0.17);
+  background: linear-gradient(160deg, rgba(25, 29, 49, 0.97), rgba(13, 16, 28, 0.98));
   display: flex;
   flex-direction: column;
   box-shadow: 0 24px 65px rgba(0, 0, 0, 0.28);
@@ -1670,7 +1673,7 @@ main > section {
 }
 
 .feature-body h3 {
-  font: 600 30px var(--display);
+  font: 700 30px var(--display);
   letter-spacing: -0.04em;
   margin: 0 0 8px;
   color: #f1efe8;
@@ -1678,7 +1681,8 @@ main > section {
 
 .feature-body p {
   margin: 0;
-  color: #b9b6ae;
+  color: #e0e3ec;
+  font-weight: 500;
   font-size: 13.5px;
   line-height: 1.65;
 }
@@ -1745,7 +1749,7 @@ main > section {
 }
 
 .archive-head h3 {
-  font: 500 clamp(1.8rem, 3.4vw, 3rem) var(--display);
+  font: 600 clamp(1.8rem, 3.4vw, 3rem) var(--display);
   letter-spacing: -0.04em;
   margin: 0;
 }
@@ -1854,7 +1858,7 @@ main > section {
 }
 
 .archive-card h4 {
-  font: 600 22px var(--display);
+  font: 700 22px var(--display);
   letter-spacing: -0.03em;
   margin: 0;
 }
@@ -1862,7 +1866,8 @@ main > section {
 .archive-card p {
   margin: 0;
   font-size: 13px;
-  color: #b7b4ac;
+  color: #e0e3ec;
+  font-weight: 500;
   line-height: 1.6;
 }
 
@@ -1894,8 +1899,8 @@ main > section {
   background:
     linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    radial-gradient(ellipse at 18% 68%, rgba(100, 92, 181, 0.11), transparent 45%),
-    linear-gradient(135deg, rgba(16, 17, 20, 0.92), rgba(15, 16, 21, 0.82));
+    radial-gradient(ellipse at 18% 68%, rgba(126, 116, 224, 0.2), transparent 48%),
+    linear-gradient(135deg, rgba(13, 16, 31, 0.92), rgba(15, 18, 29, 0.82));
   background-size: 72px 72px, 72px 72px, auto, auto;
   backdrop-filter: blur(8px);
 }
@@ -1908,14 +1913,15 @@ main > section {
 }
 
 .path-intro h2 {
-  font: 500 clamp(3rem, 6vw, 6rem) / 0.96 var(--display);
+  font: 600 clamp(3rem, 6vw, 6rem) / 0.96 var(--display);
   letter-spacing: -0.06em;
   margin: 0 0 22px;
 }
 
 .path-note {
-  color: var(--muted);
+  color: #e0e3eb;
   max-width: 38ch;
+  font-weight: 500;
   font-size: 14px;
 }
 
@@ -1934,14 +1940,15 @@ main > section {
 }
 
 .step-row h3 {
-  font: 500 clamp(20px, 2.3vw, 28px) var(--display);
+  font: 600 clamp(20px, 2.3vw, 28px) var(--display);
   margin: 0;
 }
 
 .step-row p {
   margin: 0;
   font-size: 13px;
-  color: var(--muted);
+  color: #d6dae5;
+  font-weight: 500;
 }
 
 .step-row {
@@ -2126,7 +2133,7 @@ main > section {
 }
 
 .contact-main h2 {
-  font: 500 clamp(3.4rem, 8.2vw, 8rem) / 0.92 var(--display);
+  font: 600 clamp(3.4rem, 8.2vw, 8rem) / 0.92 var(--display);
   letter-spacing: -0.07em;
   margin: 0 0 24px;
 }
@@ -2137,7 +2144,8 @@ main > section {
 }
 
 .contact-sub {
-  color: #c2bfb7;
+  color: #e5e6eb;
+  font-weight: 500;
   max-width: 48ch;
   margin: 0 0 32px;
 }

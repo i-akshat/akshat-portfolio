@@ -22,8 +22,8 @@ Create and preview a production build with `npm run build` and `npm run preview`
 ## Run the container package
 
 ```sh
-docker pull ghcr.io/i-akshat/akshat-portfolio:v3.3.2
-docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.3.2
+docker pull ghcr.io/i-akshat/akshat-portfolio:v3.3.3
+docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.3.3
 ```
 
 Then open `http://localhost:8080`.

@@ -721,7 +721,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
   return (
     <div className={`scene ${ready ? "is-ready" : ""}`} aria-hidden="true">
       <ShaderGradientCanvas
-        style={{ position: "absolute", inset: 0, opacity: 0.34 }}
+        style={{ position: "absolute", inset: 0, opacity: 0.44 }}
         pixelDensity={0.75}
       >
         <ShaderGradient
@@ -729,7 +729,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
           type="waterPlane"
           animate={still ? "off" : "on"}
           uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
-          uStrength={2.1 + stageIndex * 0.2}
+          uStrength={2.35 + stageIndex * 0.2}
           uDensity={1.15}
           color1={palette[0]}
           color2={palette[1]}
@@ -738,7 +738,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
           grainBlending={0.18}
           lightType="3d"
           cDistance={4.0}
-          brightness={0.68}
+          brightness={0.78}
         />
       </ShaderGradientCanvas>
 
