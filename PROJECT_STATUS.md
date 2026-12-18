@@ -1,8 +1,12 @@
 # Project status
 
+## Current status
+
+Phases 1, 3, 4, and 6 are complete for their confirmed scope. Phases 2 and 5 remain deferred: Phase 2 awaits authentic project captures, and Phase 5 awaits case-study notes.
+
 ## Phase 1 — Foundation
 
-**Status: Complete.** Phase 2 is deferred at the owner's direction while project captures are pending. Phases 3 and 4 are complete.
+**Status: Complete.**
 
 ### Results
 
@@ -90,4 +94,31 @@ The Phase 3 visual check was desktop-only; physical mobile and reduced-motion ch
 
 ### Limits and next phase
 
-The visual check was desktop-only; physical mobile testing was not performed. Phase 2 remains deferred pending owner-provided captures. No Phase 5 work has started.
+The visual check was desktop-only; physical mobile testing was not performed. Phase 2 remains deferred pending owner-provided captures. Phase 5 is deferred pending case-study notes.
+
+## Phase 5 — Archive and case studies
+
+**Status: Deferred.** The seven-project archive already exists and is data-driven. Three substantial case studies require project-specific facts from the owner.
+
+### Results
+
+- Confirmed the existing archive is already present; no duplicate archive was added.
+- Case studies were not written because the only supplied contribution note was “I vibecoded,” which is not enough to accurately describe the problem, decisions, challenges, results, or lessons for each project.
+
+### Next input
+
+Owner notes for Redquill, Xenolex, and Sovereignty are needed before writing case studies. No project facts or outcomes should be inferred.
+
+## Phase 6 — Learning, services, and contact
+
+**Status: Complete for currently confirmed content.**
+
+### Results
+
+- Kept the existing learning path, which already describes the current front-end foundation, data-structures study, and full-stack learning direction.
+- Confirmed the contact section already exposes email, GitHub, and LinkedIn links.
+- Added no services or availability claims because no confirmed service offering was supplied. No public resume is available, and no contact form exists to add or validate.
+
+### Limits
+
+The existing external contact links were verified in source, not individually opened. No new contact flow or service claim was introduced.
