@@ -35,13 +35,6 @@ const heroRotations = [
   "AI-ASSISTED PROTOTYPING",
 ];
 
-const marqueePhrases = (
-  <>
-    Curiosity in code <i>✳</i> Interface design <i>✳</i> Learning by building{" "}
-    <i>✳</i> Front-end in progress <i>✳</i> AI as a creative partner <i>✳</i>
-  </>
-);
-
 const pathSteps = [
   ["01", "HTML", "Where it clicked: code I could see, change, and share."],
   ["02", "CSS", "Turning raw structure into atmosphere, rhythm, and craft."],
@@ -75,7 +68,6 @@ const withLiveDates = (list, liveDates) =>
 
 export default function App() {
   const root = useRef(null);
-  const marqueeRef = useRef(null);
   const loaderRef = useRef(null);
   const loaderNumRef = useRef(null);
   const loaderBarRef = useRef(null);
@@ -249,13 +241,8 @@ export default function App() {
     if (still) setLoading(false);
     const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
     lenisRef.current = lenis;
-    const marqueeEl = marqueeRef.current;
     const grainEl = root.current?.querySelector(".grain");
     const headerEl = root.current?.querySelector(".site-header");
-    const marqueeTracks = marqueeEl
-      ? Array.from(marqueeEl.querySelectorAll(".marquee-track"))
-      : [];
-    let lastSkew = "";
     let lastHeadSkew = "";
 
     const raf = (t) => {
@@ -264,21 +251,6 @@ export default function App() {
       // Decay scroll velocity so velocity-driven effects settle when scrolling stops.
       scrollState.velocity *= 0.9;
       if (Math.abs(scrollState.velocity) < 0.01) scrollState.velocity = 0;
-
-      if (marqueeEl && !still) {
-        const v = scrollState.velocity;
-        const skew = Math.max(-4.5, Math.min(4.5, v * 0.09));
-        const skewValue = `${skew.toFixed(2)}deg`;
-        if (skewValue !== lastSkew) {
-          lastSkew = skewValue;
-          marqueeEl.style.setProperty("--marquee-skew", skewValue);
-        }
-        const boost = 1 + Math.min(3.2, Math.abs(v) / 16);
-        marqueeTracks.forEach((track) => {
-          const anim = track.getAnimations?.()[0];
-          if (anim) anim.playbackRate = boost;
-        });
-      }
 
       if (!still) {
         const headSkew = Math.max(-2.2, Math.min(2.2, -scrollState.velocity * 0.08));
@@ -965,22 +937,6 @@ export default function App() {
             </div>
           </div>
         </section>
-
-        {/* MARQUEE */}
-        <div className="marquee" aria-hidden="true" ref={marqueeRef}>
-          <div className="marquee-row">
-            <div className="marquee-track">
-              <span>{marqueePhrases}</span>
-              <span>{marqueePhrases}</span>
-            </div>
-          </div>
-          <div className="marquee-row marquee-row--ghost">
-            <div className="marquee-track marquee-track--reverse">
-              <span>{marqueePhrases}</span>
-              <span>{marqueePhrases}</span>
-            </div>
-          </div>
-        </div>
 
         {/* ABOUT SECTION (WITH DEPLOYED LINK) */}
         <section className="about section-shell" id="about">
