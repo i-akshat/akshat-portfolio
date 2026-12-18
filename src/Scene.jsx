@@ -244,6 +244,14 @@ function EyeSculpture({ progress, still }) {
       const colorBlend = still ? 1 : 1 - Math.exp(-dt * 2.6);
       ringMaterial.current.color.lerp(ringColorTarget.current, colorBlend);
       ringMaterial.current.emissive.lerp(ringColorTarget.current, colorBlend);
+      const scrollEnergy = still ? 0 : THREE.MathUtils.clamp(Math.abs(scrollState.velocity) / 60, 0, 1);
+      const targetRoughness = still ? 0.18 : 0.18 - scrollEnergy * 0.07;
+      ringMaterial.current.roughness = THREE.MathUtils.damp(
+        ringMaterial.current.roughness,
+        targetRoughness,
+        3.8,
+        dt,
+      );
     }
 
     // Keep the eye clearly to the right of the name while pulling the hero
@@ -311,13 +319,18 @@ function EyeSculpture({ progress, still }) {
 
         <mesh position={[0, 0, 0.48]}>
           <torusGeometry args={[0.36, 0.068, 20, 96]} />
-          <meshStandardMaterial
+          <meshPhysicalMaterial
             ref={ringMaterial}
             color="#9fe6d4"
             emissive="#9fe6d4"
-            emissiveIntensity={1.05}
-            metalness={0.3}
-            roughness={0.2}
+            emissiveIntensity={0.9}
+            metalness={0.76}
+            roughness={0.18}
+            clearcoat={0.9}
+            clearcoatRoughness={0.08}
+            iridescence={0.5}
+            iridescenceIOR={1.3}
+            iridescenceThicknessRange={[120, 420]}
             toneMapped={false}
           />
         </mesh>
