@@ -201,6 +201,19 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Kept video-sequence scrubbing, product configurators, booking forms, and other domain-specific interactions out of scope; they need assets or data this portfolio does not have and would add complexity or performance cost.
 - `npm run build` — passed. Browser verification confirmed the active index reads `02 / Redquill` while that card is in view, keyboard focus triggers the archive-art response, the 3D scene is ready, and desktop width does not overflow.
 
+### GetLayers dimensional-card refinement
+
+- Reviewed the supplied GetLayers reference for its template presentation and interactive-section cues.
+- Extended the existing SpotlightCard implementation with pointer-depth offsets for the archive artwork: the orbit, plane, orb, and spark now separate subtly beneath the pointer while preserving the established project accents and card content.
+- The effect remains disabled for reduced-motion users through zeroed tilt/depth offsets, and coarse-pointer/touch devices keep the existing static hover behavior.
+- No dependency, font request, page section, canvas, 3D scene, or project data was added or changed.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite warnings remain for the Scene chunk and ignored lucide-react `use client` directives.
+- Local desktop browser review — the seven archive cards rendered, pointer movement populated the depth offsets, the plane transform responded, the scene remained ready, and document width stayed within the 1,343 px viewport.
+- `git diff --check` — passed.
+
 ### Heavier visual refresh
 
 - Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.

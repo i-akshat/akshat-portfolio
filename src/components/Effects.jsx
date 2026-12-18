@@ -32,18 +32,33 @@ export function SpotlightCard({
   ...props
 }) {
   const ref = useRef(null);
-  const [state, setState] = useState({ x: 50, y: 50, rx: 0, ry: 0, active: false });
+  const reduced = useReducedMotion();
+  const [state, setState] = useState({ x: 50, y: 50, rx: 0, ry: 0, ox: 0, oy: 0, active: false });
 
   const handleMove = (e) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
+    if (reduced) {
+      setState({
+        x: px * 100,
+        y: py * 100,
+        rx: 0,
+        ry: 0,
+        ox: 0,
+        oy: 0,
+        active: true,
+      });
+      return;
+    }
     setState({
       x: px * 100,
       y: py * 100,
       rx: (0.5 - py) * tilt,
       ry: (px - 0.5) * tilt,
+      ox: (px - 0.5) * 18,
+      oy: (py - 0.5) * 12,
       active: true,
     });
   };
@@ -55,6 +70,8 @@ export function SpotlightCard({
       style={{
         "--mx": `${state.x}%`,
         "--my": `${state.y}%`,
+        "--ox": `${state.ox}px`,
+        "--oy": `${state.oy}px`,
         "--spot-opacity": state.active ? 1 : 0,
         transform: state.active
           ? `perspective(900px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) translateY(-3px)`
@@ -62,7 +79,7 @@ export function SpotlightCard({
         ...style,
       }}
       onMouseMove={handleMove}
-      onMouseLeave={() => setState((s) => ({ ...s, rx: 0, ry: 0, active: false }))}
+      onMouseLeave={() => setState((s) => ({ ...s, rx: 0, ry: 0, ox: 0, oy: 0, active: false }))}
       {...props}
     >
       {children}
