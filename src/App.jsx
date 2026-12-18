@@ -1057,6 +1057,10 @@ export default function App() {
                 <p>
                   A selection of projects I’ve explored with AI in the process—each one a chance
                   to shape an idea, learn by doing, and make the experience more considered.
+                  <span className="work-scroll-cue" aria-hidden="true">
+                    <i />
+                    Scroll to explore
+                  </span>
                 </p>
               </div>
             </div>
@@ -1158,6 +1162,12 @@ export default function App() {
                   className={`archive-card accent-${item.color}`}
                   onMouseEnter={() => setHoverItem(item)}
                 >
+                  <div className={`archive-visual archive-visual--${item.color}`} aria-hidden="true">
+                    <span className="archive-visual__orbit" />
+                    <span className="archive-visual__plane" />
+                    <span className="archive-visual__orb" />
+                    <span className="archive-visual__spark" />
+                  </div>
                   <div className="archive-top">
                     <span className="archive-mark">{item.mark}</span>
                     {repoKey(item) === newestKey && (

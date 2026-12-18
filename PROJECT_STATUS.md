@@ -167,3 +167,28 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Safari, Firefox, and physical Android/iOS devices were unavailable. The hidden-tab behavior was simulated by overriding `document.visibilityState` and dispatching `visibilitychange`, not verified with an actual backgrounded browser tab.
 - No 3–5 uninvolved-user tests were conducted. These, broader device/browser testing, and a product decision about any future performance/visual tradeoff are still required before calling the portfolio release-ready.
 - No branch deployment was triggered and no changes were pushed.
+
+## Reference-led visual pass
+
+**Status: Complete for the requested visual enhancements.**
+
+### Results
+
+- Reviewed `references.txt` and visually sampled all nine supplied video references. Used their broad cues—cinematic scroll storytelling, dimensional interface art, and restrained motion—without copying layouts, text, assets, or proprietary components.
+- Added a desktop-only scroll cue to the pinned featured-project sequence. The existing horizontal scroll, project order, card content, and mobile stacked layout remain unchanged.
+- Added seven original CSS-generated abstract cover scenes to the project archive, using each card's existing accent color and content. They add no assets, dependencies, canvases, or new WebGL work.
+- Added a pointer-responsive light to the featured-project artwork and strengthened its hover depth using the existing SpotlightCard interaction.
+- Added a connected visual spine and step markers to the learning path; the existing ScrollTrigger still controls its passed-state styling.
+- Kept the established palette, page sections, facts, project data, custom cursor, Three.js scene, ShaderGradient canvas, GSAP/ScrollTrigger, Lenis, and reduced-motion behavior.
+
+### Validation
+
+- `npm run build` — passed. Existing warnings remain for the large Scene chunk and ignored lucide-react `use client` directives.
+- Local browser review — confirmed the new archive art on all seven cards, the desktop scroll cue, and the learning-path timeline. Desktop document width did not exceed the viewport.
+- `git diff --check` — passed.
+
+### Limits
+
+- The Awwwards collection URL could not be loaded during the reference review; Refero was listed twice and was reviewed once.
+- A physical mobile device/browser was not available for this pass. The mobile-specific changes keep the project cards stacked and hide the desktop-only cue; the existing Phase 8 performance and cross-browser limitations still apply.
+- Phase 8 remains partial and not release-ready; its broader performance, physical-device, browser, and user-testing gaps are unchanged.
