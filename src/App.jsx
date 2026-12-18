@@ -25,6 +25,30 @@ import CommandPalette from "./components/CommandPalette.jsx";
 gsap.registerPlugin(ScrollTrigger);
 const Scene = lazy(() => import("./Scene.jsx"));
 
+class SceneErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error("Portfolio scene failed to render; continuing without WebGL.", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="scene scene-fallback is-ready" role="status">
+          Visual scene unavailable. All portfolio content remains available.
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
 const manifesto =
   "I started with a few lines of HTML. I stayed for the feeling of making an idea real.".split(" ");
 
@@ -677,13 +701,15 @@ export default function App() {
         <span />
       </div>
 
-      <Suspense fallback={null}>
-        <Scene
-          progress={progress}
-          still={still}
-          stageIndex={stageIndex}
-        />
-      </Suspense>
+      <SceneErrorBoundary>
+        <Suspense fallback={null}>
+          <Scene
+            progress={progress}
+            still={still}
+            stageIndex={stageIndex}
+          />
+        </Suspense>
+      </SceneErrorBoundary>
 
       <div className="chapter-layer" aria-hidden="true">
         {[

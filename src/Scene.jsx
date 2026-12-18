@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer, Sparkles, Stars } from "@react-three/drei";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
@@ -8,6 +8,10 @@ import { scrollState } from "./lib/scrollState.js";
 
 const isSmallScreen =
   typeof window !== "undefined" && window.matchMedia("(max-width: 859px)").matches;
+const isLowPowerDevice =
+  typeof navigator !== "undefined" &&
+  ((typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) ||
+    (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4));
 const PARTICLE_COUNT = isSmallScreen ? 9000 : 16000;
 const TAU = Math.PI * 2;
 const rand = () => Math.random() - 0.5;
@@ -770,36 +774,50 @@ function FpsWatcher({ still, onDegrade }) {
 export default function Scene({ progress, still, stageIndex = 0 }) {
   const [ready, setReady] = useState(false);
   const [degraded, setDegraded] = useState(false);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState === "visible",
+  );
   const bloomRef = useRef(null);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
+  const frameloop = tabVisible ? "always" : "never";
+
+  useEffect(() => {
+    const updateVisibility = () => setTabVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
   return (
     <div className={`scene ${ready ? "is-ready" : ""}`} aria-hidden="true">
-      <ShaderGradientCanvas
-        style={{ position: "absolute", inset: 0, opacity: 0.5 }}
-        pixelDensity={0.75}
-      >
-        <ShaderGradient
-          control="props"
-          type="waterPlane"
-          animate={still ? "off" : "on"}
-          uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
-          uStrength={2.45 + stageIndex * 0.18}
-          uDensity={1.15}
-          color1={palette[0]}
-          color2={palette[1]}
-          color3={palette[2]}
-          grain="on"
-          grainBlending={0.18}
-          lightType="3d"
-          cDistance={4.0}
-          brightness={0.86}
-        />
-      </ShaderGradientCanvas>
+      {/* This canvas has no frameloop prop, so unmount it while the tab is hidden. */}
+      {tabVisible && (
+        <ShaderGradientCanvas
+          style={{ position: "absolute", inset: 0, opacity: 0.5 }}
+          pixelDensity={0.75}
+        >
+          <ShaderGradient
+            control="props"
+            type="waterPlane"
+            animate={still ? "off" : "on"}
+            uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
+            uStrength={2.45 + stageIndex * 0.18}
+            uDensity={1.15}
+            color1={palette[0]}
+            color2={palette[1]}
+            color3={palette[2]}
+            grain="on"
+            grainBlending={0.18}
+            lightType="3d"
+            cDistance={4.0}
+            brightness={0.86}
+          />
+        </ShaderGradientCanvas>
+      )}
 
       <Canvas
-        dpr={isSmallScreen ? [1, 1.25] : [1, 1.6]}
+        dpr={isLowPowerDevice || isSmallScreen ? [1, 1.25] : [1, 1.6]}
+        frameloop={frameloop}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 7.2], fov: 44 }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
