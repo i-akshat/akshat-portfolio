@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer, Sparkles, Stars } from "@react-three/drei";
-import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { Bloom, ChromaticAberration, EffectComposer, Pixelation, Vignette } from "@react-three/postprocessing";
 import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 import * as THREE from "three";
 import { scrollState } from "./lib/scrollState.js";
@@ -876,6 +876,22 @@ function BloomPulse({ bloomRef, stageIndex, still }) {
   return null;
 }
 
+/** Scroll-velocity pixel dissolve (reels pixelation/dissolve pattern):
+ *  the frame pixelates while you fling through chapters, then settles
+ *  back to a clean image as momentum decays. Zero when still. */
+function VelocityPixelate({ pixelRef, still }) {
+  const energy = useRef(0);
+
+  useFrame((_, dt) => {
+    const target = still ? 0 : THREE.MathUtils.clamp(Math.abs(scrollState.velocity) / 60, 0, 1);
+    energy.current = THREE.MathUtils.damp(energy.current, target, 5, dt);
+    const fx = pixelRef.current;
+    if (fx) fx.granularity = energy.current * 5;
+  });
+
+  return null;
+}
+
 /** Measures average FPS after warm-up; degrades post FX once if the device struggles. */
 function FpsWatcher({ still, onDegrade }) {
   const acc = useRef({ frames: 0, time: 0, done: false });
@@ -901,6 +917,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
     () => typeof document === "undefined" || document.visibilityState === "visible",
   );
   const bloomRef = useRef(null);
+  const pixelRef = useRef(null);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
   const frameloop = tabVisible ? "always" : "never";
@@ -962,6 +979,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         </Environment>
 
         <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
+        <VelocityPixelate pixelRef={pixelRef} still={still} />
         <TidalFilament progress={progress} still={still} />
         <RelicStages progress={progress} still={still} />
         <OrbitalChoir progress={progress} still={still} />
@@ -1013,6 +1031,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               radialModulation
               modulationOffset={0.42}
             />
+            <Pixelation ref={pixelRef} granularity={0} />
             <Vignette eskil={false} offset={0.18} darkness={0.6} />
           </EffectComposer>
         )}
