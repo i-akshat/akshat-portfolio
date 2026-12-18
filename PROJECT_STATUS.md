@@ -214,11 +214,12 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Added a scroll-synced focus treatment to the pinned project rail: the selected project gains its accent edge-light while adjacent cards recede, and hover or keyboard focus restores full emphasis.
 - Added a scroll-positioned active state to the learning path: the milestone at the reading line receives a warm glow while earlier steps remain marked as passed.
 - Refined the existing eye's metallic ring with physically based iridescence and scroll-velocity-responsive roughness, keeping the shader-inspired finish inside the current R3F scene.
+- Scrubbed the eye's two outer rings against page progress for a restrained counter-orbit, with this added movement disabled under reduced motion.
 
 ### Validation
 
 - `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
-- Local desktop browser review — confirmed the selected project changes with pinned ScrollTrigger progress, the active learning-path milestone tracks the reading line, the iridescent eye renders with the scene ready, and document width does not exceed the 1,343 px viewport.
+- Local desktop browser review — confirmed the selected project changes with pinned ScrollTrigger progress, the active learning-path milestone tracks the reading line, the 3D scene stays ready at hero and mid-story, and document width does not exceed the 1,343 px viewport.
 - `git diff --check` — passed.
 
 ### Limits

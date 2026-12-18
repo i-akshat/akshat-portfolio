@@ -285,9 +285,10 @@ function EyeSculpture({ progress, still }) {
       dt,
     );
 
-    if (ringA.current && !still) {
-      ringA.current.rotation.z += dt * 0.18;
-      ringB.current.rotation.z -= dt * 0.12;
+    if (ringA.current && ringB.current) {
+      const motionProgress = still ? 0 : p;
+      ringA.current.rotation.z = -0.36 + t * 0.18 + motionProgress * TAU * 0.4;
+      ringB.current.rotation.z = 0.74 - t * 0.12 - motionProgress * TAU * 0.52;
     }
   });
 
