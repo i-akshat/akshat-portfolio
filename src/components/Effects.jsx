@@ -518,23 +518,28 @@ export function Dock({ items, still = false }) {
   );
 }
 
-/** Spring-lagging ring that trails the pointer and expands over interactive elements.
- *  Upgraded: instant chapter-coloured centre dot, press compression, and a
- *  filled labelled disc over [data-cursor-label] targets (project cards). */
+/**
+ * Awwwards blend-mode follower ("Trail Effect + Blending Layers" pattern):
+ * a white difference-blend ring that inverts whatever it passes over, with
+ * a slower ghost trail behind it. Spring-lag loop and hover-grow behaviour
+ * are the original v3.1.0 implementation, untouched in structure.
+ */
 export function CursorRing({ still = false }) {
   const ref = useRef(null);
-  const labelRef = useRef(null);
+  const trailRef = useRef(null);
 
   useEffect(() => {
     if (still) return undefined;
     const el = ref.current;
+    const trail = trailRef.current;
     if (!el || !window.matchMedia("(pointer: fine)").matches) return undefined;
-    document.documentElement.classList.add("has-custom-cursor");
 
     let tx = window.innerWidth / 2;
     let ty = window.innerHeight / 2;
     let x = tx;
     let y = ty;
+    let gx = tx;
+    let gy = ty;
     let raf = 0;
     let shown = false;
 
@@ -542,6 +547,11 @@ export function CursorRing({ still = false }) {
       x += (tx - x) * 0.2;
       y += (ty - y) * 0.2;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (trail) {
+        gx += (tx - gx) * 0.085;
+        gy += (ty - gy) * 0.085;
+        trail.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -552,52 +562,40 @@ export function CursorRing({ still = false }) {
         shown = true;
         x = tx;
         y = ty;
+        gx = tx;
+        gy = ty;
         el.classList.add("is-on");
+        trail?.classList.add("is-on");
         if (!raf) raf = requestAnimationFrame(tick);
       }
     };
 
     const onOver = (event) => {
-      const labelled = event.target.closest?.("[data-cursor-label]");
-      if (labelled) {
-        if (labelRef.current) {
-          labelRef.current.textContent = labelled.getAttribute("data-cursor-label") || "";
-        }
-        el.classList.add("is-labelled");
-        el.classList.remove("is-hover");
-        return;
-      }
-      el.classList.remove("is-labelled");
-      el.classList.toggle(
-        "is-hover",
-        Boolean(event.target.closest?.("a, button, .spotlight-card")),
-      );
+      const hovering = Boolean(event.target.closest?.("a, button, .spotlight-card"));
+      el.classList.toggle("is-hover", hovering);
+      trail?.classList.toggle("is-hover", hovering);
     };
-    const onDown = () => el.classList.add("is-pressed");
-    const onUp = () => el.classList.remove("is-pressed");
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
-    window.addEventListener("mousedown", onDown);
-    window.addEventListener("mouseup", onUp);
 
     return () => {
-      document.documentElement.classList.remove("has-custom-cursor");
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("mouseover", onOver);
-      window.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mouseup", onUp);
     };
   }, [still]);
 
   if (still) return null;
   return (
-    <div ref={ref} className="cursor-ring" aria-hidden="true">
-      <span />
-      <i className="cursor-dot" />
-      <em ref={labelRef} className="cursor-label" />
-    </div>
+    <>
+      <div ref={trailRef} className="cursor-trail" aria-hidden="true">
+        <span />
+      </div>
+      <div ref={ref} className="cursor-ring" aria-hidden="true">
+        <span />
+      </div>
+    </>
   );
 }
 

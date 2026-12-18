@@ -8,10 +8,6 @@
   --orange: #ff6547;
   --violet: #a99bff;
   --lime: #d9ff6b;
-  /* Live chapter accent (set from App per scroll chapter): recolours the
-     cursor, scrollbar and HUD in step with the 3D scene. */
-  --chapter: #ff6547;
-  --chapter-2: #a99bff;
   --mono: "DM Mono", monospace;
   --display: "Space Grotesk", sans-serif;
   --body: "Manrope", sans-serif;
@@ -2401,7 +2397,8 @@ main > section,
   color: var(--muted);
 }
 
-/* Spring cursor ring */
+/* Spring cursor ring — Awwwards blend layer: white difference blend inverts
+   whatever passes beneath it, over type, cards and the WebGL scene alike. */
 .cursor-ring {
   position: fixed;
   top: 0;
@@ -2413,13 +2410,15 @@ main > section,
 
 .cursor-ring span {
   display: block;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
   border-radius: 50%;
-  border: 1px solid rgba(241, 239, 232, 0.45);
+  border: 1.5px solid #fff;
+  background: transparent;
+  mix-blend-mode: difference;
   opacity: 0;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, background 0.3s, opacity 0.4s;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s;
 }
 
 .cursor-ring.is-on span {
@@ -2427,14 +2426,44 @@ main > section,
 }
 
 .cursor-ring.is-hover span {
-  transform: scale(1.7);
-  border-color: var(--orange);
-  background: rgba(255, 101, 71, 0.08);
+  transform: scale(1.65);
+}
+
+/* Ghost trail — same blend, slower spring, smaller and softer */
+.cursor-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-trail span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s;
+}
+
+.cursor-trail.is-on span {
+  opacity: 0.32;
+}
+
+.cursor-trail.is-hover span {
+  transform: scale(2.1);
+  opacity: 0.22;
 }
 
 @media (hover: none), (pointer: coarse), (max-width: 859px) {
   .hover-preview,
-  .cursor-ring {
+  .cursor-ring,
+  .cursor-trail {
     display: none;
   }
 }
@@ -2983,73 +3012,5 @@ main > section,
 
   .grain {
     display: none;
-  }
-}
-
-/* === Cursor upgrade layer (additive, builds on .cursor-ring above) === */
-.cursor-ring .cursor-dot {
-  position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--chapter);
-  box-shadow: 0 0 10px var(--chapter), 0 0 26px color-mix(in srgb, var(--chapter) 55%, transparent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.cursor-ring.is-on .cursor-dot { opacity: 1; }
-
-.cursor-ring .cursor-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(0.7);
-  font: 600 8px var(--mono);
-  letter-spacing: 0.1em;
-  font-style: normal;
-  color: #0a0812;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.2s, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cursor-ring.is-labelled span {
-  transform: scale(2.55);
-  background: var(--chapter);
-  border-color: var(--chapter);
-  box-shadow: 0 0 36px color-mix(in srgb, var(--chapter) 60%, transparent);
-}
-
-.cursor-ring.is-labelled .cursor-label {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-
-.cursor-ring.is-labelled .cursor-dot { opacity: 0; }
-
-.cursor-ring.is-pressed span { transform: scale(0.82); }
-.cursor-ring.is-hover.is-pressed span { transform: scale(1.35); }
-.cursor-ring.is-labelled.is-pressed span { transform: scale(2.3); }
-
-/* Recolour the base ring with the live chapter accent */
-.cursor-ring span {
-  border-color: color-mix(in srgb, var(--chapter) 55%, rgba(241, 239, 232, 0.45));
-}
-
-.cursor-ring.is-hover span {
-  border-color: var(--chapter);
-  background: color-mix(in srgb, var(--chapter) 10%, transparent);
-}
-
-/* Hide the native cursor where the custom one lives (never in text fields) */
-@media (hover: hover) and (pointer: fine) and (min-width: 860px) {
-  html.has-custom-cursor body,
-  html.has-custom-cursor a,
-  html.has-custom-cursor button,
-  html.has-custom-cursor .spotlight-card {
-    cursor: none;
   }
 }
