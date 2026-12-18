@@ -1310,6 +1310,16 @@ export default function App() {
                 <span>Say hello</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
+              <Magnetic
+                as="button"
+                type="button"
+                className="pill-ghost copy-email"
+                onClick={copyEmail}
+                aria-label={copied ? "Email address copied" : `Copy email address ${profile.email}`}
+              >
+                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
+              </Magnetic>
               <Magnetic href={profile.linkedInUrl} target="_blank" rel="noreferrer" className="pill-ghost">
                 <Link2 size={16} aria-hidden="true" />
                 <span>LinkedIn</span>

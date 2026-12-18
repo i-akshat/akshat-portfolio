@@ -214,6 +214,18 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Local desktop browser review — the seven archive cards rendered, pointer movement populated the depth offsets, the plane transform responded, the scene remained ready, and document width stayed within the 1,343 px viewport.
 - `git diff --check` — passed.
 
+### 21st component-utility refinement
+
+- Reviewed 21st.dev as a component registry and exposed the portfolio's existing copy-email command directly in the contact action row.
+- The utility button uses the existing Magnetic interaction, shows a clear Copied success state, and preserves the existing mail, LinkedIn, and GitHub actions.
+- No dependency, component package, page section, asset, canvas, or new external service was added.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite warnings remain for the Scene chunk and ignored lucide-react `use client` directives.
+- Local desktop browser review — the contact action row rendered `Say hello`, `Copy email`, `LinkedIn`, and `Find me on GitHub`; the scene remained ready and document width stayed within the 1,343 px viewport.
+- `git diff --check` — passed.
+
 ### Heavier visual refresh
 
 - Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.
