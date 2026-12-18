@@ -738,27 +738,6 @@ main > section {
   letter-spacing: -0.075em;
 }
 
-.hero-name-mark {
-  width: clamp(96px, 9vw, 132px);
-  margin: 0 0 0.42em;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  color: #d8d4c9;
-  font: 600 8px / 1 var(--mono);
-  letter-spacing: 0.12em;
-  white-space: nowrap;
-  opacity: 0.82;
-}
-
-.hero-name-mark i {
-  height: 1px;
-  background: linear-gradient(90deg, var(--orange), rgba(255, 255, 255, 0.28));
-  box-shadow: 0 0 10px rgba(255, 128, 102, 0.22);
-}
-
 .name .char {
   display: inline-block;
   will-change: transform, opacity;
@@ -3314,10 +3293,6 @@ main > section {
 @media (max-width: 560px) {
   .bio-highlights {
     grid-template-columns: 1fr;
-  }
-
-  .hero-name-mark {
-    display: none;
   }
 }
 

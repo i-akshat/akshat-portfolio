@@ -970,11 +970,6 @@ export default function App() {
                     </span>
                   ))}
                 </span>
-                <span className="hero-name-mark" aria-label={profile.role}>
-                  <span>YEAR 02</span>
-                  <i aria-hidden="true" />
-                  <span>SEM 03</span>
-                </span>
               </span>
             </h1>
 
