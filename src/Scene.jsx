@@ -379,8 +379,8 @@ function MorphField({ progress, still, stageIndex }) {
       ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8) * openingScale);
     }
     const chapter = progress.current * Math.PI * 3;
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.28, 1.5, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.16, 1.5, dt);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.42, 1.5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.24, 1.5, dt);
     camera.position.z = THREE.MathUtils.damp(
       camera.position.z,
       7.2 - Math.sin((uniforms.p.value * Math.PI) / 9) * 1.15 - uniforms.vel.value * 0.3,
@@ -679,16 +679,17 @@ const atmospherePalettes = [
   ["#080b12", "#59404a", "#f0ad88"],
 ];
 
-/** A quiet silver filament links the chapter sculptures into one continuous scene. */
+/** A prismatic wake and three moving lights link every chapter into one scene. */
 function TidalFilament({ progress, still }) {
   const rig = useRef();
-  const strands = useMemo(() => [
+  const runners = useRef([]);
+  const paths = useMemo(() => [
     [[-5.1, -1.3, -3.2], [-3.5, 1.9, -3.8], [-1.2, -1.7, -3.5], [1.1, 1.7, -3.9], [3.5, -1.4, -3.4], [5.1, 1.2, -3.7]],
     [[-5.2, 1.1, -3.8], [-3.4, -1.8, -3.5], [-1.1, 1.8, -4.0], [1.3, -1.7, -3.6], [3.4, 1.5, -3.9], [5.2, -1.1, -3.4]],
     [[-4.7, 0, -4.2], [-2.7, 0.9, -3.8], [-0.8, -0.8, -3.7], [1.2, 0.8, -4.1], [3.1, -0.8, -3.8], [4.8, 0, -4.2]],
   ].map((points, index) => {
     const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)), false, "centripetal", 0.5);
-    return new THREE.TubeGeometry(curve, 110, index === 2 ? 0.008 : 0.012, 6, false);
+    return { curve, geometry: new THREE.TubeGeometry(curve, 140, index === 2 ? 0.009 : 0.014, 7, false) };
   }), []);
 
   useFrame((state, dt) => {
@@ -698,18 +699,30 @@ function TidalFilament({ progress, still }) {
     rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16, 2.2, dt);
     rig.current.rotation.z = THREE.MathUtils.damp(rig.current.rotation.z, Math.sin(t * 0.16) * 0.018, 2, dt);
     rig.current.position.y = THREE.MathUtils.damp(rig.current.position.y, Math.sin(t * 0.24) * 0.09, 2, dt);
+    runners.current.forEach((runner, index) => {
+      if (!runner) return;
+      const phase = (Math.sin(t * 0.2 + index * 2.1 + p * Math.PI * 1.4) + 1) * 0.5;
+      runner.position.copy(paths[index].curve.getPointAt(phase));
+      runner.scale.setScalar(0.78 + (Math.sin(t * 1.6 + index * 2.2) + 1) * 0.18);
+    });
   });
 
   return (
     <group ref={rig}>
-      {strands.map((geometry, index) => (
-        <mesh key={index} geometry={geometry}>
+      {paths.map(({ geometry }, index) => (
+        <mesh key={`strand-${index}`} geometry={geometry}>
           <meshBasicMaterial
             color={["#a99bff", "#ff8066", "#9fe6d4"][index]}
             transparent
-            opacity={[0.15, 0.18, 0.13][index]}
+            opacity={[0.18, 0.22, 0.16][index]}
             depthWrite={false}
           />
+        </mesh>
+      ))}
+      {paths.map((_, index) => (
+        <mesh key={`runner-${index}`} ref={(node) => { runners.current[index] = node; }}>
+          <sphereGeometry args={[0.045, 20, 20]} />
+          <meshBasicMaterial color={["#c4b8ff", "#fff1dd", "#9fe6d4"][index]} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -762,7 +775,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
   return (
     <div className={`scene ${ready ? "is-ready" : ""}`} aria-hidden="true">
       <ShaderGradientCanvas
-        style={{ position: "absolute", inset: 0, opacity: 0.44 }}
+        style={{ position: "absolute", inset: 0, opacity: 0.5 }}
         pixelDensity={0.75}
       >
         <ShaderGradient
@@ -770,7 +783,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
           type="waterPlane"
           animate={still ? "off" : "on"}
           uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
-          uStrength={2.35 + stageIndex * 0.2}
+          uStrength={2.45 + stageIndex * 0.18}
           uDensity={1.15}
           color1={palette[0]}
           color2={palette[1]}
@@ -779,7 +792,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
           grainBlending={0.18}
           lightType="3d"
           cDistance={4.0}
-          brightness={0.78}
+          brightness={0.86}
         />
       </ShaderGradientCanvas>
 
@@ -819,7 +832,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               depth={40}
               count={degraded ? 300 : isSmallScreen ? 500 : 1100}
               factor={2.6}
-              saturation={0}
+              saturation={0.42}
               fade
               speed={0.6}
             />
@@ -829,7 +842,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               size={1.6}
               speed={0.25}
               opacity={0.45}
-              color="#f1efe8"
+              color="#ff8066"
             />
             <Sparkles
               count={degraded ? 12 : isSmallScreen ? 30 : 60}
@@ -837,7 +850,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               size={2.4}
               speed={0.16}
               opacity={0.35}
-              color="#a99bff"
+              color="#9fe6d4"
             />
           </>
         )}
