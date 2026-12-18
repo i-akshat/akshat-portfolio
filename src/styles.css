@@ -543,6 +543,34 @@ main > section {
   box-shadow: 0 0 10px rgba(255, 101, 71, 0.4);
 }
 
+/* Chapter beats are real buttons (hotspot navigation): identical ticks,
+   pointer-enabled, with a hover grow. Container stays pointer-events:none. */
+.hud-beats button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  display: block;
+  width: 2px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(241, 239, 232, 0.2);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: height 0.4s, background 0.4s, box-shadow 0.4s, transform 0.25s;
+}
+
+.hud-beats button.is-passed {
+  height: 12px;
+  background: linear-gradient(180deg, var(--orange), var(--violet));
+  box-shadow: 0 0 10px rgba(255, 101, 71, 0.4);
+}
+
+.hud-beats button:hover {
+  transform: scaleX(2.4);
+  background: var(--orange);
+  box-shadow: 0 0 12px rgba(255, 101, 71, 0.65);
+}
+
 .hud-pct {
   color: var(--orange);
 }

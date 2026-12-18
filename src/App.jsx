@@ -872,14 +872,26 @@ export default function App() {
         </a>
       </nav>
 
-      <aside className="scene-hud" aria-hidden="true">
-        <span className="hud-stage">{sceneStages[stageIndex]}</span>
+      <aside className="scene-hud" aria-label="Story chapters">
+        <span className="hud-stage" aria-hidden="true">{sceneStages[stageIndex]}</span>
         <span className="hud-beats">
           {sceneStages.map((stage, index) => (
-            <i className={index <= stageIndex ? "is-passed" : ""} key={stage} />
+            <button
+              type="button"
+              key={stage}
+              className={index <= stageIndex ? "is-passed" : ""}
+              aria-label={`Go to chapter ${stage}`}
+              title={stage}
+              aria-current={index === stageIndex ? "true" : undefined}
+              onClick={() => {
+                const fractions = [0, 0.16, 0.36, 0.52, 0.68, 0.84, 1];
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                scrollToTarget(Math.round(max * fractions[index]));
+              }}
+            />
           ))}
         </span>
-        <span className="hud-pct">{String(Math.round(scrollPercent * 100)).padStart(2, "0")}%</span>
+        <span className="hud-pct" aria-hidden="true">{String(Math.round(scrollPercent * 100)).padStart(2, "0")}%</span>
       </aside>
 
       <main id="main-content">
