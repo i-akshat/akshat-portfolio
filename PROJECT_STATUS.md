@@ -72,7 +72,7 @@ The Phase 3 visual check was desktop-only; physical mobile and reduced-motion ch
 ### Results
 
 - Removed the 100%, 92%, and 55% skill rings and replaced them with a semantic, responsive list sourced from `profile.stack`.
-- The list shows only supplied status labels: HTML and CSS completed, JavaScript learning, UI/UX exploring, and DSA started. “AI-assisted prototyping” remains unscored because the source data provides no status.
+- The list shows only supplied status labels: HTML and CSS completed, JavaScript learning, UI/UX and AI-assisted prototyping exploring, and DSA started.
 - The about and skills content remains readable when the WebGL scene is hidden.
 
 ### Files changed

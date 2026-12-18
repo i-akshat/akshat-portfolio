@@ -12,7 +12,7 @@ export const profile = {
     "CSS · completed",
     "JavaScript · learning",
     "UI/UX · exploring",
-    "AI-assisted prototyping",
+    "AI-assisted prototyping · exploring",
     "DSA · started",
   ],
   highlights: [
