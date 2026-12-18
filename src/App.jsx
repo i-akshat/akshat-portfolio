@@ -335,6 +335,18 @@ export default function App() {
 
     // Scrollspy: mark the nav link for the section currently in view
     const spyLinks = root.current?.querySelectorAll(".top-nav a, .mobile-nav a");
+    const topNav = root.current?.querySelector(".top-nav");
+    const updateTopNavIndicator = () => {
+      const activeLink = topNav?.querySelector("a.is-active");
+      if (!topNav || !activeLink) {
+        topNav?.classList.remove("has-active");
+        return;
+      }
+      topNav.style.setProperty("--nav-indicator-x", `${activeLink.offsetLeft}px`);
+      topNav.style.setProperty("--nav-indicator-width", `${activeLink.offsetWidth}px`);
+      topNav.classList.add("has-active");
+    };
+    window.addEventListener("resize", updateTopNavIndicator);
     [
       ["#about", ".about"],
       ["#work", ".work"],
@@ -356,6 +368,7 @@ export default function App() {
               link.removeAttribute("aria-current");
             }
           });
+          updateTopNavIndicator();
         },
       });
     });
@@ -363,7 +376,10 @@ export default function App() {
     let cancelled = false;
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled) ScrollTrigger.refresh();
+        if (!cancelled) {
+          ScrollTrigger.refresh();
+          updateTopNavIndicator();
+        }
       });
     }
 
@@ -726,6 +742,7 @@ export default function App() {
       cancelled = true;
       mm.revert();
       ScrollTrigger.getAll().forEach((t) => t.kill());
+      window.removeEventListener("resize", updateTopNavIndicator);
       gsap.ticker.remove(raf);
       lenis?.destroy();
       lenisRef.current = null;

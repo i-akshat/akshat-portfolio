@@ -335,8 +335,34 @@ main > section {
 }
 
 .top-nav {
+  position: relative;
   display: flex;
   gap: 32px;
+}
+
+.top-nav::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  width: var(--nav-indicator-width, 0px);
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--nav-indicator-x, 0px), 0, 0);
+  background: linear-gradient(90deg, var(--orange), var(--violet));
+  box-shadow: 0 0 10px rgba(255, 128, 102, 0.38);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+}
+
+.top-nav.has-active::before {
+  opacity: 1;
+}
+
+.top-nav.has-active:hover::before,
+.top-nav.has-active:focus-within::before {
+  opacity: 0;
 }
 
 .top-nav a {
@@ -367,7 +393,7 @@ main > section {
 }
 
 .top-nav a:hover::after,
-.top-nav a.is-active::after {
+.top-nav a:focus-visible::after {
   transform: scaleX(1);
   transform-origin: 0 50%;
 }
