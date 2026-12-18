@@ -226,6 +226,18 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Local desktop browser review — the contact action row rendered `Say hello`, `Copy email`, `LinkedIn`, and `Find me on GitHub`; the scene remained ready and document width stayed within the 1,343 px viewport.
 - `git diff --check` — passed.
 
+### Supahero hero hierarchy refinement
+
+- Reviewed Supahero as a curated hero library and added a compact year/semester metadata plate beside the existing surname lockup.
+- The enhancement uses only confirmed `profile.role` context and preserves the existing hero copy, CTAs, circular scroll badge, three canvases, and Three.js scene.
+- The plate is hidden on compact mobile widths so the oversized name remains unobstructed.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite warnings remain for the Scene chunk and ignored lucide-react `use client` directives.
+- Local desktop browser review — the hero rendered `YEAR 02` and `SEM 03` beside the surname, the scene remained ready, and document width stayed within the 1,343 px viewport.
+- `git diff --check` — passed.
+
 ### Heavier visual refresh
 
 - Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.
