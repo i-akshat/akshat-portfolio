@@ -867,13 +867,25 @@ main > section {
 .section-overline::after {
   content: "";
   position: absolute;
-  top: -1px;
+  top: -2px;
   left: 0;
   width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, var(--orange), var(--violet), transparent);
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--orange) 0 6px,
+    transparent 6px 11px,
+    var(--violet) 11px 17px,
+    transparent 17px 22px
+  );
+  background-size: 22px 100%;
   transform: scaleX(var(--overline-progress, 1));
   transform-origin: 0 50%;
+  animation: stitch-flow 11s linear infinite;
+}
+
+@keyframes stitch-flow {
+  to { background-position: 11px 0; }
 }
 
 .section-overline span:first-child {
@@ -1124,7 +1136,13 @@ main > section {
 }
 
 .about .section-overline::after {
-  background: linear-gradient(90deg, var(--about-accent), #8674c3, transparent);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--about-accent) 0 6px,
+    transparent 6px 11px,
+    #8674c3 11px 17px,
+    transparent 17px 22px
+  );
 }
 
 .about .section-overline span:first-child,
@@ -1340,7 +1358,7 @@ main > section {
   flex: 0 0 51%;
   height: auto;
   min-height: 470px;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px dashed rgba(255, 255, 255, 0.3);
 }
 
 .featured-track.sideways .feature-body {
@@ -2113,7 +2131,13 @@ main > section {
 }
 
 .path .section-overline::after {
-  background: linear-gradient(90deg, #a94331, #6b58a8, transparent);
+  background-image: repeating-linear-gradient(
+    90deg,
+    #a94331 0 6px,
+    transparent 6px 11px,
+    #6b58a8 11px 17px,
+    transparent 17px 22px
+  );
 }
 
 .path .section-overline span:first-child,

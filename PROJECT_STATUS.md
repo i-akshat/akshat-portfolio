@@ -207,11 +207,12 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Reframed the pinned featured projects as spacious split cards, with each project's existing accent carried through its art panel and hover treatment. Added a restrained vignette behind the hero copy and deepened the existing work/contact ambient lighting.
 - Kept the content, project facts, section order, navigation, current Three.js scene, pinned-work behavior, reduced-motion handling, and all three existing canvases intact. No dependencies, canvases, or new project features were added.
 - Reduced the opacity of the existing chapter backgrounds so the animated shared Three.js scene remains visible behind About, featured work, the learning path, and contact; the existing scroll-linked scene progression supplies the chapter changes.
+- Added an original stitch-inspired detail from the Propagande reference: animated segmented chapter rails and a dashed seam between featured artwork and its copy, without reproducing the reference site's assets or layout.
 
 ### Validation
 
 - `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
-- Local desktop browser review — confirmed the refreshed hero, About, featured card, learning path, and contact sections over the animated scene; all five sections remained present, three existing canvases were retained, path copy has readable dark contrast, and document width did not exceed the 1,343 px viewport.
+- Local desktop browser review — confirmed the refreshed hero, About, featured card, learning path, and contact sections over the animated scene; stitch details render on the chapter rails and split card, all five sections remained present, three existing canvases were retained, path copy has readable dark contrast, and document width did not exceed the 1,343 px viewport.
 - `git diff --check` — passed.
 
 ### Limits
