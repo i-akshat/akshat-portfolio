@@ -1,4 +1,4 @@
-/* Existing system: near-black foundation, warm paper, blue-gray secondary text, and coral/violet/mint accents. */
+/* Design tokens and interaction rules are documented in DESIGN.md. */
 /* Typography roles: Bodoni Moda (editorial), Space Grotesk (display), Manrope (body), DM Mono (utility). */
 /* Responsive thresholds already in use: 860px desktop behavior, 859px compact layouts, and 560px small phones. */
 :root {
