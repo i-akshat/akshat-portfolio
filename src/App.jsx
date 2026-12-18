@@ -56,6 +56,16 @@ const heroRotations = [
   "AI-ASSISTED PROTOTYPING",
 ];
 
+/* Aceternity "Meteors": preset streaks for the contact night sky. */
+const contactMeteors = [
+  { x: 88, w: 110, d: 7, delay: -1.2 },
+  { x: 64, w: 80, d: 9, delay: -4.5 },
+  { x: 95, w: 140, d: 11, delay: -6.8 },
+  { x: 42, w: 70, d: 8, delay: -2.6 },
+  { x: 76, w: 95, d: 12, delay: -9.1 },
+  { x: 55, w: 65, d: 10, delay: -5.4 },
+];
+
 const pathSteps = [
   ["01", "HTML", "Where it clicked: code I could see, change, and share."],
   ["02", "CSS", "Turning raw structure into atmosphere, rhythm, and craft."],
@@ -597,6 +607,22 @@ export default function App() {
           },
         });
       });
+      /* Aceternity "Tracing Beam": light draws down the path rail as you
+         scroll through the milestones it connects. */
+      gsap.fromTo(
+        ".path-beam",
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".path-list",
+            start: "top 75%",
+            end: "bottom 45%",
+            scrub: true,
+          },
+        },
+      );
       const updatePathMilestones = () => {
         const markerY = window.innerHeight * 0.68;
         pathRows.forEach((el) => {
@@ -1263,6 +1289,7 @@ export default function App() {
             </div>
 
             <div className="path-list">
+              <span className="path-beam" aria-hidden="true" />
               {pathSteps.map(([num, title, desc]) => (
                 <div className="step-row" key={title}>
                   <span className="step-num">{num}</span>
@@ -1280,6 +1307,19 @@ export default function App() {
             <i />
             <i />
             <i />
+          </div>
+          <div className="contact-meteors" aria-hidden="true">
+            {contactMeteors.map((m, i) => (
+              <i
+                key={i}
+                style={{
+                  "--mx": `${m.x}%`,
+                  "--mw": `${m.w}px`,
+                  "--md": `${m.d}s`,
+                  "--mdl": `${m.delay}s`,
+                }}
+              />
+            ))}
           </div>
           <div className="contact-ghost" aria-hidden="true">
             AKSHAT

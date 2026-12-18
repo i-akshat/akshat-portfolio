@@ -2331,6 +2331,22 @@ main > section {
   opacity: 0.55;
 }
 
+/* Tracing beam overlaying the static rail; GSAP scrubs scaleY with scroll.
+   Default is fully drawn so reduced-motion users still see the rail lit. */
+.path-beam {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 15px;
+  width: 2px;
+  margin-left: -0.5px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, #ff8066, #a99bff, #d9ff6b);
+  box-shadow: 0 0 12px rgba(255, 128, 102, 0.55), 0 0 26px rgba(169, 155, 255, 0.35);
+  transform-origin: top;
+  pointer-events: none;
+}
+
 .step-num {
   position: relative;
   z-index: 1;
@@ -2503,6 +2519,44 @@ main > section {
 .site-footer {
   position: relative;
   z-index: 2;
+}
+
+/* Aceternity "Meteors": quiet streaks crossing the contact sky. */
+.contact-meteors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.contact-meteors i {
+  position: absolute;
+  top: -6%;
+  left: var(--mx, 80%);
+  width: var(--mw, 90px);
+  height: 1.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95));
+  opacity: 0;
+  animation: meteor-fall var(--md, 8s) linear infinite;
+  animation-delay: var(--mdl, 0s);
+}
+
+@keyframes meteor-fall {
+  0% {
+    transform: rotate(-32deg) translateX(0);
+    opacity: 0;
+  }
+  7% { opacity: 0.9; }
+  20% {
+    transform: rotate(-32deg) translateX(-34vw) translateY(16vh);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-32deg) translateX(-34vw) translateY(16vh);
+    opacity: 0;
+  }
 }
 
 .contact-ghost {
