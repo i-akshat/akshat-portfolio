@@ -203,18 +203,18 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 
 ### Heavier visual refresh
 
-- Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones, refined card surfaces, and a subtle grid to create clear visual rhythm between the hero, featured work, and contact chapters.
+- Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.
 - Reframed the pinned featured projects as spacious split cards, with each project's existing accent carried through its art panel and hover treatment. Added a restrained vignette behind the hero copy and deepened the existing work/contact ambient lighting.
 - Kept the content, project facts, section order, navigation, current Three.js scene, pinned-work behavior, reduced-motion handling, and all three existing canvases intact. No dependencies, canvases, or new project features were added.
 - Reduced the opacity of the existing chapter backgrounds so the animated shared Three.js scene remains visible behind About, featured work, the learning path, and contact; the existing scroll-linked scene progression supplies the chapter changes.
 - Removed the pale section and card backgrounds in favor of dark translucent treatments, keeping foreground copy legible while the existing 3D scene remains visible.
-- Added an original stitch-inspired detail from the Propagande reference: animated segmented chapter rails and a dashed seam between featured artwork and its copy, without reproducing the reference site's assets or layout.
-- Carried the same motif into the CSS-generated archive covers with a fine dither field and an inset seam that shifts on hover or keyboard focus; the artwork still uses only existing project accents and no external assets.
+- Removed the segmented chapter rails and decorative seams after clarifying that “stitching” means one chapter should flow into the next. Chapter backgrounds now use soft, transparent color glows over the shared dark canvas, without top dividers.
+- Kept a fine dither field in the CSS-generated archive covers and its subtle hover/focus response; the artwork still uses existing project accents and no external assets.
 
 ### Validation
 
 - `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
-- Local desktop browser review — confirmed the refreshed hero, About, featured card, learning path, and contact sections over the animated scene; stitch details render on chapter rails, split cards, and archive artwork, all five sections remained present, three existing canvases were retained, path copy has readable dark contrast, and document width did not exceed the 1,343 px viewport.
+- Local desktop browser review — confirmed the dark chapters flow over the shared animated scene without chapter-divider lines; all five sections remained present, three existing canvases were retained, path copy has readable contrast, and document width did not exceed the 1,343 px viewport.
 - `git diff --check` — passed.
 
 ### Limits
