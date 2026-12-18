@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float, Lightformer, Sparkles, Stars } from "@react-three/drei";
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
@@ -8,7 +8,12 @@ import { scrollState } from "./lib/scrollState.js";
 
 const isSmallScreen =
   typeof window !== "undefined" && window.matchMedia("(max-width: 859px)").matches;
+const isLowPowerDevice =
+  typeof navigator !== "undefined" &&
+  ((typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) ||
+    (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4));
 const PARTICLE_COUNT = isSmallScreen ? 9000 : 16000;
+const PRISM_COUNT = isSmallScreen || isLowPowerDevice ? 4 : 8;
 const TAU = Math.PI * 2;
 const rand = () => Math.random() - 0.5;
 
@@ -181,7 +186,7 @@ const fragmentShader = /* glsl */ `
     float a = smoothstep(0.5, 0.0, d);
     vec3 base = mix(uA, uB, smoothstep(0.0, 1.0, mixv));
     base = mix(base, uC, smoothstep(0.72, 1.0, vDepth) * 0.4);
-    gl_FragColor = vec4(base * (1.55 + 0.4 * vTwinkle), a * 0.9 * (0.55 + 0.45 * vTwinkle));
+    gl_FragColor = vec4(base * (1.45 + 0.35 * vTwinkle), a * 0.84 * (0.55 + 0.45 * vTwinkle));
   }
 `;
 
@@ -208,6 +213,9 @@ function EyeSculpture({ progress, still }) {
   const root = useRef();
   const ringA = useRef();
   const ringB = useRef();
+  const ringMaterial = useRef();
+  const ringColorTarget = useRef(new THREE.Color("#9fe6d4"));
+  const ringPalette = useMemo(() => particlePalettes.map((palette) => palette[2]), []);
 
   const eyeGeometry = useMemo(
     () =>
@@ -227,6 +235,24 @@ function EyeSculpture({ progress, still }) {
     if (!root.current) return;
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
+    const paletteProgress = THREE.MathUtils.clamp(p, 0, 1) * (ringPalette.length - 1);
+    const paletteIndex = Math.min(ringPalette.length - 2, Math.floor(paletteProgress));
+    ringColorTarget.current
+      .copy(ringPalette[paletteIndex])
+      .lerp(ringPalette[paletteIndex + 1], paletteProgress - paletteIndex);
+    if (ringMaterial.current) {
+      const colorBlend = still ? 1 : 1 - Math.exp(-dt * 2.6);
+      ringMaterial.current.color.lerp(ringColorTarget.current, colorBlend);
+      ringMaterial.current.emissive.lerp(ringColorTarget.current, colorBlend);
+      const scrollEnergy = still ? 0 : THREE.MathUtils.clamp(Math.abs(scrollState.velocity) / 60, 0, 1);
+      const targetRoughness = still ? 0.18 : 0.18 - scrollEnergy * 0.07;
+      ringMaterial.current.roughness = THREE.MathUtils.damp(
+        ringMaterial.current.roughness,
+        targetRoughness,
+        3.8,
+        dt,
+      );
+    }
 
     // Keep the eye clearly to the right of the name while pulling the hero
     // focal point inward from the far edge.
@@ -259,9 +285,10 @@ function EyeSculpture({ progress, still }) {
       dt,
     );
 
-    if (ringA.current && !still) {
-      ringA.current.rotation.z += dt * 0.18;
-      ringB.current.rotation.z -= dt * 0.12;
+    if (ringA.current && ringB.current) {
+      const motionProgress = still ? 0 : p;
+      ringA.current.rotation.z = -0.36 + t * 0.18 + motionProgress * TAU * 0.4;
+      ringB.current.rotation.z = 0.74 - t * 0.12 - motionProgress * TAU * 0.52;
     }
   });
 
@@ -293,12 +320,18 @@ function EyeSculpture({ progress, still }) {
 
         <mesh position={[0, 0, 0.48]}>
           <torusGeometry args={[0.36, 0.068, 20, 96]} />
-          <meshStandardMaterial
+          <meshPhysicalMaterial
+            ref={ringMaterial}
             color="#9fe6d4"
-            emissive="#b6ff3b"
-            emissiveIntensity={1.45}
-            metalness={0.3}
-            roughness={0.2}
+            emissive="#9fe6d4"
+            emissiveIntensity={0.9}
+            metalness={0.76}
+            roughness={0.18}
+            clearcoat={0.9}
+            clearcoatRoughness={0.08}
+            iridescence={0.5}
+            iridescenceIOR={1.3}
+            iridescenceThicknessRange={[120, 420]}
             toneMapped={false}
           />
         </mesh>
@@ -499,6 +532,79 @@ function OrbitalChoir({ progress, still }) {
   );
 }
 
+/** A lightweight orbital accent for the About-to-Work transition. */
+function IdeaOrbit({ progress, still }) {
+  const group = useRef();
+  const prisms = useRef();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  useFrame((state, dt) => {
+    if (!group.current || !prisms.current) return;
+    const p = progress.current;
+    const reveal =
+      THREE.MathUtils.smoothstep(p, 0.1, 0.17) *
+      (1 - THREE.MathUtils.smoothstep(p, 0.26, 0.34));
+    const targetScale = reveal * 0.72;
+    const t = still ? 0 : state.clock.elapsedTime;
+    if (targetScale < 0.001 && group.current.scale.x < 0.01) {
+      group.current.scale.setScalar(0);
+      return;
+    }
+
+    group.current.scale.setScalar(
+      still ? targetScale : THREE.MathUtils.damp(group.current.scale.x, targetScale, 3.8, dt),
+    );
+    group.current.position.set(
+      Math.min(3.1, state.viewport.width * 0.34),
+      1.25 + (still ? 0 : Math.sin(t * 0.3) * 0.06),
+      -2.6,
+    );
+    group.current.rotation.set(
+      still ? 0.12 : Math.sin(t * 0.16) * 0.08,
+      p * 0.35 + (still ? 0 : t * 0.08 + scrollState.velocity * 0.002),
+      still ? 0 : Math.sin(t * 0.12) * 0.04,
+    );
+
+    for (let i = 0; i < PRISM_COUNT; i += 1) {
+      const angle = (i / PRISM_COUNT) * TAU + t * 0.18 + p * 0.45;
+      const radius = 0.92 + Math.sin(t * 0.42 + i) * 0.06;
+      dummy.position.set(
+        Math.cos(angle) * radius,
+        Math.sin(angle * 2) * 0.16,
+        Math.sin(angle) * 0.28,
+      );
+      dummy.rotation.set(angle * 0.35, t * 0.28 + i, angle * 0.2);
+      dummy.scale.setScalar(0.72 + Math.sin(t * 0.5 + i) * 0.08);
+      dummy.updateMatrix();
+      prisms.current.setMatrixAt(i, dummy.matrix);
+    }
+    prisms.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group ref={group} position={[0, 0, -2.6]} scale={0.001}>
+      <mesh rotation={[0.55, 0.15, 0.15]}>
+        <torusGeometry args={[1.05, 0.005, 6, 96]} />
+        <meshBasicMaterial color="#a99bff" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[-0.4, 0.3, 0.4]}>
+        <torusGeometry args={[1.24, 0.003, 6, 96]} />
+        <meshBasicMaterial color="#9fe6d4" transparent opacity={0.2} depthWrite={false} />
+      </mesh>
+      <instancedMesh ref={prisms} args={[undefined, undefined, PRISM_COUNT]}>
+        <octahedronGeometry args={[0.16, 0]} />
+        <meshStandardMaterial
+          color="#c4b8ff"
+          emissive="#593d82"
+          emissiveIntensity={0.3}
+          metalness={0.65}
+          roughness={0.26}
+        />
+      </instancedMesh>
+    </group>
+  );
+}
+
 const lightChapters = ["#a99bff", "#c7a2ed", "#ff8066", "#83cce2", "#9fe6d4", "#b79be5", "#f0ad88"];
 
 function MovingLights({ progress, still, stageIndex }) {
@@ -536,8 +642,8 @@ function MovingLights({ progress, still, stageIndex }) {
 
   return (
     <>
-      <pointLight ref={violet} intensity={26} distance={12} decay={2} />
-      <pointLight ref={warm} intensity={17} distance={10} decay={2} />
+      <pointLight ref={violet} intensity={22} distance={12} decay={2} />
+      <pointLight ref={warm} intensity={14} distance={10} decay={2} />
     </>
   );
 }
@@ -698,14 +804,35 @@ function TidalFilament({ progress, still }) {
     if (!rig.current) return;
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
-    rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16, 2.2, dt);
-    rig.current.rotation.z = THREE.MathUtils.damp(rig.current.rotation.z, Math.sin(t * 0.16) * 0.018, 2, dt);
-    rig.current.position.y = THREE.MathUtils.damp(rig.current.position.y, Math.sin(t * 0.24) * 0.09, 2, dt);
+    const scrollVelocity = still ? 0 : scrollState.velocity;
+    const scrollEnergy = THREE.MathUtils.clamp(Math.abs(scrollVelocity) / 28, 0, 1);
+    rig.current.rotation.y = THREE.MathUtils.damp(
+      rig.current.rotation.y,
+      Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16 + scrollVelocity * 0.0015,
+      2.2,
+      dt,
+    );
+    rig.current.rotation.z = THREE.MathUtils.damp(
+      rig.current.rotation.z,
+      Math.sin(t * 0.16) * 0.018 + THREE.MathUtils.clamp(scrollVelocity / 140, -0.035, 0.035),
+      2,
+      dt,
+    );
+    rig.current.position.y = THREE.MathUtils.damp(
+      rig.current.position.y,
+      Math.sin(t * 0.24) * 0.09 + Math.sin(p * TAU) * 0.045,
+      2,
+      dt,
+    );
     runners.current.forEach((runner, index) => {
       if (!runner) return;
-      const phase = (Math.sin(t * 0.2 + index * 2.1 + p * Math.PI * 1.4) + 1) * 0.5;
+      const phase = still
+        ? index / paths.length
+        : THREE.MathUtils.euclideanModulo(p * 1.6 + t * 0.008 + index / paths.length, 1);
       runner.position.copy(paths[index].curve.getPointAt(phase));
-      runner.scale.setScalar(0.96 + Math.sin(t * 0.8 + index * 2.2) * 0.025);
+      runner.scale.setScalar(
+        0.96 + Math.sin(t * 0.8 + index * 2.2) * 0.025 + scrollEnergy * 0.1,
+      );
     });
   });
 
@@ -716,7 +843,7 @@ function TidalFilament({ progress, still }) {
           <meshBasicMaterial
             color={["#a99bff", "#ff8066", "#9fe6d4"][index]}
             transparent
-            opacity={[0.18, 0.22, 0.16][index]}
+            opacity={[0.16, 0.19, 0.14][index]}
             depthWrite={false}
           />
         </mesh>
@@ -770,36 +897,50 @@ function FpsWatcher({ still, onDegrade }) {
 export default function Scene({ progress, still, stageIndex = 0 }) {
   const [ready, setReady] = useState(false);
   const [degraded, setDegraded] = useState(false);
+  const [tabVisible, setTabVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState === "visible",
+  );
   const bloomRef = useRef(null);
   const palette = atmospherePalettes[stageIndex] || atmospherePalettes[0];
   const chromaticOffset = useMemo(() => new THREE.Vector2(0.0005, 0.0008), []);
+  const frameloop = tabVisible ? "always" : "never";
+
+  useEffect(() => {
+    const updateVisibility = () => setTabVisible(document.visibilityState === "visible");
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
 
   return (
     <div className={`scene ${ready ? "is-ready" : ""}`} aria-hidden="true">
-      <ShaderGradientCanvas
-        style={{ position: "absolute", inset: 0, opacity: 0.5 }}
-        pixelDensity={0.75}
-      >
-        <ShaderGradient
-          control="props"
-          type="waterPlane"
-          animate={still ? "off" : "on"}
-          uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
-          uStrength={2.45 + stageIndex * 0.18}
-          uDensity={1.15}
-          color1={palette[0]}
-          color2={palette[1]}
-          color3={palette[2]}
-          grain="on"
-          grainBlending={0.18}
-          lightType="3d"
-          cDistance={4.0}
-          brightness={0.86}
-        />
-      </ShaderGradientCanvas>
+      {/* This canvas has no frameloop prop, so unmount it while the tab is hidden. */}
+      {tabVisible && (
+        <ShaderGradientCanvas
+          style={{ position: "absolute", inset: 0, opacity: 0.5 }}
+          pixelDensity={0.75}
+        >
+          <ShaderGradient
+            control="props"
+            type="waterPlane"
+            animate={still ? "off" : "on"}
+            uSpeed={still ? 0 : 0.065 + stageIndex * 0.018}
+            uStrength={2.45 + stageIndex * 0.18}
+            uDensity={1.15}
+            color1={palette[0]}
+            color2={palette[1]}
+            color3={palette[2]}
+            grain="on"
+            grainBlending={0.18}
+            lightType="3d"
+            cDistance={4.0}
+            brightness={0.86}
+          />
+        </ShaderGradientCanvas>
+      )}
 
       <Canvas
-        dpr={isSmallScreen ? [1, 1.25] : [1, 1.6]}
+        dpr={isLowPowerDevice || isSmallScreen ? [1, 1.25] : [1, 1.6]}
+        frameloop={frameloop}
         gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 7.2], fov: 44 }}
         eventSource={typeof document !== "undefined" ? document.body : undefined}
@@ -824,6 +965,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <TidalFilament progress={progress} still={still} />
         <RelicStages progress={progress} still={still} />
         <OrbitalChoir progress={progress} still={still} />
+        <IdeaOrbit progress={progress} still={still} />
         <MorphField progress={progress} still={still} stageIndex={stageIndex} />
         <EyeSculpture progress={progress} still={still} />
 

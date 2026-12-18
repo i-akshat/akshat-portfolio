@@ -32,18 +32,33 @@ export function SpotlightCard({
   ...props
 }) {
   const ref = useRef(null);
-  const [state, setState] = useState({ x: 50, y: 50, rx: 0, ry: 0, active: false });
+  const reduced = useReducedMotion();
+  const [state, setState] = useState({ x: 50, y: 50, rx: 0, ry: 0, ox: 0, oy: 0, active: false });
 
   const handleMove = (e) => {
     if (!ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
+    if (reduced) {
+      setState({
+        x: px * 100,
+        y: py * 100,
+        rx: 0,
+        ry: 0,
+        ox: 0,
+        oy: 0,
+        active: true,
+      });
+      return;
+    }
     setState({
       x: px * 100,
       y: py * 100,
       rx: (0.5 - py) * tilt,
       ry: (px - 0.5) * tilt,
+      ox: (px - 0.5) * 18,
+      oy: (py - 0.5) * 12,
       active: true,
     });
   };
@@ -55,6 +70,8 @@ export function SpotlightCard({
       style={{
         "--mx": `${state.x}%`,
         "--my": `${state.y}%`,
+        "--ox": `${state.ox}px`,
+        "--oy": `${state.oy}px`,
         "--spot-opacity": state.active ? 1 : 0,
         transform: state.active
           ? `perspective(900px) rotateX(${state.rx}deg) rotateY(${state.ry}deg) translateY(-3px)`
@@ -62,7 +79,7 @@ export function SpotlightCard({
         ...style,
       }}
       onMouseMove={handleMove}
-      onMouseLeave={() => setState((s) => ({ ...s, rx: 0, ry: 0, active: false }))}
+      onMouseLeave={() => setState((s) => ({ ...s, rx: 0, ry: 0, ox: 0, oy: 0, active: false }))}
       {...props}
     >
       {children}
@@ -108,40 +125,6 @@ export function ShinyBadge({ children }) {
       <span>{children}</span>
     </span>
   );
-}
-
-/** Animated count-up when a panel enters view. */
-export function CountUp({ to, pad = 0 }) {
-  const ref = useRef(null);
-  const [val, setVal] = useState(0);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          const start = performance.now();
-          const duration = 900;
-          const tick = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            setVal(Math.round(eased * to));
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [to]);
-
-  const formatted = pad > 0 ? String(val).padStart(pad, "0") : String(val);
-  return <span ref={ref}>{formatted}</span>;
 }
 
 /** React Bits-inspired living gradient / sheen text. */
@@ -370,7 +353,7 @@ export function CircularText({ text, href = "#about", className = "" }) {
     <a
       href={href}
       className={`circular-text ${className}`.trim()}
-      aria-label="Scroll to the about section"
+      aria-label={`${text} Scroll to the about section`}
     >
       <svg className="circular-text__svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <defs>
@@ -498,71 +481,15 @@ export function HoverPreview({ item }) {
             <span className="hover-preview__mark">{item.mark}</span>
             <span className="hover-preview__name">{item.name}</span>
             <span className="hover-preview__meta">{item.meta}</span>
+            <span className="hover-preview__equalizer" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Apple-style activity rings that fill when scrolled into view. */
-export function ActivityRings({ items }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const radii = [40, 30.5, 21];
-
-  return (
-    <div ref={ref} className="activity-rings">
-      <svg className="activity-rings__svg" viewBox="0 0 100 100" aria-hidden="true">
-        {items.map((item, i) => {
-          const r = radii[i % radii.length];
-          const c = 2 * Math.PI * r;
-          return (
-            <g key={item.label}>
-              <circle className="ring-track" cx="50" cy="50" r={r} />
-              <circle
-                className="ring-value"
-                cx="50"
-                cy="50"
-                r={r}
-                stroke={item.color}
-                strokeDasharray={c.toFixed(1)}
-                strokeDashoffset={visible ? (c * (1 - item.value)).toFixed(1) : c.toFixed(1)}
-                style={{ transitionDelay: `${i * 0.18}s` }}
-                transform="rotate(-90 50 50)"
-              />
-            </g>
-          );
-        })}
-      </svg>
-      <ul className="activity-rings__legend">
-        {items.map((item) => (
-          <li key={item.label}>
-            <span className="ring-dot" style={{ background: item.color }} aria-hidden="true" />
-            <span className="ring-name">{item.label}</span>
-            <span className="ring-status">
-              {item.status} · {Math.round(item.value * 100)}%
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

@@ -2,15 +2,13 @@ import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, use
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Search, Terminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, ChevronDown, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
-  ActivityRings,
   CircularText,
   ClickSpark,
-  CountUp,
   CursorRing,
   HoverPreview,
   Magnetic,
@@ -24,6 +22,30 @@ import CommandPalette from "./components/CommandPalette.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 const Scene = lazy(() => import("./Scene.jsx"));
+
+class SceneErrorBoundary extends React.Component {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error) {
+    console.error("Portfolio scene failed to render; continuing without WebGL.", error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="scene scene-fallback is-ready" role="status">
+          Visual scene unavailable. All portfolio content remains available.
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 const manifesto =
   "I started with a few lines of HTML. I stayed for the feeling of making an idea real.".split(" ");
@@ -69,17 +91,19 @@ export default function App() {
   const root = useRef(null);
   const progress = useRef(0);
   const lenisRef = useRef(null);
+  const activeFeatureIndexRef = useRef(0);
   const [scrollPercent, setScrollPercent] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
+  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0);
   const [still, setStill] = useState(() =>
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
       : false,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuToggleRef = useRef(null);
   const [liveDates, setLiveDates] = useState({});
   const [hoverItem, setHoverItem] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sortMode, setSortMode] = useState("newest");
   const [bioOpen, setBioOpen] = useState(false);
@@ -94,11 +118,7 @@ export default function App() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+    } catch {}
   };
   const scrollToTarget = (target) => {
     if (lenisRef.current) {
@@ -119,6 +139,19 @@ export default function App() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Self-arranging projects: sync last-push dates from GitHub, then sort newest first.
   useEffect(() => {
@@ -297,6 +330,18 @@ export default function App() {
 
     // Scrollspy: mark the nav link for the section currently in view
     const spyLinks = root.current?.querySelectorAll(".top-nav a, .mobile-nav a");
+    const topNav = root.current?.querySelector(".top-nav");
+    const updateTopNavIndicator = () => {
+      const activeLink = topNav?.querySelector("a.is-active");
+      if (!topNav || !activeLink) {
+        topNav?.classList.remove("has-active");
+        return;
+      }
+      topNav.style.setProperty("--nav-indicator-x", `${activeLink.offsetLeft}px`);
+      topNav.style.setProperty("--nav-indicator-width", `${activeLink.offsetWidth}px`);
+      topNav.classList.add("has-active");
+    };
+    window.addEventListener("resize", updateTopNavIndicator);
     [
       ["#about", ".about"],
       ["#work", ".work"],
@@ -318,6 +363,7 @@ export default function App() {
               link.removeAttribute("aria-current");
             }
           });
+          updateTopNavIndicator();
         },
       });
     });
@@ -325,7 +371,10 @@ export default function App() {
     let cancelled = false;
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled) ScrollTrigger.refresh();
+        if (!cancelled) {
+          ScrollTrigger.refresh();
+          updateTopNavIndicator();
+        }
       });
     }
 
@@ -389,6 +438,18 @@ export default function App() {
         ease: "power3.out",
         scrollTrigger: {
           trigger: ".about-bento",
+          start: "top 82%",
+        },
+      });
+
+      gsap.from(".about-next-link", {
+        y: 18,
+        autoAlpha: 0,
+        stagger: 0.12,
+        duration: 0.7,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".about-next-links",
           start: "top 82%",
         },
       });
@@ -523,7 +584,8 @@ export default function App() {
         },
       });
 
-      gsap.utils.toArray(".step-row").forEach((el) => {
+      const pathRows = gsap.utils.toArray(".step-row");
+      pathRows.forEach((el) => {
         gsap.from(el, {
           x: -28,
           autoAlpha: 0,
@@ -534,13 +596,25 @@ export default function App() {
             scrub: true,
           },
         });
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 68%",
-          onEnter: () => el.classList.add("is-passed"),
-          onEnterBack: () => el.classList.add("is-passed"),
-          onLeaveBack: () => el.classList.remove("is-passed"),
+      });
+      const updatePathMilestones = () => {
+        const markerY = window.innerHeight * 0.68;
+        pathRows.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          el.classList.toggle("is-active", rect.top <= markerY && rect.bottom >= markerY);
+          el.classList.toggle("is-passed", rect.bottom < markerY);
         });
+      };
+      ScrollTrigger.create({
+        trigger: ".path-list",
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: updatePathMilestones,
+        onEnter: updatePathMilestones,
+        onEnterBack: updatePathMilestones,
+        onLeave: updatePathMilestones,
+        onLeaveBack: updatePathMilestones,
+        onRefresh: updatePathMilestones,
       });
 
       // Subtle 3D pointer parallax on the hero name (fine pointers only)
@@ -626,7 +700,6 @@ export default function App() {
       track.classList.add("sideways");
       const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
       const indexWrap = root.current?.querySelector(".work-index");
-      const indexNum = root.current?.querySelector(".work-index-current");
       const indexBar = root.current?.querySelector(".work-index-bar i");
       gsap.to(track, {
         x: () => -dist(),
@@ -638,8 +711,12 @@ export default function App() {
           end: () => `+=${dist()}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const idx = Math.min(3, Math.max(1, Math.round(self.progress * 2) + 1));
-            if (indexNum) indexNum.textContent = String(idx).padStart(2, "0");
+            const lastIndex = Math.max(track.querySelectorAll(".feature-card").length - 1, 0);
+            const nextIndex = Math.round(self.progress * lastIndex);
+            if (activeFeatureIndexRef.current !== nextIndex) {
+              activeFeatureIndexRef.current = nextIndex;
+              setActiveFeatureIndex(nextIndex);
+            }
             if (indexBar) indexBar.style.transform = `scaleX(${self.progress})`;
             if (indexWrap) {
               indexWrap.classList.toggle(
@@ -660,6 +737,7 @@ export default function App() {
       cancelled = true;
       mm.revert();
       ScrollTrigger.getAll().forEach((t) => t.kill());
+      window.removeEventListener("resize", updateTopNavIndicator);
       gsap.ticker.remove(raf);
       lenis?.destroy();
       lenisRef.current = null;
@@ -677,13 +755,15 @@ export default function App() {
         <span />
       </div>
 
-      <Suspense fallback={null}>
-        <Scene
-          progress={progress}
-          still={still}
-          stageIndex={stageIndex}
-        />
-      </Suspense>
+      <SceneErrorBoundary>
+        <Suspense fallback={null}>
+          <Scene
+            progress={progress}
+            still={still}
+            stageIndex={stageIndex}
+          />
+        </Suspense>
+      </SceneErrorBoundary>
 
       <div className="chapter-layer" aria-hidden="true">
         {[
@@ -741,26 +821,26 @@ export default function App() {
         </nav>
 
         <button
+          ref={menuToggleRef}
+          type="button"
           className="menu-toggle"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
         >
           {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
         </button>
 
         <div className="header-actions">
-          <button
-            type="button"
-            className="palette-hint"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Open command palette"
+          <Magnetic
+            href={profile.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="header-cta"
+            strength={0.22}
+            aria-label="Visit GitHub profile"
           >
-            <Search size={13} aria-hidden="true" />
-            <span>Search</span>
-            <kbd>⌘K</kbd>
-          </button>
-          <Magnetic href={profile.githubUrl} target="_blank" rel="noreferrer" className="header-cta" strength={0.22}>
             <GitBranch size={14} aria-hidden="true" />
             <span>GitHub</span>
           </Magnetic>
@@ -771,7 +851,13 @@ export default function App() {
         <div className="mobile-nav-overlay" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
       )}
 
-      <nav className={`mobile-nav ${mobileMenuOpen ? "open" : ""}`} aria-label="Mobile navigation">
+      <nav
+        id="mobile-navigation"
+        className={`mobile-nav ${mobileMenuOpen ? "open" : ""}`}
+        aria-label="Mobile navigation"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+      >
         <a href="#about" onClick={() => setMobileMenuOpen(false)}>
           About
         </a>
@@ -824,12 +910,19 @@ export default function App() {
                   </span>
                 ))}
               </span>
-              <span className="surname">
-                {[..."VERMA"].map((c, i) => (
-                  <span key={i} className="char" aria-hidden="true">
-                    {c}
-                  </span>
-                ))}
+              <span className="surname-row">
+                <span className="surname">
+                  {[..."VERMA"].map((c, i) => (
+                    <span key={i} className="char" aria-hidden="true">
+                      {c}
+                    </span>
+                  ))}
+                </span>
+                <span className="hero-name-mark" aria-label={profile.role}>
+                  <span>YEAR 02</span>
+                  <i aria-hidden="true" />
+                  <span>SEM 03</span>
+                </span>
               </span>
             </h1>
 
@@ -918,27 +1011,22 @@ export default function App() {
               </button>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card bento-metrics bento-reveal">
+            <SpotlightCard className="bento-card bento-explore bento-reveal">
               <div className="bento-label">
                 <Compass size={14} aria-hidden="true" />
-                <span>RIGHT NOW</span>
+                <span>EXPLORE NEXT</span>
               </div>
-              <div className="metrics-grid">
-                <div className="metric-item">
-                  <strong><CountUp to={10} pad={2} /></strong>
-                  <span>Public Builds</span>
-                  <small>Shipped &amp; open-source on GitHub</small>
-                </div>
-                <div className="metric-item">
-                  <strong>Year <CountUp to={2} pad={2} /></strong>
-                  <span>Semester 3</span>
-                  <small>B.Tech Computer Science</small>
-                </div>
-                <div className="metric-item">
-                  <strong>UI / UX</strong>
-                  <span>Curiosity</span>
-                  <small>Visual design and better web experiences</small>
-                </div>
+              <div className="about-next-links">
+                <a className="about-next-link" href="#work">
+                  <span className="about-next-link__eyebrow">01 / PROJECTS</span>
+                  <span className="about-next-link__title">Browse the work</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+                <a className="about-next-link" href="#path">
+                  <span className="about-next-link__eyebrow">02 / LEARNING</span>
+                  <span className="about-next-link__title">Follow the learning path</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </SpotlightCard>
 
@@ -948,25 +1036,24 @@ export default function App() {
                 <span>LEARNING &amp; EXPLORING</span>
               </div>
               <div className="stack-layout">
-                <ActivityRings
-                  items={[
-                    { label: "HTML", value: 1, status: "Completed", color: "#ff8066" },
-                    { label: "CSS", value: 0.92, status: "Completed", color: "#a99bff" },
-                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#9fe6d4" },
-                  ]}
-                />
-                <div className="stack-main">
-                  <div className="stack-pills">
-                    {profile.stack.map((tech) => (
-                      <span key={tech} className="stack-pill">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="stack-note">
-                    New skills join the orbit as I learn them — one project, one concept at a time.
-                  </p>
-                </div>
+                <ul className="stack-status-list" aria-label="Skills and current learning status">
+                  {profile.stack.map((entry) => {
+                    const [name, status] = entry.split(" · ");
+                    return (
+                      <li className="stack-status-item" key={entry}>
+                        <span className="stack-status-name">{name}</span>
+                        {status && (
+                          <span className="stack-status-label" data-status={status}>
+                            {status}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="stack-note">
+                  New skills join the orbit as I learn them — one project, one concept at a time.
+                </p>
               </div>
             </SpotlightCard>
           </div>
@@ -997,13 +1084,22 @@ export default function App() {
                 <p>
                   A selection of projects I’ve explored with AI in the process—each one a chance
                   to shape an idea, learn by doing, and make the experience more considered.
+                  <span className="work-scroll-cue" aria-hidden="true">
+                    <i />
+                    Scroll to explore
+                  </span>
                 </p>
               </div>
             </div>
 
             <div className="featured-track">
               {sortedProjects.map((p, i) => (
-                <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
+                <SpotlightCard
+                  as="article"
+                  key={p.id}
+                  className={`feature-card theme-${p.art}${i === activeFeatureIndex ? " is-active" : ""}`}
+                  tilt={3.5}
+                >
                   <div className="feature-art">
                     <span className="art-num">{String(i + 1).padStart(2, "0")}</span>
                     {repoKey(p) === newestKey && <span className="art-latest">Latest</span>}
@@ -1044,11 +1140,12 @@ export default function App() {
             </div>
 
             <div className="work-index" aria-hidden="true">
-              <span className="work-index-current">01</span>
+              <span className="work-index-current">{String(activeFeatureIndex + 1).padStart(2, "0")}</span>
+              <span className="work-index-title">{sortedProjects[activeFeatureIndex]?.name ?? ""}</span>
               <span className="work-index-bar">
                 <i />
               </span>
-              <span>03</span>
+              <span>{String(sortedProjects.length).padStart(2, "0")}</span>
             </div>
           </div>
 
@@ -1098,6 +1195,12 @@ export default function App() {
                   className={`archive-card accent-${item.color}`}
                   onMouseEnter={() => setHoverItem(item)}
                 >
+                  <div className={`archive-visual archive-visual--${item.color}`} aria-hidden="true">
+                    <span className="archive-visual__orbit" />
+                    <span className="archive-visual__plane" />
+                    <span className="archive-visual__orb" />
+                    <span className="archive-visual__spark" />
+                  </div>
                   <div className="archive-top">
                     <span className="archive-mark">{item.mark}</span>
                     {repoKey(item) === newestKey && (
