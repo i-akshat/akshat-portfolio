@@ -729,7 +729,7 @@ export default function App() {
             const target = dist < radius ? Math.pow(1 - dist / radius, 2) : 0;
             levels[i] += (target - levels[i]) * 0.18;
             if (Math.abs(target - levels[i]) > 0.003) settling = true;
-            const weight = Math.round(800 + levels[i] * 100);
+            const weight = Math.round(700 + levels[i] * 100);
             if (weight !== lastWeights[i]) {
               lastWeights[i] = weight;
               char.style.fontVariationSettings = `'wght' ${weight}`;

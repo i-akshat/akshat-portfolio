@@ -714,10 +714,11 @@ main > section {
 }
 
 .name {
-  font: italic 800 clamp(4.2rem, 11vw, 11.5rem) / 0.86 "Bodoni Moda", Georgia, serif;
-  letter-spacing: -0.055em;
+  font: italic 700 clamp(4rem, 9.8vw, 10.2rem) / 0.9 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -0.02em;
   margin: 28px 0 34px;
-  text-shadow: 0 10px 50px rgba(0, 0, 0, 0.55);
+  padding-inline: 0.05em;
+  text-shadow: 0 10px 50px rgba(0, 0, 0, 0.45);
   -webkit-text-stroke: 0.25px currentColor;
 }
 
@@ -730,12 +731,12 @@ main > section {
   display: flex;
   align-items: flex-end;
   gap: clamp(18px, 3vw, 44px);
-  margin-left: 8vw;
+  margin-left: 6vw;
 }
 
 .surname {
   color: var(--orange);
-  letter-spacing: -0.075em;
+  letter-spacing: -0.03em;
 }
 
 .name .char {
@@ -755,7 +756,7 @@ main > section {
   }
 
   .name-line .char {
-    background-image: linear-gradient(178deg, #ffffff 0%, #fdf9ef 46%, #f4ecd9 80%, #e9dfc9 100%);
+    background-image: linear-gradient(178deg, #ffffff 0%, #fefcf6 55%, #f8f2e3 100%);
   }
 
   .surname .char {
