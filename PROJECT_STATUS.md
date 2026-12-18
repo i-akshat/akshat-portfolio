@@ -203,10 +203,11 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 
 ### Heavier visual refresh
 
-- Re-art-directed the existing About and learning-path sections with warm paper and lavender tones, stronger ink contrast, refined card surfaces, and a lighter editorial grid to create clear visual rhythm between the dark hero, featured work, and contact chapters.
+- Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones, refined card surfaces, and a subtle grid to create clear visual rhythm between the hero, featured work, and contact chapters.
 - Reframed the pinned featured projects as spacious split cards, with each project's existing accent carried through its art panel and hover treatment. Added a restrained vignette behind the hero copy and deepened the existing work/contact ambient lighting.
 - Kept the content, project facts, section order, navigation, current Three.js scene, pinned-work behavior, reduced-motion handling, and all three existing canvases intact. No dependencies, canvases, or new project features were added.
 - Reduced the opacity of the existing chapter backgrounds so the animated shared Three.js scene remains visible behind About, featured work, the learning path, and contact; the existing scroll-linked scene progression supplies the chapter changes.
+- Removed the pale section and card backgrounds in favor of dark translucent treatments, keeping foreground copy legible while the existing 3D scene remains visible.
 - Added an original stitch-inspired detail from the Propagande reference: animated segmented chapter rails and a dashed seam between featured artwork and its copy, without reproducing the reference site's assets or layout.
 - Carried the same motif into the CSS-generated archive covers with a fine dither field and an inset seam that shifts on hover or keyboard focus; the artwork still uses only existing project accents and no external assets.
 

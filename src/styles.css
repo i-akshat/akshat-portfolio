@@ -903,18 +903,18 @@ main > section {
 
 /* About Section */
 .about {
-  --about-ink: #19171e;
-  --about-muted: #615d67;
-  --about-accent: #a94331;
+  --about-ink: #f4f1ed;
+  --about-muted: #b8c0d0;
+  --about-accent: #ff8066;
   color: var(--about-ink);
   background:
-    radial-gradient(ellipse at 84% 18%, rgba(169, 155, 255, 0.16), transparent 38%),
-    radial-gradient(ellipse at 4% 92%, rgba(255, 128, 102, 0.13), transparent 38%),
+    radial-gradient(ellipse at 84% 18%, rgba(169, 155, 255, 0.2), transparent 38%),
+    radial-gradient(ellipse at 4% 92%, rgba(255, 128, 102, 0.17), transparent 38%),
     linear-gradient(
       135deg,
-      rgba(243, 239, 232, 0.75),
-      rgba(233, 227, 220, 0.71) 56%,
-      rgba(245, 240, 233, 0.75)
+      rgba(8, 10, 19, 0.76),
+      rgba(15, 13, 27, 0.7) 56%,
+      rgba(7, 9, 20, 0.76)
     );
 }
 
@@ -1131,7 +1131,7 @@ main > section {
 }
 
 .about .section-overline {
-  border-color: rgba(25, 23, 30, 0.18);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--about-muted);
 }
 
@@ -1158,9 +1158,9 @@ main > section {
 }
 
 .about .spotlight-card {
-  border-color: rgba(25, 23, 30, 0.12);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.58));
-  box-shadow: 0 18px 48px rgba(42, 34, 41, 0.08), inset 0 1px rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, rgba(25, 28, 44, 0.88), rgba(10, 12, 23, 0.82));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .about .spotlight-card::before {
@@ -1173,24 +1173,24 @@ main > section {
 }
 
 .about .spotlight-card:hover {
-  border-color: rgba(169, 80, 62, 0.42);
-  box-shadow: 0 24px 60px rgba(42, 34, 41, 0.13), inset 0 1px rgba(255, 255, 255, 0.95);
+  border-color: rgba(255, 128, 102, 0.48);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36), inset 0 1px rgba(255, 255, 255, 0.12);
 }
 
 .about .bento-bio {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(250, 246, 239, 0.7));
+  background: linear-gradient(145deg, rgba(28, 31, 47, 0.88), rgba(11, 13, 24, 0.84));
 }
 
 .about .bento-explore {
-  background: linear-gradient(145deg, rgba(230, 225, 244, 0.9), rgba(255, 255, 255, 0.68));
+  background: linear-gradient(145deg, rgba(47, 39, 72, 0.84), rgba(12, 14, 26, 0.84));
 }
 
 .about .bento-stack {
-  background: linear-gradient(145deg, rgba(241, 226, 216, 0.86), rgba(255, 255, 255, 0.68));
+  background: linear-gradient(145deg, rgba(48, 34, 42, 0.84), rgba(12, 14, 26, 0.84));
 }
 
 .about .bento-bio p {
-  color: #37333c;
+  color: #e4e1d8;
 }
 
 .about .bento-bio .bento-sub,
@@ -1200,7 +1200,7 @@ main > section {
 }
 
 .about .bio-highlights {
-  border-color: rgba(25, 23, 30, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .about .bio-highlight-value,
@@ -1221,18 +1221,18 @@ main > section {
   color: var(--about-muted);
 }
 
-.about .stack-status-label[data-status="completed"] { color: #276654; }
-.about .stack-status-label[data-status="learning"] { color: #a94331; }
-.about .stack-status-label[data-status="exploring"] { color: #6452a4; }
-.about .stack-status-label[data-status="started"] { color: #696571; }
+.about .stack-status-label[data-status="completed"] { color: var(--lime); }
+.about .stack-status-label[data-status="learning"] { color: var(--orange); }
+.about .stack-status-label[data-status="exploring"] { color: #c0b4ff; }
+.about .stack-status-label[data-status="started"] { color: var(--about-muted); }
 
 .about .about-next-link {
-  border-color: rgba(25, 23, 30, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .about .about-next-link:hover .about-next-link__title,
 .about .bio-toggle:hover {
-  color: #71362d;
+  color: #fff;
 }
 
 /* Work Showcase */
@@ -2134,41 +2134,41 @@ main > section {
 
 /* Path Section */
 .path {
-  --path-ink: #211e28;
-  --path-muted: #5d5965;
+  --path-ink: #f4f1ed;
+  --path-muted: #b8c0d0;
   color: var(--path-ink);
   background:
-    linear-gradient(rgba(33, 30, 40, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(33, 30, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
     radial-gradient(ellipse at 82% 24%, rgba(169, 155, 255, 0.2), transparent 44%),
-    radial-gradient(ellipse at 8% 82%, rgba(255, 128, 102, 0.13), transparent 42%),
+    radial-gradient(ellipse at 8% 82%, rgba(255, 128, 102, 0.16), transparent 42%),
     linear-gradient(
       135deg,
-      rgba(236, 234, 240, 0.77),
-      rgba(241, 235, 229, 0.73) 58%,
-      rgba(232, 228, 237, 0.77)
+      rgba(7, 9, 20, 0.78),
+      rgba(17, 13, 29, 0.72) 58%,
+      rgba(7, 9, 20, 0.78)
     );
   background-size: 88px 88px, 88px 88px, auto, auto;
 }
 
 .path .section-overline {
-  border-color: rgba(33, 30, 40, 0.2);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--path-muted);
 }
 
 .path .section-overline::after {
   background-image: repeating-linear-gradient(
     90deg,
-    #a94331 0 6px,
+    #ff8066 0 6px,
     transparent 6px 11px,
-    #6b58a8 11px 17px,
+    #b7a8ff 11px 17px,
     transparent 17px 22px
   );
 }
 
 .path .section-overline span:first-child,
 .path .step-num {
-  color: #a94331;
+  color: #ff8066;
 }
 
 .path-intro h2,
@@ -2182,23 +2182,23 @@ main > section {
 }
 
 .path .step-row {
-  border-color: rgba(33, 30, 40, 0.17);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .path .step-num {
-  border-color: rgba(169, 67, 49, 0.42);
-  background: #f8f5f1;
+  border-color: rgba(255, 128, 102, 0.48);
+  background: rgba(12, 14, 24, 0.94);
 }
 
 .path .step-row.is-passed .step-num {
-  color: #276654;
-  border-color: rgba(39, 102, 84, 0.42);
-  background: #e5eee5;
-  box-shadow: 0 0 22px rgba(39, 102, 84, 0.13);
+  color: var(--lime);
+  border-color: rgba(159, 230, 212, 0.48);
+  background: rgba(23, 57, 55, 0.76);
+  box-shadow: 0 0 22px rgba(39, 102, 84, 0.2);
 }
 
 .path .shiny-text {
-  background-image: linear-gradient(105deg, #a94331, #6552a2 48%, #2b2634);
+  background-image: linear-gradient(105deg, #ff8066, #b7a8ff 48%, #f4f1ed);
   background-size: 220% 100%;
 }
 
@@ -2283,7 +2283,7 @@ main > section {
 }
 
 .path .step-row:hover h3 {
-  color: #78382e;
+  color: var(--orange);
 }
 
 .step-row {
