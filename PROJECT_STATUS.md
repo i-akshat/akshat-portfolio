@@ -250,6 +250,18 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Local desktop browser review — all six existing stack statuses rendered in their supplied categories with colored dots, the scene remained ready, and document width stayed within the 1,343 px viewport.
 - `git diff --check` — passed.
 
+### KokonutUI archive-preview refinement
+
+- Reviewed KokonutUI and applied a compact “Now Playing” equalizer cue to the existing desktop archive cursor-preview.
+- The equalizer inherits the hovered project's existing accent and activates only while that preview is visible.
+- No dependency, component package, canvas, page section, asset, or project data was added.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite warnings remain for the Scene chunk and ignored lucide-react `use client` directives.
+- Local desktop browser review — hovering an archive card activated the existing cursor-preview and exposed four equalizer bars; the scene remained ready and document width stayed within the 1,343 px viewport.
+- `git diff --check` — passed.
+
 ### Heavier visual refresh
 
 - Re-art-directed the existing About and learning-path sections with deep charcoal and violet tones and refined card surfaces, while keeping chapter transitions visually continuous.

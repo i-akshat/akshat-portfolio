@@ -481,6 +481,12 @@ export function HoverPreview({ item }) {
             <span className="hover-preview__mark">{item.mark}</span>
             <span className="hover-preview__name">{item.name}</span>
             <span className="hover-preview__meta">{item.meta}</span>
+            <span className="hover-preview__equalizer" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
           </>
         )}
       </div>
