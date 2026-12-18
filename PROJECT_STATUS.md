@@ -212,11 +212,12 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Kept a fine dither field in the CSS-generated archive covers and its subtle hover/focus response; the artwork still uses existing project accents and no external assets.
 - Made the existing Three.js filament follow normalized ScrollTrigger progress, with Lenis scroll velocity adding a restrained tilt and pulse. Its runners travel the continuous 3D curves; reduced-motion mode keeps that added motion static.
 - Added a scroll-synced focus treatment to the pinned project rail: the selected project gains its accent edge-light while adjacent cards recede, and hover or keyboard focus restores full emphasis.
+- Added a scroll-positioned active state to the learning path: the milestone at the reading line receives a warm glow while earlier steps remain marked as passed.
 
 ### Validation
 
 - `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
-- Local desktop browser review — confirmed the selected project changes with the pinned ScrollTrigger progress (active card at 1.0 opacity, adjacent cards at 0.76), the scene stays ready with three canvases, the chapters flow without dividers, and document width does not exceed the 1,343 px viewport.
+- Local desktop browser review — confirmed the selected project changes with the pinned ScrollTrigger progress (active card at 1.0 opacity, adjacent cards at 0.76), the active learning-path milestone tracks the reading line, the scene stays ready with three canvases, and document width does not exceed the 1,343 px viewport.
 - `git diff --check` — passed.
 
 ### Limits

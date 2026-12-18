@@ -2262,6 +2262,17 @@ main > section {
   box-shadow: 0 0 20px rgba(217, 255, 107, 0.12);
 }
 
+.step-row.is-active h3 {
+  color: var(--orange);
+}
+
+.step-row.is-active .step-num {
+  color: #fff;
+  border-color: rgba(255, 128, 102, 0.9);
+  background: rgba(70, 34, 32, 0.92);
+  box-shadow: 0 0 0 4px rgba(255, 128, 102, 0.12), 0 0 26px rgba(255, 128, 102, 0.32);
+}
+
 /* Living gradient text (React Bits ShinyText / GradientText inspired) */
 .shiny-text {
   background-image: linear-gradient(

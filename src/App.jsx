@@ -573,7 +573,8 @@ export default function App() {
         },
       });
 
-      gsap.utils.toArray(".step-row").forEach((el) => {
+      const pathRows = gsap.utils.toArray(".step-row");
+      pathRows.forEach((el) => {
         gsap.from(el, {
           x: -28,
           autoAlpha: 0,
@@ -584,13 +585,25 @@ export default function App() {
             scrub: true,
           },
         });
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 68%",
-          onEnter: () => el.classList.add("is-passed"),
-          onEnterBack: () => el.classList.add("is-passed"),
-          onLeaveBack: () => el.classList.remove("is-passed"),
+      });
+      const updatePathMilestones = () => {
+        const markerY = window.innerHeight * 0.68;
+        pathRows.forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          el.classList.toggle("is-active", rect.top <= markerY && rect.bottom >= markerY);
+          el.classList.toggle("is-passed", rect.bottom < markerY);
         });
+      };
+      ScrollTrigger.create({
+        trigger: ".path-list",
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: updatePathMilestones,
+        onEnter: updatePathMilestones,
+        onEnterBack: updatePathMilestones,
+        onLeave: updatePathMilestones,
+        onLeaveBack: updatePathMilestones,
+        onRefresh: updatePathMilestones,
       });
 
       // Subtle 3D pointer parallax on the hero name (fine pointers only)
