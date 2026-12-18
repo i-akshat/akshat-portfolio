@@ -790,14 +790,35 @@ function TidalFilament({ progress, still }) {
     if (!rig.current) return;
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
-    rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16, 2.2, dt);
-    rig.current.rotation.z = THREE.MathUtils.damp(rig.current.rotation.z, Math.sin(t * 0.16) * 0.018, 2, dt);
-    rig.current.position.y = THREE.MathUtils.damp(rig.current.position.y, Math.sin(t * 0.24) * 0.09, 2, dt);
+    const scrollVelocity = still ? 0 : scrollState.velocity;
+    const scrollEnergy = THREE.MathUtils.clamp(Math.abs(scrollVelocity) / 28, 0, 1);
+    rig.current.rotation.y = THREE.MathUtils.damp(
+      rig.current.rotation.y,
+      Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16 + scrollVelocity * 0.0015,
+      2.2,
+      dt,
+    );
+    rig.current.rotation.z = THREE.MathUtils.damp(
+      rig.current.rotation.z,
+      Math.sin(t * 0.16) * 0.018 + THREE.MathUtils.clamp(scrollVelocity / 140, -0.035, 0.035),
+      2,
+      dt,
+    );
+    rig.current.position.y = THREE.MathUtils.damp(
+      rig.current.position.y,
+      Math.sin(t * 0.24) * 0.09 + Math.sin(p * TAU) * 0.045,
+      2,
+      dt,
+    );
     runners.current.forEach((runner, index) => {
       if (!runner) return;
-      const phase = (Math.sin(t * 0.2 + index * 2.1 + p * Math.PI * 1.4) + 1) * 0.5;
+      const phase = still
+        ? index / paths.length
+        : THREE.MathUtils.euclideanModulo(p * 1.6 + t * 0.008 + index / paths.length, 1);
       runner.position.copy(paths[index].curve.getPointAt(phase));
-      runner.scale.setScalar(0.96 + Math.sin(t * 0.8 + index * 2.2) * 0.025);
+      runner.scale.setScalar(
+        0.96 + Math.sin(t * 0.8 + index * 2.2) * 0.025 + scrollEnergy * 0.1,
+      );
     });
   });
 

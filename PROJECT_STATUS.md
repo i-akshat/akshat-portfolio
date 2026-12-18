@@ -210,11 +210,12 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Removed the pale section and card backgrounds in favor of dark translucent treatments, keeping foreground copy legible while the existing 3D scene remains visible.
 - Removed the segmented chapter rails and decorative seams after clarifying that “stitching” means one chapter should flow into the next. Chapter backgrounds now use soft, transparent color glows over the shared dark canvas, without top dividers.
 - Kept a fine dither field in the CSS-generated archive covers and its subtle hover/focus response; the artwork still uses existing project accents and no external assets.
+- Made the existing Three.js filament follow normalized ScrollTrigger progress, with Lenis scroll velocity adding a restrained tilt and pulse. Its runners travel the continuous 3D curves; reduced-motion mode keeps that added motion static.
 
 ### Validation
 
 - `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
-- Local desktop browser review — confirmed the dark chapters flow over the shared animated scene without chapter-divider lines; all five sections remained present, three existing canvases were retained, path copy has readable contrast, and document width did not exceed the 1,343 px viewport.
+- Local desktop browser review — confirmed the dark chapters flow over the shared animated scene without chapter-divider lines; the scene stayed ready with three canvases at hero and 38% scroll, all five sections remained present, path copy has readable contrast, and document width did not exceed the 1,343 px viewport.
 - `git diff --check` — passed.
 
 ### Limits
