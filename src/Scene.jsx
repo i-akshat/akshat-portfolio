@@ -368,14 +368,15 @@ function MorphField({ progress, still, stageIndex }) {
     );
 
     if (ref.current) {
-      const openingOffset = Math.min(2.2, viewport.width * 0.2);
+      const openingOffset = Math.min(3.8, viewport.width * 0.35);
       const heroClearance = 1 - THREE.MathUtils.smoothstep(progress.current, 0, 0.22);
+      const openingScale = THREE.MathUtils.lerp(0.9, 1, 1 - heroClearance);
       ref.current.rotation.x = -Math.sin((Math.min(uniforms.p.value, 2) * Math.PI) / 2) * -0.85;
       ref.current.rotation.y =
         pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22 + spin.current * 0.6;
       ref.current.rotation.z = spin.current * 0.14;
       ref.current.position.x = THREE.MathUtils.damp(ref.current.position.x, openingOffset * heroClearance, 2.6, dt);
-      ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8));
+      ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8) * openingScale);
     }
     const chapter = progress.current * Math.PI * 3;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.28, 1.5, dt);
