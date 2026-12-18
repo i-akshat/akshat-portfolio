@@ -989,92 +989,46 @@ main > section {
   color: var(--muted);
 }
 
-.stack-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-}
-
-.stack-pill {
-  padding: 8px 13px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.03);
-  font: 11px var(--mono);
-  color: #e4e1d8;
-}
-
 .stack-layout {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 18px;
 }
 
-.activity-rings {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex: 0 0 auto;
-}
-
-.activity-rings__svg {
-  width: 132px;
-  height: 132px;
-  flex: 0 0 auto;
-}
-
-.ring-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 7.5;
-}
-
-.ring-value {
-  fill: none;
-  stroke-width: 7.5;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.activity-rings__legend {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.stack-status-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 11px var(--mono);
 }
 
-.activity-rings__legend li {
+.stack-status-item {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.ring-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-  align-self: center;
-}
-
-.ring-name {
-  color: var(--paper);
-  font-weight: 600;
-}
-
-.ring-status {
-  color: var(--muted);
-}
-
-.stack-main {
-  flex: 1 1 280px;
+  justify-content: space-between;
+  gap: 16px;
   min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+.stack-status-name {
+  color: var(--paper);
+  font: 500 13px var(--body);
+}
+
+.stack-status-label {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font: 10px var(--mono);
+  text-transform: capitalize;
+}
+
+.stack-status-label[data-status="completed"] { color: var(--lime); }
+.stack-status-label[data-status="learning"] { color: var(--orange); }
+.stack-status-label[data-status="exploring"] { color: var(--violet); }
+.stack-status-label[data-status="started"] { color: var(--muted); }
 
 .stack-note {
   margin: 16px 0 0;
@@ -2735,14 +2689,14 @@ main > section {
     display: none;
   }
 
-  .stack-layout {
-    flex-direction: column;
-    align-items: flex-start;
+  .stack-status-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .activity-rings__svg {
-    width: 116px;
-    height: 116px;
+@media (max-width: 560px) {
+  .stack-status-list {
+    grid-template-columns: 1fr;
   }
 }
 

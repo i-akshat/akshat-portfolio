@@ -7,7 +7,6 @@ import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
-  ActivityRings,
   CircularText,
   ClickSpark,
   CountUp,
@@ -974,25 +973,24 @@ export default function App() {
                 <span>LEARNING &amp; EXPLORING</span>
               </div>
               <div className="stack-layout">
-                <ActivityRings
-                  items={[
-                    { label: "HTML", value: 1, status: "Completed", color: "#ff8066" },
-                    { label: "CSS", value: 0.92, status: "Completed", color: "#a99bff" },
-                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#9fe6d4" },
-                  ]}
-                />
-                <div className="stack-main">
-                  <div className="stack-pills">
-                    {profile.stack.map((tech) => (
-                      <span key={tech} className="stack-pill">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <p className="stack-note">
-                    New skills join the orbit as I learn them — one project, one concept at a time.
-                  </p>
-                </div>
+                <ul className="stack-status-list" aria-label="Skills and current learning status">
+                  {profile.stack.map((entry) => {
+                    const [name, status] = entry.split(" · ");
+                    return (
+                      <li className="stack-status-item" key={entry}>
+                        <span className="stack-status-name">{name}</span>
+                        {status && (
+                          <span className="stack-status-label" data-status={status}>
+                            {status}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="stack-note">
+                  New skills join the orbit as I learn them — one project, one concept at a time.
+                </p>
               </div>
             </SpotlightCard>
           </div>

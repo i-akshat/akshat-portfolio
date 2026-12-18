@@ -2,7 +2,7 @@
 
 ## Phase 1 — Foundation
 
-**Status: Complete.** Phase 2 is deferred at the owner's direction while project captures are pending. Phase 3 is complete.
+**Status: Complete.** Phase 2 is deferred at the owner's direction while project captures are pending. Phases 3 and 4 are complete.
 
 ### Results
 
@@ -25,7 +25,7 @@
 
 ### Preserved features
 
-The particle field, metallic eye, prismatic filament, chapter lighting, relics, orbital choir, single ShaderGradient canvas, postprocessing, FPS watcher, Lenis/GSAP integration, scroll state, project pin, command palette, GitHub date sync, reduced-motion handling, data model, and deployment pipelines remain in place. No new dependency or canvas was added; skill-ring content and page sections were not changed.
+The particle field, metallic eye, prismatic filament, chapter lighting, relics, orbital choir, single ShaderGradient canvas, postprocessing, FPS watcher, Lenis/GSAP integration, scroll state, project pin, command palette, GitHub date sync, reduced-motion handling, data model, and deployment pipelines remain in place. No new dependency or canvas was added. Skill-ring changes were deferred to Phase 4, and no page sections were added or removed.
 
 ### Validation
 
@@ -63,4 +63,31 @@ The scene-error fallback was not fault-injected, and Safari, Firefox, physical m
 
 ### Limits and next phase
 
-The Phase 3 visual check was desktop-only; physical mobile and reduced-motion checks were not repeated. Phase 2 is still deferred pending authentic captures for Redquill, Xenolex, and Sovereignty; the owner described their contribution as “I vibecoded” for each. No work beyond Phase 3 has started.
+The Phase 3 visual check was desktop-only; physical mobile and reduced-motion checks were not repeated. Phase 2 is still deferred pending authentic captures for Redquill, Xenolex, and Sovereignty; the owner described their contribution as “I vibecoded” for each. No Phase 5 work has started.
+
+## Phase 4 — About and skills
+
+**Status: Complete.** No desk scene was added.
+
+### Results
+
+- Removed the 100%, 92%, and 55% skill rings and replaced them with a semantic, responsive list sourced from `profile.stack`.
+- The list shows only supplied status labels: HTML and CSS completed, JavaScript learning, UI/UX exploring, and DSA started. “AI-assisted prototyping” remains unscored because the source data provides no status.
+- The about and skills content remains readable when the WebGL scene is hidden.
+
+### Files changed
+
+- `src/App.jsx`
+- `src/components/Effects.jsx`
+- `src/styles.css`
+- `PROJECT_STATUS.md`
+
+### Validation
+
+- `npm run build` — passed. Existing Vite oversized-scene-chunk and lucide `use client` warnings remain.
+- Local browser check — all six stack entries and their supplied statuses rendered; hiding the scene left the list readable, with no percentages or progress-ring SVG.
+- `git diff --check` — passed.
+
+### Limits and next phase
+
+The visual check was desktop-only; physical mobile testing was not performed. Phase 2 remains deferred pending owner-provided captures. No Phase 5 work has started.
