@@ -11,7 +11,6 @@ import {
   CircularText,
   ClickSpark,
   CountUp,
-  CursorGlow,
   CursorRing,
   HoverPreview,
   Magnetic,
@@ -240,7 +239,7 @@ export default function App() {
 
   useEffect(() => {
     if (still) setLoading(false);
-    const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.085, smoothWheel: true });
+    const lenis = still ? null : new Lenis({ anchors: true, lerp: 0.07, smoothWheel: true });
     lenisRef.current = lenis;
     const grainEl = root.current?.querySelector(".grain");
     const headerEl = root.current?.querySelector(".site-header");
@@ -778,7 +777,6 @@ export default function App() {
       </div>
 
       <div className="grain" aria-hidden="true" />
-      <CursorGlow still={still} />
       <CursorRing still={still} />
       {finePointer && (
         <HoverPreview
@@ -1027,9 +1025,9 @@ export default function App() {
               <div className="stack-layout">
                 <ActivityRings
                   items={[
-                    { label: "HTML", value: 1, status: "Completed", color: "#ff6547" },
-                    { label: "CSS", value: 0.92, status: "Completed", color: "#a99bff" },
-                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#d9ff6b" },
+                    { label: "HTML", value: 1, status: "Completed", color: "#c2b9ad" },
+                    { label: "CSS", value: 0.92, status: "Completed", color: "#9ca5af" },
+                    { label: "JavaScript", value: 0.55, status: "In progress", color: "#d0d2d3" },
                   ]}
                 />
                 <div className="stack-main">

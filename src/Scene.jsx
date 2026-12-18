@@ -187,13 +187,13 @@ const fragmentShader = /* glsl */ `
 
 /* Per-chapter particle palette: [coral/primary, secondary, accent]. */
 const particlePalettes = [
-  ["#ff8066", "#a99bff", "#9fe6d4"],
-  ["#ff9b83", "#c7a2ed", "#f3f1ed"],
-  ["#83cce2", "#a99bff", "#ff8066"],
-  ["#ff8066", "#f0ad88", "#a99bff"],
-  ["#9fe6d4", "#83cce2", "#d9c6ff"],
-  ["#c7a2ed", "#ff8066", "#f2c4a8"],
-  ["#f0ad88", "#ff8066", "#9fe6d4"],
+  ["#c2b9ad", "#9ca5af", "#d0d2d3"],
+  ["#cbc5bc", "#b7b9bd", "#f2f1ee"],
+  ["#aeb5bc", "#9ca5af", "#c2b9ad"],
+  ["#c2b9ad", "#b5aaa0", "#9ca5af"],
+  ["#d0d2d3", "#aeb5bc", "#d0d2d3"],
+  ["#b7b9bd", "#c2b9ad", "#c9c2b9"],
+  ["#b5aaa0", "#c2b9ad", "#d0d2d3"],
 ].map((set) => set.map((hex) => new THREE.Color(hex)));
 
 function makeEyeShape() {
@@ -280,7 +280,7 @@ function EyeSculpture({ progress, still }) {
         <mesh position={[0, 0, 0.12]} scale={[1.15, 0.82, 0.42]}>
           <sphereGeometry args={[0.49, 48, 36]} />
           <meshPhysicalMaterial
-            color="#5b496e"
+            color="#45474b"
             metalness={0.7}
             roughness={0.18}
             clearcoat={1}
@@ -292,8 +292,8 @@ function EyeSculpture({ progress, still }) {
         <mesh position={[0, 0, 0.48]}>
           <torusGeometry args={[0.36, 0.068, 20, 96]} />
           <meshStandardMaterial
-            color="#9fe6d4"
-            emissive="#b6ff3b"
+            color="#d0d2d3"
+            emissive="#7d8082"
             emissiveIntensity={1.45}
             metalness={0.3}
             roughness={0.2}
@@ -308,20 +308,20 @@ function EyeSculpture({ progress, still }) {
 
         <mesh position={[-0.1, 0.15, 0.61]}>
           <sphereGeometry args={[0.06, 20, 20]} />
-          <meshBasicMaterial color="#fff8eb" toneMapped={false} />
+          <meshBasicMaterial color="#f2f1ee" toneMapped={false} />
         </mesh>
         <mesh position={[0.15, -0.16, 0.59]}>
           <sphereGeometry args={[0.028, 16, 16]} />
-          <meshBasicMaterial color="#ff8066" toneMapped={false} />
+          <meshBasicMaterial color="#c2b9ad" toneMapped={false} />
         </mesh>
 
         <mesh ref={ringA} rotation={[0.38, 0.22, -0.36]} position={[0.02, 0.01, 0.04]}>
           <torusGeometry args={[1.6, 0.008, 8, 140]} />
-          <meshBasicMaterial color="#f5edda" transparent opacity={0.55} />
+          <meshBasicMaterial color="#e2dfd8" transparent opacity={0.55} />
         </mesh>
         <mesh ref={ringB} rotation={[0.78, -0.25, 0.74]} position={[0, 0, 0.02]}>
           <torusGeometry args={[1.82, 0.007, 8, 140]} />
-          <meshBasicMaterial color="#9fe6d4" transparent opacity={0.48} />
+          <meshBasicMaterial color="#d0d2d3" transparent opacity={0.48} />
         </mesh>
       </group>
     </Float>
@@ -436,10 +436,10 @@ function OrbitalChoir({ progress, still }) {
     const pos = new Float32Array(COUNT * 3);
     const col = new Float32Array(COUNT * 3);
     const palette = [
-      new THREE.Color("#ff6a4d"),
-      new THREE.Color("#a78bfa"),
-      new THREE.Color("#d9f26d"),
-      new THREE.Color("#67e8f9"),
+      new THREE.Color("#c2b9ad"),
+      new THREE.Color("#9ca5af"),
+      new THREE.Color("#d0d2d3"),
+      new THREE.Color("#c5c8c9"),
     ];
     for (let idx = 0; idx < COUNT; idx += 1) {
       const ringIdx = idx % 3;
@@ -487,24 +487,26 @@ function OrbitalChoir({ progress, still }) {
       </points>
       <mesh rotation={[0.4, 0.2, -0.2]}>
         <torusGeometry args={[3.1, 0.004, 8, 180]} />
-        <meshBasicMaterial color="#f4f1ea" transparent opacity={0.22} />
+        <meshBasicMaterial color="#e2dfd8" transparent opacity={0.22} />
       </mesh>
       <mesh rotation={[-0.25, 0.5, 0.6]}>
         <torusGeometry args={[3.65, 0.003, 8, 180]} />
-        <meshBasicMaterial color="#ff6a4d" transparent opacity={0.16} />
+        <meshBasicMaterial color="#c2b9ad" transparent opacity={0.16} />
       </mesh>
     </group>
   );
 }
 
-const lightChapters = ["#a99bff", "#c7a2ed", "#ff8066", "#83cce2", "#9fe6d4", "#b79be5", "#f0ad88"];
+const lightChapters = ["#9ca5af", "#b7b9bd", "#c2b9ad", "#aeb5bc", "#d0d2d3", "#aeb3ba", "#b5aaa0"];
 
 function MovingLights({ progress, still, stageIndex }) {
   const violet = useRef();
   const warm = useRef();
   const lastChapter = useRef(-1);
+  const coolTarget = useRef(new THREE.Color(lightChapters[0]));
+  const warmTarget = useRef(new THREE.Color("#c2b9ad"));
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
     if (violet.current) {
@@ -522,10 +524,12 @@ function MovingLights({ progress, still, stageIndex }) {
       );
     }
     if (lastChapter.current !== stageIndex) {
-      if (violet.current) violet.current.color.set(lightChapters[stageIndex] || lightChapters[0]);
-      if (warm.current) warm.current.color.set(stageIndex > 4 ? "#f0ad88" : "#ff8066");
+      coolTarget.current.set(lightChapters[stageIndex] || lightChapters[0]);
+      warmTarget.current.set(stageIndex > 4 ? "#b5aaa0" : "#c2b9ad");
       lastChapter.current = stageIndex;
     }
+    if (violet.current) violet.current.color.lerp(coolTarget.current, 1 - Math.exp(-dt * 1.6));
+    if (warm.current) warm.current.color.lerp(warmTarget.current, 1 - Math.exp(-dt * 1.6));
   });
 
   return (
@@ -567,72 +571,72 @@ function RelicStages({ progress, still }) {
       <group ref={archive} position={[-2.75, 1.1, -1.9]}>
         <mesh rotation={[0.4, 0.2, 0.25]}>
           <torusKnotGeometry args={[0.68, 0.012, 180, 12, 2, 5]} />
-          <meshBasicMaterial color="#ff9a72" transparent opacity={0.7} />
+          <meshBasicMaterial color="#c2b9ad" transparent opacity={0.7} />
         </mesh>
         <mesh rotation={[Math.PI / 2.7, 0.3, 0]}>
           <torusGeometry args={[0.94, 0.009, 8, 120]} />
-          <meshBasicMaterial color="#9fe6d4" transparent opacity={0.48} />
+          <meshBasicMaterial color="#d0d2d3" transparent opacity={0.48} />
         </mesh>
         <mesh position={[0, 0, 0.02]}>
           <icosahedronGeometry args={[0.24, 2]} />
-          <meshPhysicalMaterial color="#ff8066" metalness={0.72} roughness={0.16} emissive="#6d2016" emissiveIntensity={0.55} />
+          <meshPhysicalMaterial color="#c2b9ad" metalness={0.72} roughness={0.16} emissive="#3b3d40" emissiveIntensity={0.55} />
         </mesh>
       </group>
 
       <group ref={system} position={[2.8, -1.1, -2.4]}>
         <mesh rotation={[0.55, 0.2, 0.4]}>
           <icosahedronGeometry args={[0.8, 1]} />
-          <meshBasicMaterial color="#a99bff" wireframe transparent opacity={0.48} />
+          <meshBasicMaterial color="#9ca5af" wireframe transparent opacity={0.48} />
         </mesh>
         <mesh rotation={[1.1, 0.3, 0.2]}>
           <torusGeometry args={[1.05, 0.008, 8, 128]} />
-          <meshBasicMaterial color="#f1efe8" transparent opacity={0.55} />
+          <meshBasicMaterial color="#e2dfd8" transparent opacity={0.55} />
         </mesh>
         <mesh rotation={[0.2, 1.2, 0.4]}>
           <torusGeometry args={[1.22, 0.006, 8, 128]} />
-          <meshBasicMaterial color="#ff8066" transparent opacity={0.4} />
+          <meshBasicMaterial color="#c2b9ad" transparent opacity={0.4} />
         </mesh>
         <mesh position={[0.82, 0.1, 0.12]}>
           <octahedronGeometry args={[0.1, 1]} />
-          <meshBasicMaterial color="#9fe6d4" toneMapped={false} />
+          <meshBasicMaterial color="#d0d2d3" toneMapped={false} />
         </mesh>
       </group>
 
       <group ref={portal} position={[-2.7, 0.8, -2.2]}>
         <mesh rotation={[0, 0.35, 0.38]}>
           <torusGeometry args={[0.84, 0.018, 12, 128]} />
-          <meshBasicMaterial color="#ff8a66" transparent opacity={0.72} />
+          <meshBasicMaterial color="#c2b9ad" transparent opacity={0.72} />
         </mesh>
         <mesh rotation={[0, -0.35, -0.38]} scale={[0.78, 1.18, 0.78]}>
           <torusGeometry args={[0.84, 0.009, 8, 128]} />
-          <meshBasicMaterial color="#9fe6d4" transparent opacity={0.5} />
+          <meshBasicMaterial color="#d0d2d3" transparent opacity={0.5} />
         </mesh>
         <mesh>
           <dodecahedronGeometry args={[0.3, 1]} />
-          <meshPhysicalMaterial color="#6e63a6" metalness={0.8} roughness={0.2} clearcoat={1} />
+          <meshPhysicalMaterial color="#777e86" metalness={0.8} roughness={0.2} clearcoat={1} />
         </mesh>
       </group>
 
       <group ref={constellation} position={[2.65, 0.75, -2.7]}>
         <mesh rotation={[0.45, 0.2, 0.4]}>
           <icosahedronGeometry args={[0.95, 1]} />
-          <meshBasicMaterial color="#c4b8ff" wireframe transparent opacity={0.3} />
+          <meshBasicMaterial color="#b7bbc0" wireframe transparent opacity={0.3} />
         </mesh>
         <mesh rotation={[1.1, 0.5, 0.2]}>
           <torusGeometry args={[1.24, 0.007, 6, 128]} />
-          <meshBasicMaterial color="#9fe6d4" transparent opacity={0.5} />
+          <meshBasicMaterial color="#d0d2d3" transparent opacity={0.5} />
         </mesh>
         <mesh rotation={[0.2, -0.6, 0.8]}>
           <torusGeometry args={[1.42, 0.005, 6, 128]} />
-          <meshBasicMaterial color="#ff856d" transparent opacity={0.36} />
+          <meshBasicMaterial color="#c2b9ad" transparent opacity={0.36} />
         </mesh>
         <mesh position={[0.5, 0.48, 0.1]}>
           <sphereGeometry args={[0.08, 16, 16]} />
-          <meshBasicMaterial color="#fff4cf" toneMapped={false} />
+          <meshBasicMaterial color="#f2f1ee" toneMapped={false} />
         </mesh>
         <mesh position={[-0.92, -0.2, 0]}>
           <sphereGeometry args={[0.055, 16, 16]} />
-          <meshBasicMaterial color="#ff8066" toneMapped={false} />
+          <meshBasicMaterial color="#c2b9ad" toneMapped={false} />
         </mesh>
       </group>
 
@@ -640,8 +644,8 @@ function RelicStages({ progress, still }) {
         <mesh>
           <sphereGeometry args={[0.62, 48, 48]} />
           <meshPhysicalMaterial
-            color="#ffc078"
-            emissive="#d84437"
+            color="#d4cec3"
+            emissive="#696b6d"
             emissiveIntensity={1.15}
             metalness={0.28}
             roughness={0.22}
@@ -650,15 +654,15 @@ function RelicStages({ progress, still }) {
         </mesh>
         <mesh rotation={[0.4, 0.15, -0.3]}>
           <torusGeometry args={[0.92, 0.012, 8, 128]} />
-          <meshBasicMaterial color="#ff8a66" transparent opacity={0.78} />
+          <meshBasicMaterial color="#c2b9ad" transparent opacity={0.78} />
         </mesh>
         <mesh rotation={[0.9, -0.3, 0.52]}>
           <torusGeometry args={[1.1, 0.007, 6, 128]} />
-          <meshBasicMaterial color="#f1e7cd" transparent opacity={0.46} />
+          <meshBasicMaterial color="#e2dfd8" transparent opacity={0.46} />
         </mesh>
         <mesh position={[1.18, 0.25, 0.02]}>
           <sphereGeometry args={[0.13, 24, 24]} />
-          <meshPhysicalMaterial color="#a99bff" metalness={0.8} roughness={0.18} emissive="#29204d" emissiveIntensity={0.45} />
+          <meshPhysicalMaterial color="#9ca5af" metalness={0.8} roughness={0.18} emissive="#35393e" emissiveIntensity={0.45} />
         </mesh>
       </group>
     </>
@@ -666,14 +670,46 @@ function RelicStages({ progress, still }) {
 }
 
 const atmospherePalettes = [
-  ["#080b12", "#302e66", "#d96c63"],
-  ["#080b12", "#3e326e", "#a85e8d"],
-  ["#080b12", "#17445c", "#b66a50"],
-  ["#080b12", "#2c3476", "#a978bd"],
-  ["#080b12", "#215a70", "#77aa9d"],
-  ["#080b12", "#542c59", "#d96c73"],
-  ["#080b12", "#59404a", "#e7a66f"],
+  ["#090b0e", "#30343a", "#b8b5ae"],
+  ["#090b0e", "#373b41", "#aeb3ba"],
+  ["#090b0e", "#30383d", "#c2b9ad"],
+  ["#090b0e", "#34373d", "#b7b9bd"],
+  ["#090b0e", "#343b40", "#c5c8c9"],
+  ["#090b0e", "#35373d", "#b9b4b0"],
+  ["#090b0e", "#3a3939", "#cec8bc"],
 ];
+
+/** A quiet silver filament links the chapter sculptures into one continuous scene. */
+function TidalFilament({ progress, still }) {
+  const rig = useRef();
+  const strands = useMemo(() => [
+    [[-5.1, -1.3, -3.2], [-3.5, 1.9, -3.8], [-1.2, -1.7, -3.5], [1.1, 1.7, -3.9], [3.5, -1.4, -3.4], [5.1, 1.2, -3.7]],
+    [[-5.2, 1.1, -3.8], [-3.4, -1.8, -3.5], [-1.1, 1.8, -4.0], [1.3, -1.7, -3.6], [3.4, 1.5, -3.9], [5.2, -1.1, -3.4]],
+    [[-4.7, 0, -4.2], [-2.7, 0.9, -3.8], [-0.8, -0.8, -3.7], [1.2, 0.8, -4.1], [3.1, -0.8, -3.8], [4.8, 0, -4.2]],
+  ].map((points, index) => {
+    const curve = new THREE.CatmullRomCurve3(points.map((point) => new THREE.Vector3(...point)), false, "centripetal", 0.5);
+    return new THREE.TubeGeometry(curve, 110, index === 2 ? 0.008 : 0.012, 6, false);
+  }), []);
+
+  useFrame((state, dt) => {
+    if (!rig.current) return;
+    const t = still ? 0 : state.clock.elapsedTime;
+    const p = progress.current;
+    rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, Math.sin(t * 0.12) * 0.08 + (p - 0.5) * 0.16, 2.2, dt);
+    rig.current.rotation.z = THREE.MathUtils.damp(rig.current.rotation.z, Math.sin(t * 0.16) * 0.018, 2, dt);
+    rig.current.position.y = THREE.MathUtils.damp(rig.current.position.y, Math.sin(t * 0.24) * 0.09, 2, dt);
+  });
+
+  return (
+    <group ref={rig}>
+      {strands.map((geometry, index) => (
+        <mesh key={index} geometry={geometry}>
+          <meshBasicMaterial color={index === 1 ? "#c2b9ad" : "#c7cbd0"} transparent opacity={index === 2 ? 0.095 : 0.13} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 /** Pops bloom intensity briefly whenever the scroll chapter changes. */
 function BloomPulse({ bloomRef, stageIndex, still }) {
@@ -755,16 +791,17 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         }}
       >
         <ambientLight intensity={0.85} />
-        <directionalLight position={[3, 4, 5]} intensity={2.2} color="#fff1dc" />
+        <directionalLight position={[3, 4, 5]} intensity={2.2} color="#e2dfd8" />
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
         <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
         <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
 
         <Environment resolution={128}>
-          <Lightformer form="ring" intensity={2} color="#ff7a59" position={[2, 2, 3]} scale={4} />
-          <Lightformer form="rect" intensity={1.5} color="#a99bff" position={[-3, -1, 2]} scale={[5, 2, 1]} />
+          <Lightformer form="ring" intensity={2} color="#c2b9ad" position={[2, 2, 3]} scale={4} />
+          <Lightformer form="rect" intensity={1.5} color="#9ca5af" position={[-3, -1, 2]} scale={[5, 2, 1]} />
         </Environment>
 
+        <TidalFilament progress={progress} still={still} />
         <RelicStages progress={progress} still={still} />
         <OrbitalChoir progress={progress} still={still} />
         <MorphField progress={progress} still={still} stageIndex={stageIndex} />
@@ -787,7 +824,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               size={1.6}
               speed={0.25}
               opacity={0.45}
-              color="#f1efe8"
+              color="#e2dfd8"
             />
             <Sparkles
               count={degraded ? 12 : isSmallScreen ? 30 : 60}
@@ -795,7 +832,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
               size={2.4}
               speed={0.16}
               opacity={0.35}
-              color="#a99bff"
+              color="#9ca5af"
             />
           </>
         )}

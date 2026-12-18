@@ -2,7 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "reac
 import { Sparkles } from "lucide-react";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/\\<>*#+=_";
-const SPARK_COLORS = ["#ff6547", "#d9ff6b", "#a99bff", "#f1efe8"];
+const SPARK_COLORS = ["#c2b9ad", "#d0d2d3", "#9ca5af", "#e2dfd8"];
 
 /** Tracks the user's reduced-motion preference. */
 export function useReducedMotion() {
@@ -259,65 +259,6 @@ export function ScrambleText({ text, className = "", as: Tag = "span", duration 
   );
 }
 
-/** Soft glow that trails the pointer. Desktop / fine-pointer only. */
-export function CursorGlow({ still = false }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || still) return undefined;
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (!finePointer.matches) return undefined;
-
-    let targetX = window.innerWidth / 2;
-    let targetY = window.innerHeight / 2;
-    let x = targetX;
-    let y = targetY;
-    let raf = 0;
-    let active = false;
-
-    const tick = () => {
-      x += (targetX - x) * 0.14;
-      y += (targetY - y) * 0.14;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      if (Math.abs(targetX - x) > 0.3 || Math.abs(targetY - y) > 0.3) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        raf = 0;
-      }
-    };
-
-    const onMove = (event) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-      if (!active) {
-        active = true;
-        x = targetX;
-        y = targetY;
-        el.classList.add("is-active");
-      }
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-
-    const onLeave = () => {
-      active = false;
-      el.classList.remove("is-active");
-    };
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
-
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
-      cancelAnimationFrame(raf);
-    };
-  }, [still]);
-
-  if (still) return null;
-  return <div ref={ref} className="cursor-glow" aria-hidden="true" />;
-}
-
 /** Spark burst on every click / tap (React Bits ClickSpark inspired). */
 export function ClickSpark({ still = false }) {
   const canvasRef = useRef(null);
@@ -453,20 +394,16 @@ export function CircularText({ text, href = "#about", className = "" }) {
  */
 export function CursorRing({ still = false }) {
   const ref = useRef(null);
-  const trailRef = useRef(null);
 
   useEffect(() => {
     if (still) return undefined;
     const el = ref.current;
-    const trail = trailRef.current;
     if (!el || !window.matchMedia("(pointer: fine)").matches) return undefined;
 
     let tx = window.innerWidth / 2;
     let ty = window.innerHeight / 2;
     let x = tx;
     let y = ty;
-    let gx = tx;
-    let gy = ty;
     let raf = 0;
     let shown = false;
 
@@ -474,11 +411,6 @@ export function CursorRing({ still = false }) {
       x += (tx - x) * 0.2;
       y += (ty - y) * 0.2;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      if (trail) {
-        gx += (tx - gx) * 0.085;
-        gy += (ty - gy) * 0.085;
-        trail.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
-      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -489,10 +421,7 @@ export function CursorRing({ still = false }) {
         shown = true;
         x = tx;
         y = ty;
-        gx = tx;
-        gy = ty;
         el.classList.add("is-on");
-        trail?.classList.add("is-on");
         if (!raf) raf = requestAnimationFrame(tick);
       }
     };
@@ -500,29 +429,26 @@ export function CursorRing({ still = false }) {
     const onOver = (event) => {
       const hovering = Boolean(event.target.closest?.("a, button, .spotlight-card"));
       el.classList.toggle("is-hover", hovering);
-      trail?.classList.toggle("is-hover", hovering);
     };
+    const onLeave = () => el.classList.remove("is-on", "is-hover");
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
+    window.addEventListener("pointerleave", onLeave);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("mouseover", onOver);
+      window.removeEventListener("pointerleave", onLeave);
     };
   }, [still]);
 
   if (still) return null;
   return (
-    <>
-      <div ref={trailRef} className="cursor-trail" aria-hidden="true">
-        <span />
-      </div>
-      <div ref={ref} className="cursor-ring" aria-hidden="true">
-        <span />
-      </div>
-    </>
+    <div ref={ref} className="cursor-ring" aria-hidden="true">
+      <span />
+    </div>
   );
 }
 
