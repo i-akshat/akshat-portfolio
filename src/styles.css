@@ -297,10 +297,11 @@ main > section {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(9, 10, 11, 0.48);
   backdrop-filter: blur(16px);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s, border-color 0.4s;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s, border-color 0.4s, height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header.is-scrolled {
+  height: 60px;
   background: rgba(9, 10, 11, 0.74);
   border-bottom-color: rgba(255, 255, 255, 0.17);
 }
@@ -1446,6 +1447,12 @@ main > section {
   to { --beam-angle: 360deg; }
 }
 
+/* Aceternity "Focus Cards": hovering one featured card softens its
+   neighbours so attention lands where the pointer is. */
+.featured-track:has(.feature-card:hover) .feature-card:not(:hover) {
+  filter: blur(2.5px) saturate(0.72) brightness(0.86);
+}
+
 .featured-track.sideways .feature-card:not(.is-active) {
   opacity: 0.76;
   filter: saturate(0.78) brightness(0.88);
@@ -2027,6 +2034,29 @@ main > section {
   transform: translateY(-4px);
   border-color: rgba(217, 255, 107, 0.35);
   background: linear-gradient(155deg, #1c1d24, #131419 78%);
+}
+
+/* Aceternity "Evervault Card": the border itself glows toward the pointer
+   (the card already publishes --mx/--my from SpotlightCard). */
+.archive-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(217, 255, 107, 0.9),
+    rgba(255, 128, 102, 0.45) 45%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 0.35s;
+  pointer-events: none;
 }
 
 .archive-visual {

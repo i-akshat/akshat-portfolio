@@ -111,6 +111,20 @@ export default function App() {
       : false,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  /* Live local time for the footer (therishithakor pattern): IST, 30s tick. */
+  const [localTime, setLocalTime] = useState("");
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-IN", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata",
+    });
+    const tick = () => setLocalTime(fmt.format(new Date()));
+    tick();
+    const id = setInterval(tick, 30000);
+    return () => clearInterval(id);
+  }, []);
   const menuToggleRef = useRef(null);
   const [liveDates, setLiveDates] = useState({});
   const [hoverItem, setHoverItem] = useState(null);
@@ -1370,6 +1384,7 @@ export default function App() {
 
           <footer className="site-footer">
             <span>© {new Date().getFullYear()} {profile.name}</span>
+            <span className="footer-time">Local time · {localTime || "—"} IST</span>
             <a href="#top" className="to-top">
               <span>Back to top</span>
               <ArrowUp size={13} aria-hidden="true" />
