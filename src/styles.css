@@ -1926,12 +1926,38 @@ main > section {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.42;
+  opacity: 0.3;
   background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.28) 0.65px, transparent 0.95px),
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-size: 5px 5px, 24px 24px, 24px 24px;
   mask-image: linear-gradient(90deg, transparent, #000 30%, #000);
+  transition: background-position 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+}
+
+.archive-visual::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 4;
+  border: 1px dashed rgba(255, 255, 255, 0.32);
+  border-radius: 7px;
+  opacity: 0.35;
+  pointer-events: none;
+  transition: inset 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s;
+}
+
+.archive-card:hover .archive-visual::after,
+.archive-card:focus-within .archive-visual::after {
+  inset: 6px;
+  opacity: 0.82;
+}
+
+.archive-card:hover .archive-visual::before,
+.archive-card:focus-within .archive-visual::before {
+  background-position: 2px 2px, 12px 12px, 12px 12px;
+  opacity: 0.42;
 }
 
 .archive-visual--lime { --archive-tint: rgba(217, 255, 107, 0.2); --archive-accent: #d9ff6b; }
