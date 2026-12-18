@@ -2,7 +2,7 @@
 
 ## Current status
 
-Phases 1, 3, 4, and 6 are complete for their confirmed scope. Phases 2 and 5 remain deferred: Phase 2 awaits authentic project captures, and Phase 5 awaits case-study notes.
+Phases 1, 3, 4, 6, and 7 are complete for their confirmed scope. Phases 2 and 5 were skipped at the owner's direction.
 
 ## Phase 1 — Foundation
 
@@ -40,11 +40,11 @@ The particle field, metallic eye, prismatic filament, chapter lighting, relics, 
 
 ### Limits and next phase
 
-The scene-error fallback was not fault-injected, and Safari, Firefox, physical mobile devices, and reduced-motion toggling were not tested. Phase 2 remains deferred until authentic captures for Redquill, Xenolex, and Sovereignty are supplied.
+The scene-error fallback was not fault-injected, and Safari, Firefox, physical mobile devices, and reduced-motion toggling were not tested. Phase 2 was skipped at the owner's direction; no project-world footage was added.
 
 ## Phase 3 — Hero and signature experience
 
-**Status: Complete.** The owner approved skipping the blocked Phase 2 for now.
+**Status: Complete.** The owner skipped Phase 2.
 
 ### Results
 
@@ -67,7 +67,7 @@ The scene-error fallback was not fault-injected, and Safari, Firefox, physical m
 
 ### Limits and next phase
 
-The Phase 3 visual check was desktop-only; physical mobile and reduced-motion checks were not repeated. Phase 2 is still deferred pending authentic captures for Redquill, Xenolex, and Sovereignty; the owner described their contribution as “I vibecoded” for each. No Phase 5 work has started.
+The Phase 3 visual check was desktop-only; physical mobile and reduced-motion checks were not repeated. Phases 2 and 5 were skipped at the owner's direction.
 
 ## Phase 4 — About and skills
 
@@ -94,20 +94,20 @@ The Phase 3 visual check was desktop-only; physical mobile and reduced-motion ch
 
 ### Limits and next phase
 
-The visual check was desktop-only; physical mobile testing was not performed. Phase 2 remains deferred pending owner-provided captures. Phase 5 is deferred pending case-study notes.
+The visual check was desktop-only; physical mobile testing was not performed. Phases 2 and 5 were skipped at the owner's direction.
 
 ## Phase 5 — Archive and case studies
 
-**Status: Deferred.** The seven-project archive already exists and is data-driven. Three substantial case studies require project-specific facts from the owner.
+**Status: Skipped at the owner's direction.** The seven-project archive already exists and is data-driven. No case studies were added.
 
 ### Results
 
 - Confirmed the existing archive is already present; no duplicate archive was added.
-- Case studies were not written because the only supplied contribution note was “I vibecoded,” which is not enough to accurately describe the problem, decisions, challenges, results, or lessons for each project.
+- Case studies were not written because project-specific facts about problems, decisions, challenges, results, and lessons were not supplied.
 
-### Next input
+### If resumed later
 
-Owner notes for Redquill, Xenolex, and Sovereignty are needed before writing case studies. No project facts or outcomes should be inferred.
+Owner notes for Redquill, Xenolex, and Sovereignty will be needed. No project facts or outcomes should be inferred.
 
 ## Phase 6 — Learning, services, and contact
 
@@ -122,3 +122,23 @@ Owner notes for Redquill, Xenolex, and Sovereignty are needed before writing cas
 ### Limits
 
 The existing external contact links were verified in source, not individually opened. No new contact flow or service claim was introduced.
+
+## Phase 7 — Polish and quality
+
+**Status: Complete for the identified interaction polish.**
+
+### Results
+
+- Made the mobile navigation's disclosure relationship explicit with `aria-controls`, `aria-hidden`, and `inert` while closed.
+- Added Escape-to-close behavior and restored keyboard focus to the menu toggle.
+- Kept the existing visual treatment and navigation flow; no new effects, sound, or focus trap were introduced.
+
+### Validation
+
+- `npm run build` — passed. Existing Vite oversized-scene-chunk and lucide `use client` warnings remain.
+- Browser smoke check — opening the menu exposed it to assistive technology; Escape closed it, hid and inerted the nav, and restored focus to the toggle.
+- `git diff --check` — passed.
+
+### Limits
+
+The keyboard interaction was smoke-tested in the local browser; physical mobile and other browsers were not tested.

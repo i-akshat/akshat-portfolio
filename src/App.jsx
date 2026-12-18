@@ -100,6 +100,7 @@ export default function App() {
       : false,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuToggleRef = useRef(null);
   const [liveDates, setLiveDates] = useState({});
   const [hoverItem, setHoverItem] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -142,6 +143,19 @@ export default function App() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const onKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Self-arranging projects: sync last-push dates from GitHub, then sort newest first.
   useEffect(() => {
@@ -766,9 +780,12 @@ export default function App() {
         </nav>
 
         <button
+          ref={menuToggleRef}
+          type="button"
           className="menu-toggle"
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
         >
           {mobileMenuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
@@ -796,7 +813,13 @@ export default function App() {
         <div className="mobile-nav-overlay" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
       )}
 
-      <nav className={`mobile-nav ${mobileMenuOpen ? "open" : ""}`} aria-label="Mobile navigation">
+      <nav
+        id="mobile-navigation"
+        className={`mobile-nav ${mobileMenuOpen ? "open" : ""}`}
+        aria-label="Mobile navigation"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen}
+      >
         <a href="#about" onClick={() => setMobileMenuOpen(false)}>
           About
         </a>
