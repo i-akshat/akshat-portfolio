@@ -425,9 +425,9 @@ export default function App() {
         }, 0.45);
 
       gsap.to(".hero-inner", {
-        scale: 1.12,
+        scale: 0.97,
         autoAlpha: 0,
-        filter: "blur(10px)",
+        filter: "blur(4px)",
         ease: "none",
         scrollTrigger: {
           trigger: ".hero",
@@ -648,7 +648,7 @@ export default function App() {
             const target = dist < radius ? Math.pow(1 - dist / radius, 2) : 0;
             levels[i] += (target - levels[i]) * 0.18;
             if (Math.abs(target - levels[i]) > 0.003) settling = true;
-            const weight = Math.round(480 + levels[i] * 220);
+            const weight = Math.round(600 + levels[i] * 100);
             if (weight !== lastWeights[i]) {
               lastWeights[i] = weight;
               char.style.fontVariationSettings = `'wght' ${weight}`;
@@ -763,7 +763,7 @@ export default function App() {
             </header>
             <main className="loader-main">
               <div className="loader-copy">
-                <p className="loader-kicker"><span /> A DIGITAL WORLD IN SEVEN CHAPTERS</p>
+                <p className="loader-kicker"><span /> CURIOSITY INTO INTERACTIVE WORLDS</p>
                 <h1 id="loader-title" className="loader-title">
                   <span>AKSHAT</span>
                   <em>VERMA</em>
@@ -779,10 +779,10 @@ export default function App() {
                 </div>
               </div>
               <div className="loader-stage-mark" aria-hidden="true">
-                <span className="loader-stage-number">07</span>
+                <span className="loader-stage-number">04</span>
                 <span className="loader-stage-label">CHAPTERS</span>
                 <div className="loader-stage-bars">
-                  {Array.from({ length: 7 }, (_, index) => <i key={index} style={{ "--stage-order": index }} />)}
+                    {Array.from({ length: 4 }, (_, index) => <i key={index} style={{ "--stage-order": index }} />)}
                 </div>
                 <span className="loader-stage-tech">THREE.JS <b>·</b> GSAP <b>·</b> LENIS</span>
               </div>

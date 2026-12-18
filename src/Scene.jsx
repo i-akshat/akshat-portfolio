@@ -145,8 +145,8 @@ const vertexShader = /* glsl */ `
     x = mix(x, j, smoothstep(8.0, 9.0, p));
 
     float burst = sin(fract(p) * 3.14159265);
-    x += burst * (0.55 + 0.3 * vel) * sin(x.yzx * 1.7 + time * 0.65 + seed * 2.0);
-    x += 0.03 * sin(x.zxy * 3.0 + time * 0.85);
+    x += burst * (0.14 + 0.06 * vel) * sin(x.yzx * 1.7 + time * 0.45 + seed * 2.0);
+    x += 0.018 * sin(x.zxy * 2.4 + time * 0.55);
 
     float swirl = (0.05 + 0.34 * vel) * sin(time * 0.4 + x.y * 0.55 + seed * 6.2831853);
     float cs = cos(swirl);
@@ -155,7 +155,7 @@ const vertexShader = /* glsl */ `
 
     vec2 delta = x.xy - m;
     float dist = length(delta);
-    x.xy += 0.42 * normalize(delta + vec2(0.001)) * (1.0 - smoothstep(0.0, 1.35, dist));
+    x.xy += 0.16 * normalize(delta + vec2(0.001)) * (1.0 - smoothstep(0.0, 1.35, dist));
 
     float twinkle = 0.65 + 0.35 * sin(time * (1.1 + seed * 2.4) + seed * 42.0);
 
@@ -163,7 +163,7 @@ const vertexShader = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(x, 1.0);
     vDepth = clamp(-mvPosition.z / 12.0, 0.0, 1.0);
     vTwinkle = twinkle;
-    gl_PointSize = clamp((26.0 + 10.0 * vel) / max(-mvPosition.z, 0.5), 1.5, 12.0) * (0.85 + 0.3 * twinkle);
+    gl_PointSize = clamp((23.0 + 3.0 * vel) / max(-mvPosition.z, 0.5), 1.5, 10.0) * (0.9 + 0.2 * twinkle);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -466,16 +466,16 @@ function MorphField({ progress, still, stageIndex }) {
       ref.current.position.x = THREE.MathUtils.damp(ref.current.position.x, openingOffset * heroClearance, 2.6, dt);
       ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8) * openingScale);
     }
-    const chapter = progress.current * Math.PI * 3;
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.42, 1.5, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.24, 1.5, dt);
+    const chapter = progress.current * Math.PI * 2;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, Math.sin(chapter) * 0.2, 1.5, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.12, 1.5, dt);
     camera.position.z = THREE.MathUtils.damp(
       camera.position.z,
-      7.2 - Math.sin((uniforms.p.value * Math.PI) / 9) * 1.15 - uniforms.vel.value * 0.3,
+      7.2 - Math.sin((uniforms.p.value * Math.PI) / 9) * 0.55 - uniforms.vel.value * 0.12,
       2.2,
       dt,
     );
-    const targetFov = 44 + uniforms.vel.value * 3.5;
+    const targetFov = 44 + uniforms.vel.value * 1.2;
     if (Math.abs(camera.fov - targetFov) > 0.01) {
       camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 6, dt);
       camera.updateProjectionMatrix();
@@ -551,7 +551,7 @@ function OrbitalChoir({ progress, still }) {
     group.current.rotation.z = t * 0.045 + p * 1.6;
     group.current.rotation.x = Math.sin(t * 0.11 + p * 3.2) * 0.34;
     group.current.rotation.y = Math.cos(t * 0.09) * 0.22 - p * 0.8;
-    const breathe = 1 + Math.sin(t * 0.5) * 0.018 + Math.sin(p * Math.PI * 7) * 0.05;
+    const breathe = 1 + Math.sin(t * 0.28) * 0.008;
     group.current.scale.setScalar(breathe);
     if (pearls.current) pearls.current.rotation.z = -t * 0.07;
   });
@@ -791,7 +791,7 @@ function TidalFilament({ progress, still }) {
       if (!runner) return;
       const phase = (Math.sin(t * 0.2 + index * 2.1 + p * Math.PI * 1.4) + 1) * 0.5;
       runner.position.copy(paths[index].curve.getPointAt(phase));
-      runner.scale.setScalar(0.78 + (Math.sin(t * 1.6 + index * 2.2) + 1) * 0.18);
+      runner.scale.setScalar(0.96 + Math.sin(t * 0.8 + index * 2.2) * 0.025);
     });
   });
 
@@ -901,51 +901,59 @@ export default function Scene({ progress, still, stageIndex = 0, introActive = f
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#e2dfd8" />
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
         <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
-        <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
-        <GateSigil active={introActive} still={still} />
 
         <Environment resolution={128}>
           <Lightformer form="ring" intensity={2} color="#ff8066" position={[2, 2, 3]} scale={4} />
           <Lightformer form="rect" intensity={1.5} color="#a99bff" position={[-3, -1, 2]} scale={[5, 2, 1]} />
         </Environment>
 
-        <TidalFilament progress={progress} still={still} />
-        <RelicStages progress={progress} still={still} />
-        <OrbitalChoir progress={progress} still={still} />
-        <MorphField progress={progress} still={still} stageIndex={stageIndex} />
-        <EyeSculpture progress={progress} still={still} />
-
-        {!still && (
+        {introActive ? (
           <>
-            <Stars
-              radius={60}
-              depth={40}
-              count={degraded ? 300 : isSmallScreen ? 500 : 1100}
-              factor={2.6}
-              saturation={0.42}
-              fade
-              speed={0.6}
-            />
-            <Sparkles
-              count={degraded ? 24 : isSmallScreen ? 50 : 90}
-              scale={[10, 6, 4]}
-              size={1.6}
-              speed={0.25}
-              opacity={0.45}
-              color="#ff8066"
-            />
-            <Sparkles
-              count={degraded ? 12 : isSmallScreen ? 30 : 60}
-              scale={[12, 7, 5]}
-              size={2.4}
-              speed={0.16}
-              opacity={0.35}
-              color="#9fe6d4"
-            />
+            <GateSigil active still={still} />
+            {!still && <Stars radius={34} depth={24} count={isSmallScreen ? 220 : 520} factor={1.8} saturation={0.35} fade speed={0.18} />}
+          </>
+        ) : (
+          <>
+            <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
+            <TidalFilament progress={progress} still={still} />
+            <RelicStages progress={progress} still={still} />
+            <OrbitalChoir progress={progress} still={still} />
+            <MorphField progress={progress} still={still} stageIndex={stageIndex} />
+            <EyeSculpture progress={progress} still={still} />
+
+            {!still && (
+              <>
+                <Stars
+                  radius={60}
+                  depth={40}
+                  count={degraded ? 300 : isSmallScreen ? 500 : 1100}
+                  factor={2.6}
+                  saturation={0.42}
+                  fade
+                  speed={0.6}
+                />
+                <Sparkles
+                  count={degraded ? 24 : isSmallScreen ? 50 : 90}
+                  scale={[10, 6, 4]}
+                  size={1.6}
+                  speed={0.25}
+                  opacity={0.45}
+                  color="#ff8066"
+                />
+                <Sparkles
+                  count={degraded ? 12 : isSmallScreen ? 30 : 60}
+                  scale={[12, 7, 5]}
+                  size={2.4}
+                  speed={0.16}
+                  opacity={0.35}
+                  color="#9fe6d4"
+                />
+              </>
+            )}
           </>
         )}
 
-        {!degraded && (
+        {!degraded && !introActive && (
           <EffectComposer multisampling={0}>
             <Bloom
               ref={bloomRef}

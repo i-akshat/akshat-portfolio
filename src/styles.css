@@ -194,7 +194,7 @@ html.is-locked .scene {
 .cinema-loader {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 72;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -308,16 +308,17 @@ html.is-locked .scene {
   flex-direction: column;
   align-items: flex-start;
   margin: 0;
-  font: 700 clamp(4.2rem, 10vw, 9.8rem) / 0.79 var(--display);
-  letter-spacing: -0.095em;
+  font: italic 700 clamp(4.2rem, 9.6vw, 9.2rem) / 0.82 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -0.075em;
   text-shadow: 0 10px 70px rgba(0, 0, 0, 0.5);
 }
 
 .loader-title em {
   margin-left: clamp(36px, 6vw, 92px);
   color: var(--orange);
-  font: italic 600 clamp(4.3rem, 10.8vw, 10.2rem) / 0.91 "Bodoni Moda", Georgia, serif;
-  letter-spacing: -0.075em;
+  font: inherit;
+  font-size: clamp(4.3rem, 10vw, 9.8rem);
+  letter-spacing: -0.09em;
 }
 
 .loader-deck {
@@ -961,10 +962,11 @@ main > section {
 }
 
 .name {
-  font: 700 clamp(4.6rem, 13.5vw, 13.2rem) / 0.78 var(--display);
-  letter-spacing: -0.09em;
+  font: italic 700 clamp(4.2rem, 11vw, 11.5rem) / 0.86 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -0.055em;
   margin: 28px 0 34px;
   text-shadow: 0 16px 70px rgba(0, 0, 0, 0.65);
+  -webkit-text-stroke: 0.25px currentColor;
 }
 
 .name-line,
@@ -974,11 +976,8 @@ main > section {
 
 .surname {
   color: var(--orange);
-  margin-left: 11vw;
-  font-family: "Bodoni Moda", Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  letter-spacing: -0.11em;
+  margin-left: 8vw;
+  letter-spacing: -0.075em;
 }
 
 .name .char {
