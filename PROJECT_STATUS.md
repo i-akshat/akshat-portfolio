@@ -200,3 +200,20 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Made the featured and archive preview depth respond to keyboard focus as well as pointer hover, without changing their links or adding new controls.
 - Kept video-sequence scrubbing, product configurators, booking forms, and other domain-specific interactions out of scope; they need assets or data this portfolio does not have and would add complexity or performance cost.
 - `npm run build` — passed. Browser verification confirmed the active index reads `02 / Redquill` while that card is in view, keyboard focus triggers the archive-art response, the 3D scene is ready, and desktop width does not overflow.
+
+### Heavier visual refresh
+
+- Re-art-directed the existing About and learning-path sections with warm paper and lavender tones, stronger ink contrast, refined card surfaces, and a lighter editorial grid to create clear visual rhythm between the dark hero, featured work, and contact chapters.
+- Reframed the pinned featured projects as spacious split cards, with each project's existing accent carried through its art panel and hover treatment. Added a restrained vignette behind the hero copy and deepened the existing work/contact ambient lighting.
+- Kept the content, project facts, section order, navigation, current Three.js scene, pinned-work behavior, reduced-motion handling, and all three existing canvases intact. No dependencies, canvases, or new project features were added.
+
+### Validation
+
+- `npm run build` — passed. Existing warnings remain for the large Scene chunk (1,338.37 kB raw / 357.36 kB gzip) and ignored lucide-react `use client` directives.
+- Local desktop browser review — confirmed the refreshed hero, About, featured card, learning path, and contact sections; all five sections remained present, three existing canvases were retained, path copy has readable dark contrast, and document width did not exceed the 1,343 px viewport.
+- `git diff --check` — passed.
+
+### Limits
+
+- The browser canvas was available at desktop width only for this pass; compact/mobile behavior was reviewed against the existing responsive breakpoints but not re-tested at a mobile viewport or on a physical device.
+- Existing Phase 8 performance, cross-browser, and user-testing gaps remain unchanged; this visual refresh does not change the release-readiness status.

@@ -640,6 +640,24 @@ main > section {
   z-index: 2;
 }
 
+.hero-inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -72px auto -54px -8vw;
+  width: min(82vw, 980px);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 48% 54%,
+    rgba(7, 9, 20, 0.86),
+    rgba(7, 9, 20, 0.56) 48%,
+    rgba(7, 9, 20, 0.08) 78%,
+    transparent 100%
+  );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
 .name {
   font: italic 700 clamp(4.2rem, 11vw, 11.5rem) / 0.86 "Bodoni Moda", Georgia, serif;
   letter-spacing: -0.055em;
@@ -873,9 +891,14 @@ main > section {
 
 /* About Section */
 .about {
+  --about-ink: #19171e;
+  --about-muted: #615d67;
+  --about-accent: #a94331;
+  color: var(--about-ink);
   background:
-    radial-gradient(ellipse at 80% 38%, rgba(130, 99, 201, 0.18), transparent 44%),
-    linear-gradient(180deg, rgba(7, 9, 20, 0.9), rgba(15, 18, 30, 0.86));
+    radial-gradient(ellipse at 84% 18%, rgba(169, 155, 255, 0.16), transparent 38%),
+    radial-gradient(ellipse at 4% 92%, rgba(255, 128, 102, 0.13), transparent 38%),
+    linear-gradient(135deg, #f3efe8, #e9e3dc 56%, #f5f0e9);
 }
 
 .manifesto {
@@ -1090,12 +1113,111 @@ main > section {
   border-radius: 2px;
 }
 
+.about .section-overline {
+  border-color: rgba(25, 23, 30, 0.18);
+  color: var(--about-muted);
+}
+
+.about .section-overline::after {
+  background: linear-gradient(90deg, var(--about-accent), #8674c3, transparent);
+}
+
+.about .section-overline span:first-child,
+.about .bento-label,
+.about .about-next-link__eyebrow,
+.about .about-next-link > svg,
+.about .bio-toggle {
+  color: var(--about-accent);
+}
+
+.about .manifesto {
+  color: var(--about-ink);
+}
+
+.about .spotlight-card {
+  border-color: rgba(25, 23, 30, 0.12);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.58));
+  box-shadow: 0 18px 48px rgba(42, 34, 41, 0.08), inset 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.about .spotlight-card::before {
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(169, 155, 255, 0.18),
+    rgba(255, 128, 102, 0.1) 42%,
+    transparent 72%
+  );
+}
+
+.about .spotlight-card:hover {
+  border-color: rgba(169, 80, 62, 0.42);
+  box-shadow: 0 24px 60px rgba(42, 34, 41, 0.13), inset 0 1px rgba(255, 255, 255, 0.95);
+}
+
+.about .bento-bio {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(250, 246, 239, 0.7));
+}
+
+.about .bento-explore {
+  background: linear-gradient(145deg, rgba(230, 225, 244, 0.9), rgba(255, 255, 255, 0.68));
+}
+
+.about .bento-stack {
+  background: linear-gradient(145deg, rgba(241, 226, 216, 0.86), rgba(255, 255, 255, 0.68));
+}
+
+.about .bento-bio p {
+  color: #37333c;
+}
+
+.about .bento-bio .bento-sub,
+.about .bio-highlight-detail,
+.about .stack-note {
+  color: var(--about-muted);
+}
+
+.about .bio-highlights {
+  border-color: rgba(25, 23, 30, 0.14);
+}
+
+.about .bio-highlight-value,
+.about .stack-status-name,
+.about .about-next-link {
+  color: var(--about-ink);
+}
+
+.about .bio-highlight-label {
+  color: var(--about-accent);
+}
+
+.about .stack-status-item {
+  border-color: rgba(25, 23, 30, 0.12);
+}
+
+.about .stack-status-label {
+  color: var(--about-muted);
+}
+
+.about .stack-status-label[data-status="completed"] { color: #276654; }
+.about .stack-status-label[data-status="learning"] { color: #a94331; }
+.about .stack-status-label[data-status="exploring"] { color: #6452a4; }
+.about .stack-status-label[data-status="started"] { color: #696571; }
+
+.about .about-next-link {
+  border-color: rgba(25, 23, 30, 0.14);
+}
+
+.about .about-next-link:hover .about-next-link__title,
+.about .bio-toggle:hover {
+  color: #71362d;
+}
+
 /* Work Showcase */
 .work {
   background:
-    radial-gradient(ellipse at 82% 12%, rgba(114, 89, 190, 0.26), transparent 42%),
-    radial-gradient(ellipse at 4% 72%, rgba(255, 128, 102, 0.13), transparent 38%),
-    linear-gradient(155deg, rgba(9, 12, 25, 0.95), rgba(17, 18, 32, 0.94) 52%, rgba(7, 9, 20, 0.97));
+    radial-gradient(ellipse at 88% 12%, rgba(114, 89, 190, 0.32), transparent 42%),
+    radial-gradient(ellipse at 4% 72%, rgba(255, 128, 102, 0.2), transparent 38%),
+    linear-gradient(155deg, rgba(7, 9, 20, 0.98), rgba(18, 17, 31, 0.97) 52%, rgba(7, 9, 20, 0.99));
   color: var(--paper);
 }
 
@@ -1171,11 +1293,15 @@ main > section {
 }
 
 .featured-track.sideways .feature-card {
-  width: min(640px, 76vw);
+  width: min(920px, 82vw);
   flex-shrink: 0;
+  min-height: 470px;
+  flex-direction: row;
 }
 
 .feature-card {
+  --project-accent: #ff8066;
+  --project-glow: rgba(255, 128, 102, 0.22);
   border-radius: 22px;
   overflow: hidden;
   border: 1px solid rgba(205, 218, 255, 0.17);
@@ -1188,11 +1314,12 @@ main > section {
 
 .feature-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 32px 72px rgba(17, 17, 19, 0.2);
-  border-color: rgba(255, 101, 71, 0.42);
+  box-shadow: 0 34px 84px rgba(0, 0, 0, 0.44), 0 0 46px var(--project-glow);
+  border-color: var(--project-accent);
 }
 
 .feature-art {
+  --project-accent: #ff8066;
   height: 290px;
   position: relative;
   overflow: hidden;
@@ -1202,6 +1329,22 @@ main > section {
   background:
     radial-gradient(ellipse at var(--mx, 52%) var(--my, 45%), rgba(255, 255, 255, 0.11), transparent 38%),
     radial-gradient(ellipse at 52% 45%, #5d4036, #1f1a19 42%, #0f1012 85%);
+}
+
+.featured-track.sideways .feature-art {
+  flex: 0 0 51%;
+  height: auto;
+  min-height: 470px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.featured-track.sideways .feature-body {
+  justify-content: center;
+  padding: clamp(28px, 3.2vw, 48px);
+}
+
+.featured-track.sideways .feature-links {
+  margin-top: clamp(24px, 4vh, 40px);
 }
 
 .project-preview {
@@ -1215,6 +1358,11 @@ main > section {
   filter: drop-shadow(0 26px 32px rgba(0, 0, 0, 0.42));
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.75s;
   animation: preview-drift 7s ease-in-out infinite;
+}
+
+.featured-track.sideways .project-preview {
+  width: min(86%, 510px);
+  height: 62%;
 }
 
 .feature-card:hover .project-preview,
@@ -1480,7 +1628,8 @@ main > section {
 
 .feature-art::after {
   width: 48%;
-  border-color: rgba(217, 255, 107, 0.3);
+  border-color: var(--project-accent);
+  opacity: 0.55;
   animation-direction: reverse;
   animation-duration: 22s;
 }
@@ -1490,15 +1639,32 @@ main > section {
 }
 
 .theme-xenolex .feature-art {
+  --project-accent: #b7a8ff;
   background:
     radial-gradient(ellipse at var(--mx, 55%) var(--my, 48%), rgba(255, 255, 255, 0.11), transparent 38%),
     radial-gradient(ellipse at 55% 48%, #54428e, #231d37 42%, #0f1014 85%);
 }
 
 .theme-sovereignty .feature-art {
+  --project-accent: #d9ff6b;
   background:
     radial-gradient(ellipse at var(--mx, 48%) var(--my, 48%), rgba(255, 255, 255, 0.11), transparent 38%),
     radial-gradient(ellipse at 48% 48%, #55633e, #23291e 42%, #101210 85%);
+}
+
+.theme-redquill {
+  --project-accent: #ff8066;
+  --project-glow: rgba(255, 128, 102, 0.22);
+}
+
+.theme-xenolex {
+  --project-accent: #b7a8ff;
+  --project-glow: rgba(169, 155, 255, 0.25);
+}
+
+.theme-sovereignty {
+  --project-accent: #d9ff6b;
+  --project-glow: rgba(160, 210, 90, 0.2);
 }
 
 .theme-redquill:hover {
@@ -1580,7 +1746,7 @@ main > section {
 }
 
 .feature-body h3 {
-  font: 700 30px var(--display);
+  font: 700 clamp(2rem, 3.2vw, 3.2rem) / 0.98 var(--display);
   letter-spacing: -0.04em;
   margin: 0 0 8px;
   color: #f1efe8;
@@ -1603,10 +1769,11 @@ main > section {
 
 .feature-tags span {
   font: 10px var(--mono);
-  padding: 5px 10px;
+  padding: 6px 11px;
   border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #d1cec5;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.035);
+  color: #e2dfd8;
 }
 
 .feature-links {
@@ -1918,13 +2085,61 @@ main > section {
 
 /* Path Section */
 .path {
+  --path-ink: #211e28;
+  --path-muted: #5d5965;
+  color: var(--path-ink);
   background:
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    radial-gradient(ellipse at 18% 68%, rgba(126, 116, 224, 0.2), transparent 48%),
-    linear-gradient(135deg, rgba(13, 16, 31, 0.92), rgba(15, 18, 29, 0.82));
-  background-size: 72px 72px, 72px 72px, auto, auto;
-  backdrop-filter: blur(8px);
+    linear-gradient(rgba(33, 30, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(33, 30, 40, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 82% 24%, rgba(169, 155, 255, 0.2), transparent 44%),
+    radial-gradient(ellipse at 8% 82%, rgba(255, 128, 102, 0.13), transparent 42%),
+    linear-gradient(135deg, #eceaf0, #f1ebe5 58%, #e8e4ed);
+  background-size: 88px 88px, 88px 88px, auto, auto;
+}
+
+.path .section-overline {
+  border-color: rgba(33, 30, 40, 0.2);
+  color: var(--path-muted);
+}
+
+.path .section-overline::after {
+  background: linear-gradient(90deg, #a94331, #6b58a8, transparent);
+}
+
+.path .section-overline span:first-child,
+.path .step-num {
+  color: #a94331;
+}
+
+.path-intro h2,
+.step-row h3 {
+  color: var(--path-ink);
+}
+
+.path-note,
+.step-row p {
+  color: var(--path-muted);
+}
+
+.path .step-row {
+  border-color: rgba(33, 30, 40, 0.17);
+}
+
+.path .step-num {
+  border-color: rgba(169, 67, 49, 0.42);
+  background: #f8f5f1;
+}
+
+.path .step-row.is-passed .step-num {
+  color: #276654;
+  border-color: rgba(39, 102, 84, 0.42);
+  background: #e5eee5;
+  box-shadow: 0 0 22px rgba(39, 102, 84, 0.13);
+}
+
+.path .shiny-text {
+  background-image: linear-gradient(105deg, #a94331, #6552a2 48%, #2b2634);
+  background-size: 220% 100%;
 }
 
 .path-layout {
@@ -1996,6 +2211,19 @@ main > section {
   font-size: 13px;
   color: #d6dae5;
   font-weight: 500;
+}
+
+.path .path-note,
+.path .step-row p {
+  color: var(--path-muted);
+}
+
+.path .step-row h3 {
+  color: var(--path-ink);
+}
+
+.path .step-row:hover h3 {
+  color: #78382e;
 }
 
 .step-row {
@@ -2104,7 +2332,10 @@ main > section {
 /* Contact Finale */
 .contact {
   min-height: 88svh;
-  background: radial-gradient(ellipse at 78% 38%, rgba(104, 53, 44, 0.58), rgba(21, 19, 17, 0.93) 53%);
+  background:
+    radial-gradient(ellipse at 82% 36%, rgba(255, 112, 82, 0.38), transparent 42%),
+    radial-gradient(ellipse at 18% 88%, rgba(100, 79, 159, 0.26), transparent 40%),
+    linear-gradient(132deg, #0d101b, #26171d 58%, #11121d);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
