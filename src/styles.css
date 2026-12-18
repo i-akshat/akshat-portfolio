@@ -898,7 +898,12 @@ main > section {
   background:
     radial-gradient(ellipse at 84% 18%, rgba(169, 155, 255, 0.16), transparent 38%),
     radial-gradient(ellipse at 4% 92%, rgba(255, 128, 102, 0.13), transparent 38%),
-    linear-gradient(135deg, #f3efe8, #e9e3dc 56%, #f5f0e9);
+    linear-gradient(
+      135deg,
+      rgba(243, 239, 232, 0.75),
+      rgba(233, 227, 220, 0.71) 56%,
+      rgba(245, 240, 233, 0.75)
+    );
 }
 
 .manifesto {
@@ -1217,7 +1222,7 @@ main > section {
   background:
     radial-gradient(ellipse at 88% 12%, rgba(114, 89, 190, 0.32), transparent 42%),
     radial-gradient(ellipse at 4% 72%, rgba(255, 128, 102, 0.2), transparent 38%),
-    linear-gradient(155deg, rgba(7, 9, 20, 0.98), rgba(18, 17, 31, 0.97) 52%, rgba(7, 9, 20, 0.99));
+    linear-gradient(155deg, rgba(7, 9, 20, 0.76), rgba(18, 17, 31, 0.7) 52%, rgba(7, 9, 20, 0.76));
   color: var(--paper);
 }
 
@@ -2093,7 +2098,12 @@ main > section {
     linear-gradient(90deg, rgba(33, 30, 40, 0.035) 1px, transparent 1px),
     radial-gradient(ellipse at 82% 24%, rgba(169, 155, 255, 0.2), transparent 44%),
     radial-gradient(ellipse at 8% 82%, rgba(255, 128, 102, 0.13), transparent 42%),
-    linear-gradient(135deg, #eceaf0, #f1ebe5 58%, #e8e4ed);
+    linear-gradient(
+      135deg,
+      rgba(236, 234, 240, 0.77),
+      rgba(241, 235, 229, 0.73) 58%,
+      rgba(232, 228, 237, 0.77)
+    );
   background-size: 88px 88px, 88px 88px, auto, auto;
 }
 
@@ -2335,7 +2345,7 @@ main > section {
   background:
     radial-gradient(ellipse at 82% 36%, rgba(255, 112, 82, 0.38), transparent 42%),
     radial-gradient(ellipse at 18% 88%, rgba(100, 79, 159, 0.26), transparent 40%),
-    linear-gradient(132deg, #0d101b, #26171d 58%, #11121d);
+    linear-gradient(132deg, rgba(13, 16, 27, 0.78), rgba(38, 23, 29, 0.72) 58%, rgba(17, 18, 29, 0.78));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
