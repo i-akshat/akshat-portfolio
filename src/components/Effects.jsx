@@ -110,40 +110,6 @@ export function ShinyBadge({ children }) {
   );
 }
 
-/** Animated count-up when a panel enters view. */
-export function CountUp({ to, pad = 0 }) {
-  const ref = useRef(null);
-  const [val, setVal] = useState(0);
-  const started = useRef(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true;
-          const start = performance.now();
-          const duration = 900;
-          const tick = (now) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            setVal(Math.round(eased * to));
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [to]);
-
-  const formatted = pad > 0 ? String(val).padStart(pad, "0") : String(val);
-  return <span ref={ref}>{formatted}</span>;
-}
-
 /** React Bits-inspired living gradient / sheen text. */
 export function ShinyText({ children, className = "", as: Tag = "span", ...props }) {
   return (

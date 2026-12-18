@@ -9,7 +9,6 @@ import ProjectPreview from "./components/ProjectPreview.jsx";
 import {
   CircularText,
   ClickSpark,
-  CountUp,
   CursorRing,
   HoverPreview,
   Magnetic,
@@ -973,27 +972,22 @@ export default function App() {
               </button>
             </SpotlightCard>
 
-            <SpotlightCard className="bento-card bento-metrics bento-reveal">
+            <SpotlightCard className="bento-card bento-explore bento-reveal">
               <div className="bento-label">
                 <Compass size={14} aria-hidden="true" />
-                <span>RIGHT NOW</span>
+                <span>EXPLORE NEXT</span>
               </div>
-              <div className="metrics-grid">
-                <div className="metric-item">
-                  <strong><CountUp to={10} pad={2} /></strong>
-                  <span>Public Builds</span>
-                  <small>Shipped &amp; open-source on GitHub</small>
-                </div>
-                <div className="metric-item">
-                  <strong>Year <CountUp to={2} pad={2} /></strong>
-                  <span>Semester 3</span>
-                  <small>B.Tech Computer Science</small>
-                </div>
-                <div className="metric-item">
-                  <strong>UI / UX</strong>
-                  <span>Curiosity</span>
-                  <small>Visual design and better web experiences</small>
-                </div>
+              <div className="about-next-links">
+                <a className="about-next-link" href="#work">
+                  <span className="about-next-link__eyebrow">01 / PROJECTS</span>
+                  <span className="about-next-link__title">Browse the work</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
+                <a className="about-next-link" href="#path">
+                  <span className="about-next-link__eyebrow">02 / LEARNING</span>
+                  <span className="about-next-link__title">Follow the learning path</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </a>
               </div>
             </SpotlightCard>
 
