@@ -189,6 +189,7 @@ export default function App() {
       })),
       { id: "soc-github", group: "Connect", label: "GitHub profile", hint: "External", icon: <GitBranch size={16} aria-hidden="true" />, run: () => openExternal(profile.githubUrl) },
       { id: "soc-linkedin", group: "Connect", label: "LinkedIn", hint: "External", icon: <Link2 size={16} aria-hidden="true" />, run: () => openExternal(profile.linkedInUrl) },
+      { id: "soc-gmail", group: "Connect", label: "Gmail", hint: profile.email, icon: <Mail size={16} aria-hidden="true" />, run: () => openExternal(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`) },
       { id: "act-copy", group: "Actions", label: "Copy email address", hint: profile.email, icon: <Copy size={16} aria-hidden="true" />, run: () => { copyEmail(); } },
       { id: "act-top", group: "Actions", label: "Back to top", hint: "Top", icon: <ArrowUp size={16} aria-hidden="true" />, run: () => scrollToTarget(0) },
     ],
