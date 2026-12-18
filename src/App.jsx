@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, use
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUp, ArrowUpRight, Check, ChevronDown, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Search, Terminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpRight, ChevronDown, Code2, Compass, Copy, GitBranch, Layers, Link2, Mail, Menu, Terminal, X } from "lucide-react";
 import { projects, moreProjects, profile } from "./data.js";
 import { scrollState } from "./lib/scrollState.js";
 import ProjectPreview from "./components/ProjectPreview.jsx";
@@ -104,7 +104,6 @@ export default function App() {
   const menuToggleRef = useRef(null);
   const [liveDates, setLiveDates] = useState({});
   const [hoverItem, setHoverItem] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sortMode, setSortMode] = useState("newest");
   const [bioOpen, setBioOpen] = useState(false);
@@ -119,11 +118,7 @@ export default function App() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
+    } catch {}
   };
   const scrollToTarget = (target) => {
     if (lenisRef.current) {
@@ -838,16 +833,6 @@ export default function App() {
         </button>
 
         <div className="header-actions">
-          <button
-            type="button"
-            className="palette-hint"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Search ⌘K, open command palette"
-          >
-            <Search size={13} aria-hidden="true" />
-            <span>Search</span>
-            <kbd>⌘K</kbd>
-          </button>
           <Magnetic
             href={profile.githubUrl}
             target="_blank"
@@ -1316,16 +1301,6 @@ export default function App() {
                 <Mail size={16} aria-hidden="true" />
                 <span>Say hello</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
-              </Magnetic>
-              <Magnetic
-                as="button"
-                type="button"
-                className="pill-ghost copy-email"
-                onClick={copyEmail}
-                aria-label={copied ? "Email address copied" : `Copy email address ${profile.email}`}
-              >
-                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                <span aria-live="polite">{copied ? "Copied" : "Copy email"}</span>
               </Magnetic>
               <Magnetic href={profile.linkedInUrl} target="_blank" rel="noreferrer" className="pill-ghost">
                 <Link2 size={16} aria-hidden="true" />
