@@ -13,7 +13,6 @@ import {
   CountUp,
   CursorGlow,
   CursorRing,
-  Dock,
   HoverPreview,
   Magnetic,
   RotatingText,
@@ -821,38 +820,6 @@ export default function App() {
         />
       )}
       <ClickSpark still={still} />
-
-      <Dock
-        still={still}
-        items={[
-          {
-            key: "github",
-            label: "GitHub",
-            href: profile.githubUrl,
-            external: true,
-            icon: <GitBranch size={20} aria-hidden="true" />,
-          },
-          {
-            key: "linkedin",
-            label: "LinkedIn",
-            href: profile.linkedInUrl,
-            external: true,
-            icon: <Link2 size={20} aria-hidden="true" />,
-          },
-          {
-            key: "email",
-            label: "Say hello",
-            href: `mailto:${profile.email}`,
-            icon: <Mail size={20} aria-hidden="true" />,
-          },
-          {
-            key: "top",
-            label: "Back to top",
-            onClick: () => scrollToTarget(0),
-            icon: <ArrowUp size={20} aria-hidden="true" />,
-          },
-        ]}
-      />
 
       <CommandPalette
         open={paletteOpen}
