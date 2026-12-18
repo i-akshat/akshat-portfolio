@@ -429,6 +429,18 @@ export default function App() {
         },
       });
 
+      gsap.from(".about-next-link", {
+        y: 18,
+        autoAlpha: 0,
+        stagger: 0.12,
+        duration: 0.7,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".about-next-links",
+          start: "top 82%",
+        },
+      });
+
       gsap.from(".archive-card", {
         y: 32,
         opacity: 0,

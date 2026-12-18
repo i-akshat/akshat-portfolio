@@ -13,6 +13,7 @@ const isLowPowerDevice =
   ((typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4) ||
     (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4));
 const PARTICLE_COUNT = isSmallScreen ? 9000 : 16000;
+const PRISM_COUNT = isSmallScreen || isLowPowerDevice ? 4 : 8;
 const TAU = Math.PI * 2;
 const rand = () => Math.random() - 0.5;
 
@@ -503,6 +504,79 @@ function OrbitalChoir({ progress, still }) {
   );
 }
 
+/** A lightweight orbital accent for the About-to-Work transition. */
+function IdeaOrbit({ progress, still }) {
+  const group = useRef();
+  const prisms = useRef();
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  useFrame((state, dt) => {
+    if (!group.current || !prisms.current) return;
+    const p = progress.current;
+    const reveal =
+      THREE.MathUtils.smoothstep(p, 0.1, 0.17) *
+      (1 - THREE.MathUtils.smoothstep(p, 0.26, 0.34));
+    const targetScale = reveal * 0.72;
+    const t = still ? 0 : state.clock.elapsedTime;
+    if (targetScale < 0.001 && group.current.scale.x < 0.01) {
+      group.current.scale.setScalar(0);
+      return;
+    }
+
+    group.current.scale.setScalar(
+      still ? targetScale : THREE.MathUtils.damp(group.current.scale.x, targetScale, 3.8, dt),
+    );
+    group.current.position.set(
+      Math.min(3.1, state.viewport.width * 0.34),
+      1.25 + (still ? 0 : Math.sin(t * 0.3) * 0.06),
+      -2.6,
+    );
+    group.current.rotation.set(
+      still ? 0.12 : Math.sin(t * 0.16) * 0.08,
+      p * 0.35 + (still ? 0 : t * 0.08 + scrollState.velocity * 0.002),
+      still ? 0 : Math.sin(t * 0.12) * 0.04,
+    );
+
+    for (let i = 0; i < PRISM_COUNT; i += 1) {
+      const angle = (i / PRISM_COUNT) * TAU + t * 0.18 + p * 0.45;
+      const radius = 0.92 + Math.sin(t * 0.42 + i) * 0.06;
+      dummy.position.set(
+        Math.cos(angle) * radius,
+        Math.sin(angle * 2) * 0.16,
+        Math.sin(angle) * 0.28,
+      );
+      dummy.rotation.set(angle * 0.35, t * 0.28 + i, angle * 0.2);
+      dummy.scale.setScalar(0.72 + Math.sin(t * 0.5 + i) * 0.08);
+      dummy.updateMatrix();
+      prisms.current.setMatrixAt(i, dummy.matrix);
+    }
+    prisms.current.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group ref={group} position={[0, 0, -2.6]} scale={0.001}>
+      <mesh rotation={[0.55, 0.15, 0.15]}>
+        <torusGeometry args={[1.05, 0.005, 6, 96]} />
+        <meshBasicMaterial color="#a99bff" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+      <mesh rotation={[-0.4, 0.3, 0.4]}>
+        <torusGeometry args={[1.24, 0.003, 6, 96]} />
+        <meshBasicMaterial color="#9fe6d4" transparent opacity={0.2} depthWrite={false} />
+      </mesh>
+      <instancedMesh ref={prisms} args={[undefined, undefined, PRISM_COUNT]}>
+        <octahedronGeometry args={[0.16, 0]} />
+        <meshStandardMaterial
+          color="#c4b8ff"
+          emissive="#593d82"
+          emissiveIntensity={0.3}
+          metalness={0.65}
+          roughness={0.26}
+        />
+      </instancedMesh>
+    </group>
+  );
+}
+
 const lightChapters = ["#a99bff", "#c7a2ed", "#ff8066", "#83cce2", "#9fe6d4", "#b79be5", "#f0ad88"];
 
 function MovingLights({ progress, still, stageIndex }) {
@@ -842,6 +916,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <TidalFilament progress={progress} still={still} />
         <RelicStages progress={progress} still={still} />
         <OrbitalChoir progress={progress} still={still} />
+        <IdeaOrbit progress={progress} still={still} />
         <MorphField progress={progress} still={still} stageIndex={stageIndex} />
         <EyeSculpture progress={progress} still={still} />
 

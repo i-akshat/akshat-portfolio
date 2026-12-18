@@ -151,6 +151,7 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 
 - Fixed three accessible-name issues found during the audit: the header GitHub icon, the command-palette button, and the circular scroll link. Kept rotating hero text at a consistent high-contrast color during transitions.
 - Replaced the duplicated "RIGHT NOW" stats with distinct shortcuts to the project showcase and learning path.
+- Added a scroll-gated, instanced prism orbit to the existing Three.js canvas and staggered the About shortcuts with GSAP ScrollTrigger; the orbit is capped at four instances on small/low-power devices and remains static with reduced motion.
 - Production build passed. Lighthouse 13.9.0 with Chrome 159 reported:
   - Desktop: Performance 61, Accessibility 100, Best Practices 100, SEO 100.
   - Mobile emulation: Performance 60, Accessibility 100, Best Practices 100, SEO 100; LCP about 2.4 s, CLS 0, and TBT about 4.39 s.
