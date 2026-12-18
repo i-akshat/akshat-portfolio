@@ -518,14 +518,18 @@ export function Dock({ items, still = false }) {
   );
 }
 
-/** Spring-lagging ring that trails the pointer and expands over interactive elements. */
+/** Spring-lagging ring that trails the pointer and expands over interactive elements.
+ *  Upgraded: instant chapter-coloured centre dot, press compression, and a
+ *  filled labelled disc over [data-cursor-label] targets (project cards). */
 export function CursorRing({ still = false }) {
   const ref = useRef(null);
+  const labelRef = useRef(null);
 
   useEffect(() => {
     if (still) return undefined;
     const el = ref.current;
     if (!el || !window.matchMedia("(pointer: fine)").matches) return undefined;
+    document.documentElement.classList.add("has-custom-cursor");
 
     let tx = window.innerWidth / 2;
     let ty = window.innerHeight / 2;
@@ -554,19 +558,36 @@ export function CursorRing({ still = false }) {
     };
 
     const onOver = (event) => {
+      const labelled = event.target.closest?.("[data-cursor-label]");
+      if (labelled) {
+        if (labelRef.current) {
+          labelRef.current.textContent = labelled.getAttribute("data-cursor-label") || "";
+        }
+        el.classList.add("is-labelled");
+        el.classList.remove("is-hover");
+        return;
+      }
+      el.classList.remove("is-labelled");
       el.classList.toggle(
         "is-hover",
         Boolean(event.target.closest?.("a, button, .spotlight-card")),
       );
     };
+    const onDown = () => el.classList.add("is-pressed");
+    const onUp = () => el.classList.remove("is-pressed");
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("mouseup", onUp);
 
     return () => {
+      document.documentElement.classList.remove("has-custom-cursor");
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("mouseover", onOver);
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mouseup", onUp);
     };
   }, [still]);
 
@@ -574,6 +595,8 @@ export function CursorRing({ still = false }) {
   return (
     <div ref={ref} className="cursor-ring" aria-hidden="true">
       <span />
+      <i className="cursor-dot" />
+      <em ref={labelRef} className="cursor-label" />
     </div>
   );
 }

@@ -105,6 +105,14 @@ const helixCloud = buildShape((t, i) => {
   ];
 });
 
+/* Coda: a Möbius ribbon — the loop the whole scroll resolves into. */
+const mobiusCloud = buildShape((t) => {
+  const u = t * TAU;
+  const v = (Math.random() - 0.5) * 1.7;
+  const r = 1.9 + v * Math.cos(u / 2);
+  return [r * Math.cos(u), v * Math.sin(u / 2) * 0.9, r * Math.sin(u)];
+});
+
 const vertexShader = /* glsl */ `
   attribute vec3 b;
   attribute vec3 c;
@@ -114,6 +122,7 @@ const vertexShader = /* glsl */ `
   attribute vec3 g;
   attribute vec3 h;
   attribute vec3 i;
+  attribute vec3 j;
   attribute float seed;
   uniform float p;
   uniform float time;
@@ -133,6 +142,7 @@ const vertexShader = /* glsl */ `
     x = mix(x, g, smoothstep(5.0, 6.0, p));
     x = mix(x, h, smoothstep(6.0, 7.0, p));
     x = mix(x, i, smoothstep(7.0, 8.0, p));
+    x = mix(x, j, smoothstep(8.0, 9.0, p));
 
     float burst = sin(fract(p) * 3.14159265);
     x += burst * (0.55 + 0.3 * vel) * sin(x.yzx * 1.7 + time * 0.65 + seed * 2.0);
@@ -333,7 +343,7 @@ function MorphField({ progress, still, stageIndex }) {
   );
 
   useFrame(({ pointer, viewport, camera }, dt) => {
-    const k = progress.current * 8;
+    const k = progress.current * 9;
     uniforms.p.value = THREE.MathUtils.damp(uniforms.p.value, k, 4, dt);
     if (!still) uniforms.time.value += dt;
 
@@ -367,7 +377,7 @@ function MorphField({ progress, still, stageIndex }) {
     camera.position.y = THREE.MathUtils.damp(camera.position.y, Math.cos(chapter * 0.5) * 0.16, 1.5, dt);
     camera.position.z = THREE.MathUtils.damp(
       camera.position.z,
-      7.2 - Math.sin((uniforms.p.value * Math.PI) / 8) * 1.15 - uniforms.vel.value * 0.3,
+      7.2 - Math.sin((uniforms.p.value * Math.PI) / 9) * 1.15 - uniforms.vel.value * 0.3,
       2.2,
       dt,
     );
@@ -391,6 +401,7 @@ function MorphField({ progress, still, stageIndex }) {
         <bufferAttribute attach="attributes-g" args={[portalCloud, 3]} />
         <bufferAttribute attach="attributes-h" args={[constellationCloud, 3]} />
         <bufferAttribute attach="attributes-i" args={[helixCloud, 3]} />
+        <bufferAttribute attach="attributes-j" args={[mobiusCloud, 3]} />
         <bufferAttribute attach="attributes-seed" args={[seeds, 1]} />
       </bufferGeometry>
       <shaderMaterial
@@ -402,6 +413,81 @@ function MorphField({ progress, still, stageIndex }) {
         blending={THREE.AdditiveBlending}
       />
     </points>
+  );
+}
+
+/**
+ * OrbitalChoir — a slow gyroscopic ring-formation of ember pearls that
+ * counter-rotates behind the morph field. Always present, breathing with
+ * scroll progress, so every chapter shares one spatial "stage".
+ */
+function OrbitalChoir({ progress, still }) {
+  const group = useRef();
+  const pearls = useRef();
+  const COUNT = 168;
+
+  const { positions, colors } = useMemo(() => {
+    const pos = new Float32Array(COUNT * 3);
+    const col = new Float32Array(COUNT * 3);
+    const palette = [
+      new THREE.Color("#ff6a4d"),
+      new THREE.Color("#a78bfa"),
+      new THREE.Color("#d9f26d"),
+      new THREE.Color("#67e8f9"),
+    ];
+    for (let idx = 0; idx < COUNT; idx += 1) {
+      const ringIdx = idx % 3;
+      const a = (idx / Math.floor(COUNT / 3)) * TAU + ringIdx * 0.9;
+      const radius = 3.1 + ringIdx * 0.55;
+      pos.set(
+        [Math.cos(a) * radius, Math.sin(a) * radius * 0.62, Math.sin(a * 2 + ringIdx) * 0.45],
+        idx * 3,
+      );
+      const c = palette[(idx + ringIdx) % palette.length];
+      col.set([c.r, c.g, c.b], idx * 3);
+    }
+    return { positions: pos, colors: col };
+  }, []);
+
+  useFrame((state, dt) => {
+    void dt;
+    if (!group.current) return;
+    const t = still ? 0 : state.clock.elapsedTime;
+    const p = progress.current;
+    group.current.rotation.z = t * 0.045 + p * 1.6;
+    group.current.rotation.x = Math.sin(t * 0.11 + p * 3.2) * 0.34;
+    group.current.rotation.y = Math.cos(t * 0.09) * 0.22 - p * 0.8;
+    const breathe = 1 + Math.sin(t * 0.5) * 0.018 + Math.sin(p * Math.PI * 7) * 0.05;
+    group.current.scale.setScalar(breathe);
+    if (pearls.current) pearls.current.rotation.z = -t * 0.07;
+  });
+
+  return (
+    <group ref={group} position={[0, 0, -1.6]}>
+      <points ref={pearls} frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          size={0.055}
+          vertexColors
+          transparent
+          opacity={0.85}
+          sizeAttenuation
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+      <mesh rotation={[0.4, 0.2, -0.2]}>
+        <torusGeometry args={[3.1, 0.004, 8, 180]} />
+        <meshBasicMaterial color="#f4f1ea" transparent opacity={0.22} />
+      </mesh>
+      <mesh rotation={[-0.25, 0.5, 0.6]}>
+        <torusGeometry args={[3.65, 0.003, 8, 180]} />
+        <meshBasicMaterial color="#ff6a4d" transparent opacity={0.16} />
+      </mesh>
+    </group>
   );
 }
 
@@ -674,6 +760,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         </Environment>
 
         <RelicStages progress={progress} still={still} />
+        <OrbitalChoir progress={progress} still={still} />
         <MorphField progress={progress} still={still} stageIndex={stageIndex} />
         <EyeSculpture progress={progress} still={still} />
 

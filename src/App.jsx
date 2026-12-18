@@ -63,6 +63,18 @@ const sceneStages = [
 
 /** Repo key used to match a project to its live GitHub activity. */
 const repoKey = (item) => (item.repo || "").split("/").pop().toLowerCase();
+
+/* One accent per chapter — drives cursor, scrollbar and HUD in step with
+   the 3D particle palettes as the reader moves through the seven acts. */
+const chapterAccents = [
+  ["#ff6547", "#a99bff"],
+  ["#ff8a5c", "#c86be5"],
+  ["#7fd6ff", "#a99bff"],
+  ["#ffb86b", "#ff6547"],
+  ["#9fe3c1", "#7fd6ff"],
+  ["#c86be5", "#ffd28a"],
+  ["#ffc078", "#ff6547"],
+];
 const byNewest = (a, b) => new Date(b.date) - new Date(a.date);
 const formatMonthYear = (iso) => {
   const d = new Date(iso);
@@ -90,6 +102,13 @@ export default function App() {
       : false,
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const [accent, accent2] = chapterAccents[stageIndex] || chapterAccents[0];
+    const css = document.documentElement.style;
+    css.setProperty("--chapter", accent);
+    css.setProperty("--chapter-2", accent2);
+  }, [stageIndex]);
   const [liveDates, setLiveDates] = useState({});
   const [loading, setLoading] = useState(
     () =>
@@ -1156,7 +1175,7 @@ export default function App() {
 
             <div className="featured-track">
               {sortedProjects.map((p, i) => (
-                <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5}>
+                <SpotlightCard as="article" key={p.id} className={`feature-card theme-${p.art}`} tilt={3.5} data-cursor-label="VIEW ↗">
                   <div className="feature-art">
                     <span className="art-num">{String(i + 1).padStart(2, "0")}</span>
                     {repoKey(p) === newestKey && <span className="art-latest">Latest</span>}
@@ -1249,6 +1268,7 @@ export default function App() {
                 <SpotlightCard
                   key={item.name}
                   className={`archive-card accent-${item.color}`}
+                  data-cursor-label="OPEN ↗"
                   onMouseEnter={() => setHoverItem(item)}
                 >
                   <div className="archive-top">
