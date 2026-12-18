@@ -648,6 +648,53 @@ function MovingLights({ progress, still, stageIndex }) {
   );
 }
 
+/**
+ * ConstellationLinks — a glowing scribe-line network joining the nine
+ * constellation nodes (Vanta NET / globe-arc pattern). It brightens
+ * only while the constellation chapter owns the stage, tying the
+ * particle morph to a hand-drawn star chart.
+ */
+function ConstellationLinks({ progress, still }) {
+  const matRef = useRef();
+  const groupRef = useRef();
+
+  const geometry = useMemo(() => {
+    const nodes = Array.from({ length: 9 }, (_, node) => {
+      const a = (node * TAU) / 9;
+      return [Math.cos(a) * 2.35, Math.sin(a * 2) * 0.55, Math.sin(a) * 1.6];
+    });
+    const pairs = [];
+    nodes.forEach((node, i) => {
+      pairs.push(node, nodes[(i + 1) % 9]);
+      pairs.push(node, nodes[(i + 4) % 9]);
+    });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pairs.flat(), 3));
+    return geo;
+  }, []);
+
+  useFrame((state, dt) => {
+    const p = progress.current;
+    const reveal =
+      THREE.MathUtils.smoothstep(p, 0.58, 0.68) * (1 - THREE.MathUtils.smoothstep(p, 0.8, 0.9));
+    if (matRef.current) {
+      matRef.current.opacity = THREE.MathUtils.damp(matRef.current.opacity, reveal * 0.55, 3.5, dt);
+    }
+    if (groupRef.current && !still) {
+      groupRef.current.rotation.y += dt * 0.045;
+      groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.18) * 0.1;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={[0, 0, -0.6]} scale={0.92}>
+      <lineSegments geometry={geometry} frustumCulled={false}>
+        <lineBasicMaterial ref={matRef} color="#9fe6d4" transparent opacity={0} depthWrite={false} />
+      </lineSegments>
+    </group>
+  );
+}
+
 function RelicStages({ progress, still }) {
   const archive = useRef();
   const system = useRef();
@@ -971,6 +1018,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <ambientLight intensity={0.85} />
         <directionalLight position={[3, 4, 5]} intensity={2.2} color="#e2dfd8" />
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
+        <fog attach="fog" args={["#07060b", 9, 26]} />
         <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
 
         <Environment resolution={128}>
@@ -983,6 +1031,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <TidalFilament progress={progress} still={still} />
         <RelicStages progress={progress} still={still} />
         <OrbitalChoir progress={progress} still={still} />
+        <ConstellationLinks progress={progress} still={still} />
         <IdeaOrbit progress={progress} still={still} />
         <MorphField progress={progress} still={still} stageIndex={stageIndex} />
         <EyeSculpture progress={progress} still={still} />

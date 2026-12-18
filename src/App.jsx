@@ -97,6 +97,27 @@ const formatMonthYear = (iso) => {
 const withLiveDates = (list, liveDates) =>
   list.map((item) => ({ ...item, date: liveDates[repoKey(item)] || item.date }));
 
+/** Split-flap digit roller for the footer clock (Aceternity "Text Flipping Board"). */
+function FlipDigits({ value }) {
+  return (
+    <span className="flip-time" aria-hidden="true">
+      {value.split("").map((ch, i) =>
+        /\d/.test(ch) ? (
+          <span className="flip-digit" key={i}>
+            <span className="flip-col" style={{ transform: `translateY(-${Number(ch)}em)` }}>
+              {"0123456789".split("").map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </span>
+          </span>
+        ) : (
+          <span key={i}>{ch === " " ? "\u00A0" : ch}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 export default function App() {
   const root = useRef(null);
   const progress = useRef(0);
@@ -113,6 +134,8 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   /* Live local time for the footer (therishithakor pattern): IST, 30s tick. */
   const [localTime, setLocalTime] = useState("");
+  const [noteName, setNoteName] = useState("");
+  const [noteMsg, setNoteMsg] = useState("");
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-IN", {
       hour: "numeric",
@@ -124,6 +147,22 @@ export default function App() {
     tick();
     const id = setInterval(tick, 30000);
     return () => clearInterval(id);
+  }, []);
+
+  /* Number keys 1-7 travel between story chapters (same fractions as HUD beats). */
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      const n = Number.parseInt(e.key, 10);
+      if (!(n >= 1 && n <= 7)) return;
+      const fractions = [0, 0.16, 0.36, 0.52, 0.68, 0.84, 1];
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      scrollToTarget(Math.round(max * fractions[n - 1]));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   const menuToggleRef = useRef(null);
   const [liveDates, setLiveDates] = useState({});
@@ -879,6 +918,7 @@ export default function App() {
             rel="noreferrer"
             className="header-cta"
             strength={0.22}
+            data-tip="github.com/i-akshat"
             aria-label="Visit GitHub profile"
           >
             <GitBranch size={14} aria-hidden="true" />
@@ -1117,14 +1157,25 @@ export default function App() {
               <div className="work-heading-row">
                 <h2 aria-label="Ideas, made real.">
                   <span className="split-line" aria-hidden="true">
-                    <span className="split-inner">Ideas,</span>
-                  </span>{" "}
-                  <span className="split-line" aria-hidden="true">
-                    <span className="split-inner">made</span>
+                    <span className="split-inner">
+                      {[... "Ideas,"].map((c, i) => (
+                        <span className="th-char" key={i}>{c}</span>
+                      ))}
+                    </span>
                   </span>{" "}
                   <span className="split-line" aria-hidden="true">
                     <span className="split-inner">
-                      real<span className="work-heading-period">.</span>
+                      {[... "made"].map((c, i) => (
+                        <span className="th-char" key={i}>{c}</span>
+                      ))}
+                    </span>
+                  </span>{" "}
+                  <span className="split-line" aria-hidden="true">
+                    <span className="split-inner">
+                      {[... "real"].map((c, i) => (
+                        <span className="th-char" key={i}>{c}</span>
+                      ))}
+                      <span className="work-heading-period th-char">.</span>
                     </span>
                   </span>
                 </h2>
@@ -1375,11 +1426,46 @@ export default function App() {
                 <ArrowUpRight size={16} aria-hidden="true" />
               </Magnetic>
             </div>
+
+            <form
+              className="note-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const subject = `Hello from ${noteName.trim() || "your portfolio"}`;
+                const body = noteMsg.trim();
+                openExternal(
+                  `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+                );
+              }}
+            >
+              <input
+                type="text"
+                value={noteName}
+                onChange={(e) => setNoteName(e.target.value)}
+                placeholder="Your name"
+                aria-label="Your name"
+                autoComplete="name"
+              />
+              <input
+                type="text"
+                value={noteMsg}
+                onChange={(e) => setNoteMsg(e.target.value)}
+                placeholder="Write a short note…"
+                aria-label="Your message"
+              />
+              <button type="submit" className="pill-ghost note-send">
+                <Mail size={14} aria-hidden="true" />
+                <span>Send via Gmail</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            </form>
           </div>
 
           <footer className="site-footer">
             <span>© {new Date().getFullYear()} {profile.name}</span>
-            <span className="footer-time">Local time · {localTime || "—"} IST</span>
+            <span className="footer-time" aria-label={`Local time ${localTime || "--:--"} IST`}>
+              Local time · <FlipDigits value={localTime || "--:--"} /> IST
+            </span>
             <a href="#top" className="to-top">
               <span>Back to top</span>
               <ArrowUp size={13} aria-hidden="true" />

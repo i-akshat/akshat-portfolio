@@ -3424,3 +3424,107 @@ main > section {
     display: none;
   }
 }
+
+/* === v3.6.0 layer: flip digits, text-hover chars, note form, tooltips === */
+
+.flip-time {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.flip-digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.flip-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-col span {
+  height: 1em;
+  line-height: 1;
+}
+
+/* Aceternity Text Hover: letters of the work heading bolden and warm
+   under the pointer (Space Grotesk variable weight). */
+.th-char {
+  display: inline-block;
+  transition: font-variation-settings 0.35s, color 0.35s;
+}
+
+.th-char:hover {
+  font-variation-settings: "wght" 700;
+  color: var(--orange);
+}
+
+/* Note composer: opens a pre-addressed Gmail draft. */
+.note-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+  max-width: 680px;
+}
+
+.note-form input {
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 13px 18px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+  color: var(--paper);
+  font: 600 12px var(--body);
+}
+
+.note-form input::placeholder {
+  color: var(--muted);
+}
+
+.note-form input:focus {
+  border-color: var(--orange);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 101, 71, 0.18);
+}
+
+.note-send {
+  cursor: pointer;
+  font-family: var(--body);
+}
+
+/* Animated tooltip (Aceternity pattern), CSS-only via data-tip. */
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 17, 22, 0.94);
+  color: #e8e5dc;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 5;
+}
+
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
