@@ -228,9 +228,11 @@ function EyeSculpture({ progress, still }) {
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
 
-    const openingOffset = Math.min(2.2, state.viewport.width * 0.2);
+    // Keep the eye clearly to the right of the name while pulling the hero
+    // focal point inward from the far edge.
+    const openingOffset = Math.min(0.86, state.viewport.width * 0.09);
     const heroClearance = 1 - THREE.MathUtils.smoothstep(p, 0, 0.22);
-    const targetX = THREE.MathUtils.lerp(1.45, 0.0, Math.min(1, p * 2.2)) + openingOffset * heroClearance;
+    const targetX = THREE.MathUtils.lerp(0.72, 0.0, Math.min(1, p * 2.2)) + openingOffset * heroClearance;
     const targetY = THREE.MathUtils.lerp(0.05, 0.35, p);
     const targetScale = THREE.MathUtils.lerp(0.88, 0.48, Math.min(1, p * 1.6));
 
@@ -265,7 +267,7 @@ function EyeSculpture({ progress, still }) {
 
   return (
     <Float speed={still ? 0 : 1.4} rotationIntensity={still ? 0 : 0.18} floatIntensity={still ? 0 : 0.35}>
-      <group ref={root} position={[1.45, 0.05, -0.4]} scale={0.88}>
+      <group ref={root} position={[0.72, 0.05, -0.4]} scale={0.88}>
         <mesh geometry={eyeGeometry} position={[0, 0, -0.11]}>
           <meshPhysicalMaterial
             color="#14141a"
@@ -325,6 +327,92 @@ function EyeSculpture({ progress, still }) {
         </mesh>
       </group>
     </Float>
+  );
+}
+
+/** A glass-and-light threshold that assembles behind the manual portfolio entrance. */
+function GateSigil({ active, still }) {
+  const root = useRef();
+  const core = useRef();
+  const rings = useRef([]);
+  const satellites = useRef([]);
+  const halo = useRef();
+  const crown = useRef();
+  const colors = ["#ff8066", "#a99bff", "#9fe6d4", "#f0ad88"];
+
+  useFrame((state, dt) => {
+    if (!root.current) return;
+    const t = still ? 0 : state.clock.elapsedTime;
+    root.current.scale.setScalar(THREE.MathUtils.damp(root.current.scale.x, active ? 1 : 0.001, active ? 1.8 : 3.2, dt));
+    root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, active ? Math.sin(t * 0.22) * 0.12 : 0, 2, dt);
+    root.current.position.y = THREE.MathUtils.damp(root.current.position.y, active ? Math.sin(t * 0.5) * 0.08 : 0, 2.4, dt);
+    if (core.current) {
+      core.current.rotation.x += dt * (still ? 0 : 0.12);
+      core.current.rotation.y += dt * (still ? 0 : 0.18);
+      core.current.scale.setScalar(1 + Math.sin(t * 1.2) * (active && !still ? 0.025 : 0));
+    }
+    if (halo.current) {
+      const pulse = 1 + (active && !still ? (Math.sin(t * 1.1) + 1) * 0.04 : 0);
+      halo.current.scale.setScalar(pulse);
+      halo.current.rotation.z += dt * (still ? 0 : -0.055);
+    }
+    if (crown.current) {
+      crown.current.rotation.y += dt * (still ? 0 : 0.08);
+      crown.current.rotation.x = Math.sin(t * 0.24) * 0.08;
+    }
+    rings.current.forEach((ring, index) => {
+      if (!ring) return;
+      ring.rotation.z += dt * (still ? 0 : (index % 2 ? -1 : 1) * (0.09 + index * 0.025));
+      ring.rotation.x = Math.sin(t * 0.18 + index) * 0.12;
+    });
+    satellites.current.forEach((satellite, index) => {
+      if (!satellite) return;
+      const angle = t * (still ? 0 : 0.16 + index * 0.025) + (index * Math.PI * 2) / 4;
+      satellite.position.set(Math.cos(angle) * (1.15 + (index % 2) * 0.16), Math.sin(angle * 1.25) * 0.46, Math.sin(angle) * 0.52);
+      satellite.rotation.x += dt * (still ? 0 : 0.32);
+      satellite.rotation.y += dt * (still ? 0 : 0.24);
+    });
+  });
+
+  return (
+    <group ref={root} position={[1.75, 0.05, 0.15]} scale={0.001}>
+      <mesh ref={halo} rotation={[0.48, 0.18, 0]}>
+        <torusGeometry args={[1.72, 0.009, 8, 180]} />
+        <meshBasicMaterial color="#a99bff" transparent opacity={0.48} />
+      </mesh>
+      <group ref={crown}>
+        {[0, 1, 2, 3].map((index) => (
+          <mesh key={`crown-${index}`} position={[(index - 1.5) * 0.4, 0, 0.3]} rotation={[0, 0, index % 2 ? -0.18 : 0.18]}>
+            <tetrahedronGeometry args={[0.12 + (index % 2) * 0.035, 0]} />
+            <meshPhysicalMaterial color={colors[index]} emissive={colors[index]} emissiveIntensity={0.28} metalness={0.62} roughness={0.18} clearcoat={1} />
+          </mesh>
+        ))}
+      </group>
+      <mesh ref={core}>
+        <icosahedronGeometry args={[0.52, 2]} />
+        <meshPhysicalMaterial color="#8b78d6" emissive="#352463" emissiveIntensity={0.7} metalness={0.72} roughness={0.14} clearcoat={1} iridescence={0.9} />
+      </mesh>
+      <mesh scale={0.58}>
+        <octahedronGeometry args={[0.52, 1]} />
+        <meshBasicMaterial color="#fff1dd" wireframe transparent opacity={0.5} />
+      </mesh>
+      {[
+        [0.92, 0.012, [0.35, 0.1, -0.25]],
+        [1.15, 0.008, [1.02, -0.2, 0.55]],
+        [1.36, 0.006, [0.62, 0.78, 0.1]],
+      ].map(([radius, tube, rotation], index) => (
+        <mesh key={`ring-${index}`} ref={(node) => { rings.current[index] = node; }} rotation={rotation}>
+          <torusGeometry args={[radius, tube, 10, 144]} />
+          <meshBasicMaterial color={colors[index]} transparent opacity={0.74 - index * 0.1} />
+        </mesh>
+      ))}
+      {colors.map((color, index) => (
+        <mesh key={`satellite-${index}`} ref={(node) => { satellites.current[index] = node; }}>
+          <dodecahedronGeometry args={[index === 0 ? 0.09 : 0.065, 0]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.55} metalness={0.55} roughness={0.2} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -765,7 +853,7 @@ function FpsWatcher({ still, onDegrade }) {
   return null;
 }
 
-export default function Scene({ progress, still, stageIndex = 0 }) {
+export default function Scene({ progress, still, stageIndex = 0, introActive = false, onReady }) {
   const [ready, setReady] = useState(false);
   const [degraded, setDegraded] = useState(false);
   const bloomRef = useRef(null);
@@ -806,6 +894,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         onCreated={({ gl }) => {
           gl.setClearColor("#000000", 0);
           setReady(true);
+          onReady?.();
         }}
       >
         <ambientLight intensity={0.85} />
@@ -813,6 +902,7 @@ export default function Scene({ progress, still, stageIndex = 0 }) {
         <MovingLights progress={progress} still={still} stageIndex={stageIndex} />
         <FpsWatcher still={still} onDegrade={() => setDegraded(true)} />
         <BloomPulse bloomRef={bloomRef} stageIndex={stageIndex} still={still} />
+        <GateSigil active={introActive} still={still} />
 
         <Environment resolution={128}>
           <Lightformer form="ring" intensity={2} color="#ff8066" position={[2, 2, 3]} scale={4} />

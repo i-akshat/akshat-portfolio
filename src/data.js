@@ -1,5 +1,5 @@
 export const profile = {
-  name: "Akshat Verma",
+  name: "AKSHAT VERMA",
   role: "2nd-year B.Tech Computer Science student · 3rd semester",
   focus: "Front-end development · UI/UX exploration · AI-assisted building",
   deployedUrl: "https://i-akshat.github.io/akshat-portfolio/",

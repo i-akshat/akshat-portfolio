@@ -1,6 +1,6 @@
-# Akshat Verma — portfolio
+# AKSHAT VERMA — portfolio
 
-A portfolio for Akshat Verma, a second-year B.Tech Computer Science student in semester three. HTML started his curiosity in software; he is learning front-end development, exploring UI/UX and visual design, and building projects with AI as a creative partner while working toward full-stack development.
+A portfolio for AKSHAT VERMA, a second-year B.Tech Computer Science student in semester three. HTML started his curiosity in software; he is learning front-end development, exploring UI/UX and visual design, and building projects with AI as a creative partner while working toward full-stack development.
 
 ## Explore
 
@@ -22,8 +22,8 @@ Create and preview a production build with `npm run build` and `npm run preview`
 ## Run the container package
 
 ```sh
-docker pull ghcr.io/i-akshat/akshat-portfolio:v3.3.7
-docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.3.7
+docker pull ghcr.io/i-akshat/akshat-portfolio:v3.3.8
+docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.3.8
 ```
 
 Then open `http://localhost:8080`.
@@ -31,6 +31,7 @@ Then open `http://localhost:8080`.
 ## The experience
 
 - A ten-form Three.js particle field morphs through an eye, galaxy, trefoil, globe, crystal, wave, portal, and constellation while the camera travels through seven colorful lighting chapters, staged in indigo, coral, lavender, and mint.
+- A manual cinematic entry lets visitors begin when ready, with an animated glass sigil, orbiting shards, and a live 3D scene that hands directly into the page choreography.
 - Five timed 3D set pieces—orbital archive, instrument system, portal, constellation, and horizon—join the metallic eye, a prismatic wake with three traveling color lights, shader atmosphere, moving key lights, sparkles, bloom, and vignette.
 - A split-screen curtain opens the experience. GSAP ScrollTrigger and Lenis choreograph the scene, chapter indicator, text reveals, staged product previews, and pinned horizontal project showcase.
 - Three featured builds get miniature product-interface scenes; all ten projects have direct live-build and source-code actions.
