@@ -22,8 +22,8 @@ Create and preview a production build with `npm run build` and `npm run preview`
 ## Run the container package
 
 ```sh
-docker pull ghcr.io/i-akshat/akshat-portfolio:v3.3.9
-docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.3.9
+docker pull ghcr.io/i-akshat/akshat-portfolio:v3.4.0
+docker run --rm -p 8080:80 ghcr.io/i-akshat/akshat-portfolio:v3.4.0
 ```
 
 Then open `http://localhost:8080`.
@@ -31,9 +31,8 @@ Then open `http://localhost:8080`.
 ## The experience
 
 - A ten-form Three.js particle field morphs through an eye, galaxy, trefoil, globe, crystal, wave, portal, and constellation while the camera travels through seven colorful lighting chapters, staged in indigo, coral, lavender, and mint.
-- A manual cinematic entry lets visitors begin when ready, with an animated glass sigil, orbiting shards, and a live 3D scene that hands directly into the page choreography.
 - Five timed 3D set pieces—orbital archive, instrument system, portal, constellation, and horizon—join the metallic eye, a prismatic wake with three traveling color lights, shader atmosphere, moving key lights, sparkles, bloom, and vignette.
-- A split-screen curtain opens the experience. GSAP ScrollTrigger and Lenis choreograph the scene, chapter indicator, text reveals, staged product previews, and pinned horizontal project showcase.
+- GSAP ScrollTrigger and Lenis choreograph the hero arrival, scene, chapter indicator, text reveals, staged product previews, and pinned horizontal project showcase.
 - Three featured builds get miniature product-interface scenes; all ten projects have direct live-build and source-code actions.
 - The page moves from an editorial introduction through the about section, three featured projects, a seven-project archive, learning path, and closing contact section.
 - Responsive layout, reduced-motion handling, keyboard focus, skip navigation, and clear top navigation are included.

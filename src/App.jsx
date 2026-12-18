@@ -67,9 +67,6 @@ const withLiveDates = (list, liveDates) =>
 
 export default function App() {
   const root = useRef(null);
-  const loaderRef = useRef(null);
-  const introTimelineRef = useRef(null);
-  const enteredRef = useRef(false);
   const progress = useRef(0);
   const lenisRef = useRef(null);
   const [scrollPercent, setScrollPercent] = useState(0);
@@ -81,9 +78,6 @@ export default function App() {
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [liveDates, setLiveDates] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [sceneReady, setSceneReady] = useState(false);
-  const [sceneFallback, setSceneFallback] = useState(false);
   const [hoverItem, setHoverItem] = useState(null);
   const [copied, setCopied] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -106,66 +100,6 @@ export default function App() {
       setCopied(false);
     }
   };
-  const canEnter = sceneReady || sceneFallback;
-  const enterExperience = () => {
-    if (!canEnter || enteredRef.current) return;
-    enteredRef.current = true;
-    const finish = () => {
-      document.documentElement.classList.remove("is-locked");
-      setLoading(false);
-      introTimelineRef.current?.play(0);
-    };
-    if (still || !loaderRef.current) {
-      finish();
-      return;
-    }
-    gsap.to(loaderRef.current, {
-      yPercent: -100,
-      duration: 1.2,
-      ease: "expo.inOut",
-      onComplete: finish,
-    });
-  };
-  useEffect(() => {
-    if (!loading) return undefined;
-    const dialog = loaderRef.current;
-    const target = canEnter ? dialog?.querySelector(".loader-enter") : dialog;
-    target?.focus({ preventScroll: true });
-    document.documentElement.classList.add("is-locked");
-    const onKeyDown = (event) => {
-      if (event.key === "Enter" && canEnter) {
-        event.preventDefault();
-        enterExperience();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = dialog?.querySelectorAll('button:not([disabled]), a[href], [tabindex="0"]');
-      if (!focusable?.length) {
-        event.preventDefault();
-        dialog?.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.documentElement.classList.remove("is-locked");
-    };
-  }, [loading, canEnter]);
-  useEffect(() => {
-    if (sceneReady || !loading) return undefined;
-    const timer = window.setTimeout(() => setSceneFallback(true), 4200);
-    return () => window.clearTimeout(timer);
-  }, [sceneReady, loading]);
   const scrollToTarget = (target) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(target, { duration: 1.4 });
@@ -398,16 +332,9 @@ export default function App() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const cleanupFns = [];
 
-      // Cinematic intro: counter loader lifts away, then curtain + hero play.
+      // Start the hero reveal on first paint.
       const introTl = gsap.timeline({ paused: true });
-      introTimelineRef.current = introTl;
       introTl
-        .from(".curtain-panel", {
-          scaleY: 1,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: "expo.inOut",
-        }, 0)
         .from(".name .char", {
           yPercent: 120,
           rotateX: -85,
@@ -415,14 +342,15 @@ export default function App() {
           stagger: 0.045,
           duration: 1.25,
           ease: "expo.out",
-        }, 0.2)
+        }, 0)
         .from(".hero-reveal", {
           y: 26,
           opacity: 0,
           stagger: 0.1,
           duration: 1,
           ease: "power3.out",
-        }, 0.45);
+        }, 0.2);
+      introTl.play(0);
 
       gsap.to(".hero-inner", {
         scale: 0.97,
@@ -688,8 +616,6 @@ export default function App() {
 
       return () => {
         introTl.kill();
-        if (introTimelineRef.current === introTl) introTimelineRef.current = null;
-        document.documentElement.classList.remove("is-locked");
         cleanupFns.forEach((fn) => fn());
       };
     });
@@ -747,62 +673,8 @@ export default function App() {
         Skip to content
       </a>
 
-      {loading && (
-        <div
-          ref={loaderRef}
-          className={`cinema-loader ${canEnter ? "is-ready" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="loader-title"
-          tabIndex={-1}
-        >
-          <div className="loader-frame">
-            <header className="loader-topline">
-              <span><i aria-hidden="true">AV</i> AKSHAT VERMA</span>
-              <span>PORTFOLIO · 2026</span>
-            </header>
-            <main className="loader-main">
-              <div className="loader-copy">
-                <p className="loader-kicker"><span /> CURIOSITY INTO INTERACTIVE WORLDS</p>
-                <h1 id="loader-title" className="loader-title">
-                  <span>AKSHAT</span>
-                  <em>VERMA</em>
-                </h1>
-                <p className="loader-deck">A portfolio about curiosity, interface craft, and learning by building.</p>
-                <button className="loader-enter" type="button" onClick={enterExperience} disabled={!canEnter}>
-                  <span>{canEnter ? "ENTER THE PORTFOLIO" : "PREPARING THE 3D WORLD"}</span>
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </button>
-                <div className="loader-status" aria-live="polite">
-                  <span className="loader-status-dot" />
-                  {sceneReady ? "3D SCENE READY" : sceneFallback ? "SCENE TAKING LONGER · ENTER ANYWAY" : "ASSEMBLING THE SCENE"}
-                </div>
-              </div>
-              <div className="loader-stage-mark" aria-hidden="true">
-                <span className="loader-stage-number">04</span>
-                <span className="loader-stage-label">CHAPTERS</span>
-                <div className="loader-stage-bars">
-                    {Array.from({ length: 4 }, (_, index) => <i key={index} style={{ "--stage-order": index }} />)}
-                </div>
-                <span className="loader-stage-tech">THREE.JS <b>·</b> GSAP <b>·</b> LENIS</span>
-              </div>
-            </main>
-            <footer className="loader-footline">
-              <span>FRONT-END · UI / UX · CREATIVE TECHNOLOGY</span>
-              <span>PRESS ENTER <b>↵</b></span>
-            </footer>
-          </div>
-        </div>
-      )}
-
       <div className="scroll-progress" aria-hidden="true">
         <span />
-      </div>
-
-      <div className="cinema-curtain" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((panel) => (
-          <span className={`curtain-panel curtain-panel-${panel + 1}`} key={panel} />
-        ))}
       </div>
 
       <Suspense fallback={null}>
@@ -810,8 +682,6 @@ export default function App() {
           progress={progress}
           still={still}
           stageIndex={stageIndex}
-          introActive={loading}
-          onReady={() => setSceneReady(true)}
         />
       </Suspense>
 
