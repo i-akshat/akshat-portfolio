@@ -185,7 +185,7 @@ const fragmentShader = /* glsl */ `
     float a = smoothstep(0.5, 0.0, d);
     vec3 base = mix(uA, uB, smoothstep(0.0, 1.0, mixv));
     base = mix(base, uC, smoothstep(0.72, 1.0, vDepth) * 0.4);
-    gl_FragColor = vec4(base * (1.55 + 0.4 * vTwinkle), a * 0.9 * (0.55 + 0.45 * vTwinkle));
+    gl_FragColor = vec4(base * (1.45 + 0.35 * vTwinkle), a * 0.84 * (0.55 + 0.45 * vTwinkle));
   }
 `;
 
@@ -299,8 +299,8 @@ function EyeSculpture({ progress, still }) {
           <torusGeometry args={[0.36, 0.068, 20, 96]} />
           <meshStandardMaterial
             color="#9fe6d4"
-            emissive="#b6ff3b"
-            emissiveIntensity={1.45}
+            emissive="#9fe6d4"
+            emissiveIntensity={1.05}
             metalness={0.3}
             roughness={0.2}
             toneMapped={false}
@@ -540,8 +540,8 @@ function MovingLights({ progress, still, stageIndex }) {
 
   return (
     <>
-      <pointLight ref={violet} intensity={26} distance={12} decay={2} />
-      <pointLight ref={warm} intensity={17} distance={10} decay={2} />
+      <pointLight ref={violet} intensity={22} distance={12} decay={2} />
+      <pointLight ref={warm} intensity={14} distance={10} decay={2} />
     </>
   );
 }
@@ -720,7 +720,7 @@ function TidalFilament({ progress, still }) {
           <meshBasicMaterial
             color={["#a99bff", "#ff8066", "#9fe6d4"][index]}
             transparent
-            opacity={[0.18, 0.22, 0.16][index]}
+            opacity={[0.16, 0.19, 0.14][index]}
             depthWrite={false}
           />
         </mesh>

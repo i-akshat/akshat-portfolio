@@ -2,7 +2,7 @@
 
 ## Phase 1 — Foundation
 
-**Status: Complete.** No work from Phase 2 or later has started.
+**Status: Complete.** Phase 2 is deferred at the owner's direction while project captures are pending. Phase 3 is complete.
 
 ### Results
 
@@ -36,4 +36,31 @@ The particle field, metallic eye, prismatic filament, chapter lighting, relics, 
 
 ### Limits and next phase
 
-The scene-error fallback was not fault-injected, and Safari, Firefox, physical mobile devices, and reduced-motion toggling were not tested. Phase 2 remains unstarted and requires owner-provided captures and contribution details for Redquill, Xenolex, and Sovereignty, plus separate approval.
+The scene-error fallback was not fault-injected, and Safari, Firefox, physical mobile devices, and reduced-motion toggling were not tested. Phase 2 remains deferred until authentic captures for Redquill, Xenolex, and Sovereignty are supplied.
+
+## Phase 3 — Hero and signature experience
+
+**Status: Complete.** The owner approved skipping the blocked Phase 2 for now.
+
+### Results
+
+- Tuned the eye's luminous ring from acid green to the existing mint accent and reduced its emissive intensity, keeping the metallic eye and its behavior intact.
+- Softened particle brightness, filament opacity, and chapter-light intensity slightly to keep the hero focal point clear without removing any scene elements.
+- Widened the hero description slightly so the existing introduction reads in fewer lines at desktop widths. The name, copy, and work/about actions remain immediately available.
+- No new interaction or scene element was added; the existing particle field, filament, and chapter-light features remain, and mobile/reduced-motion behavior is unchanged.
+
+### Files changed
+
+- `src/Scene.jsx`
+- `src/styles.css`
+- `PROJECT_STATUS.md`
+
+### Validation
+
+- `npm run build` — passed. Existing Vite oversized-scene-chunk and lucide `use client` warnings remain.
+- Local browser check — hero title and both primary links rendered; `cursor: none`, the custom cursor ring, and all three existing canvases remained present. Desktop screenshot confirmed the revised mint ring and text wrapping.
+- `git diff --check` — passed.
+
+### Limits and next phase
+
+The Phase 3 visual check was desktop-only; physical mobile and reduced-motion checks were not repeated. Phase 2 is still deferred pending authentic captures for Redquill, Xenolex, and Sovereignty; the owner described their contribution as “I vibecoded” for each. No work beyond Phase 3 has started.
