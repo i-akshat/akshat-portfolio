@@ -213,6 +213,9 @@ function EyeSculpture({ progress, still }) {
   const root = useRef();
   const ringA = useRef();
   const ringB = useRef();
+  const ringMaterial = useRef();
+  const ringColorTarget = useRef(new THREE.Color("#9fe6d4"));
+  const ringPalette = useMemo(() => particlePalettes.map((palette) => palette[2]), []);
 
   const eyeGeometry = useMemo(
     () =>
@@ -232,6 +235,16 @@ function EyeSculpture({ progress, still }) {
     if (!root.current) return;
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
+    const paletteProgress = THREE.MathUtils.clamp(p, 0, 1) * (ringPalette.length - 1);
+    const paletteIndex = Math.min(ringPalette.length - 2, Math.floor(paletteProgress));
+    ringColorTarget.current
+      .copy(ringPalette[paletteIndex])
+      .lerp(ringPalette[paletteIndex + 1], paletteProgress - paletteIndex);
+    if (ringMaterial.current) {
+      const colorBlend = still ? 1 : 1 - Math.exp(-dt * 2.6);
+      ringMaterial.current.color.lerp(ringColorTarget.current, colorBlend);
+      ringMaterial.current.emissive.lerp(ringColorTarget.current, colorBlend);
+    }
 
     // Keep the eye clearly to the right of the name while pulling the hero
     // focal point inward from the far edge.
@@ -299,6 +312,7 @@ function EyeSculpture({ progress, still }) {
         <mesh position={[0, 0, 0.48]}>
           <torusGeometry args={[0.36, 0.068, 20, 96]} />
           <meshStandardMaterial
+            ref={ringMaterial}
             color="#9fe6d4"
             emissive="#9fe6d4"
             emissiveIntensity={1.05}

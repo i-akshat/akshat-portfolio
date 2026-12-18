@@ -179,12 +179,13 @@ The keyboard interaction was smoke-tested in the local browser; physical mobile 
 - Added seven original CSS-generated abstract cover scenes to the project archive, using each card's existing accent color and content. They add no assets, dependencies, canvases, or new WebGL work.
 - Added a pointer-responsive light to the featured-project artwork and strengthened its hover depth using the existing SpotlightCard interaction.
 - Added a connected visual spine and step markers to the learning path; the existing ScrollTrigger still controls its passed-state styling.
+- Linked the existing eye's emissive ring to the established chapter accent palette, so the shared Three.js scene shifts with scroll; the color change is immediate under reduced motion.
 - Kept the established palette, page sections, facts, project data, custom cursor, Three.js scene, ShaderGradient canvas, GSAP/ScrollTrigger, Lenis, and reduced-motion behavior.
 
 ### Validation
 
-- `npm run build` — passed. Existing warnings remain for the large Scene chunk and ignored lucide-react `use client` directives.
-- Local browser review — confirmed the new archive art on all seven cards, the desktop scroll cue, and the learning-path timeline. Desktop document width did not exceed the viewport.
+- `npm run build` — passed after the final scene refinement. The Scene chunk is 1,338.37 kB raw / 357.36 kB gzip; existing warnings remain for the large chunk and ignored lucide-react `use client` directives.
+- Local browser review — confirmed the hero eye and shared scene rendered without fallback, all seven archive visuals, the desktop scroll cue, and the learning-path timeline. Three canvases remained in the visible state, and desktop document width did not exceed the viewport.
 - `git diff --check` — passed.
 
 ### Limits
