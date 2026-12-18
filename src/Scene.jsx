@@ -228,7 +228,9 @@ function EyeSculpture({ progress, still }) {
     const t = still ? 0 : state.clock.elapsedTime;
     const p = progress.current;
 
-    const targetX = THREE.MathUtils.lerp(1.45, 0.0, Math.min(1, p * 2.2));
+    const openingOffset = Math.min(2.2, state.viewport.width * 0.2);
+    const heroClearance = 1 - THREE.MathUtils.smoothstep(p, 0, 0.22);
+    const targetX = THREE.MathUtils.lerp(1.45, 0.0, Math.min(1, p * 2.2)) + openingOffset * heroClearance;
     const targetY = THREE.MathUtils.lerp(0.05, 0.35, p);
     const targetScale = THREE.MathUtils.lerp(0.88, 0.48, Math.min(1, p * 1.6));
 
@@ -366,10 +368,13 @@ function MorphField({ progress, still, stageIndex }) {
     );
 
     if (ref.current) {
+      const openingOffset = Math.min(2.2, viewport.width * 0.2);
+      const heroClearance = 1 - THREE.MathUtils.smoothstep(progress.current, 0, 0.22);
       ref.current.rotation.x = -Math.sin((Math.min(uniforms.p.value, 2) * Math.PI) / 2) * -0.85;
       ref.current.rotation.y =
         pointer.x * 0.25 + Math.sin(uniforms.time.value * 0.2) * 0.22 + spin.current * 0.6;
       ref.current.rotation.z = spin.current * 0.14;
+      ref.current.position.x = THREE.MathUtils.damp(ref.current.position.x, openingOffset * heroClearance, 2.6, dt);
       ref.current.scale.setScalar(Math.min(1.05, viewport.width / 5.8));
     }
     const chapter = progress.current * Math.PI * 3;
